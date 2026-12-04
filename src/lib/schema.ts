@@ -174,6 +174,22 @@ export function softwareApp(p: Product): Node[] {
     publisher: { '@id': ORG_ID },
     creator: { '@id': ORG_ID },
     audience: { '@type': 'Audience', audienceType: p.audience },
+    // The standing monthly price only. A first-month offer is left out, because it ends.
+    ...(p.price && {
+      offers: {
+        '@type': 'Offer',
+        price: p.price.monthly.toFixed(2),
+        priceCurrency: 'MYR',
+        url: p.price.url,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: p.price.monthly.toFixed(2),
+          priceCurrency: 'MYR',
+          unitCode: 'MON',
+          unitText: 'month',
+        },
+      },
+    }),
   };
   if (!p.offer) return [app];
   // The published price belongs to the hardware kit, so it is described as its own Product.
@@ -218,6 +234,9 @@ export function person(m: Person): Node {
     description: m.bio,
     knowsAbout: m.knowsAbout,
     affiliation: { '@id': ORG_ID },
+    // The team works for the company. Stated here, on the page that names them, rather than as a list of
+    // employees on the organisation, which is printed on every page.
+    worksFor: { '@id': ORG_ID },
     ...(m.sameAs && { sameAs: m.sameAs }),
   };
 }

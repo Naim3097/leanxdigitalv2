@@ -4,22 +4,23 @@
 // closes without JavaScript; scripts/site.ts adds Escape, tap-outside, focus handling and animation.
 import Wordmark from './Wordmark.astro';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
+import { site, whatsappFor } from '../data/site';
 import { services } from '../data/services';
 import { visibleCaseStudies } from '../data/work';
+import { visibleClients } from '../data/clients';
 
 interface Props {
   /** WhatsApp link pre-filled for the page's topic. */
   whatsapp?: string;
 }
-const { whatsapp = site.whatsapp } = Astro.props;
+const { whatsapp = whatsappFor(Astro.url.pathname) } = Astro.props;
 
 const path = Astro.url.pathname;
 const links: [string, string][] = [
   ['Home', '/'],
   ['Nexova', '/products/nexova/'],
   ['Services', '/services/'],
-  ...(visibleCaseStudies.length > 0 ? ([['Work', '/work/']] as [string, string][]) : []),
+  ...(visibleCaseStudies.length + visibleClients.length > 0 ? ([['Work', '/work/']] as [string, string][]) : []),
   ['About', '/about/'],
   ['Contact', '/contact/'],
 ];
@@ -33,7 +34,19 @@ const current = (href: string) =>
     <a class="brand" href="/" aria-label={`${site.name} home`}>
       <Wordmark />
     </a>
-    <a class="btn btn-primary btn-sm" href="/contact/" data-magnetic>Contact us</a>
+    {
+      /* On the Contact page itself the button opens WhatsApp instead of linking to the page it is on */
+      path === '/contact/' ? (
+        <a class="btn btn-primary btn-sm" href={whatsapp} data-magnetic>
+          <Icon name="whatsapp" />
+          WhatsApp us
+        </a>
+      ) : (
+        <a class="btn btn-primary btn-sm" href="/contact/" data-magnetic>
+          Contact us
+        </a>
+      )
+    }
   </div>
 </header>
 
@@ -81,7 +94,7 @@ const current = (href: string) =>
         }
       </ul>
       <a class="btn btn-primary btn-fill menu-cta" style="--d: 2" href={whatsapp}>
-        <Icon name="chat" />
+        <Icon name="whatsapp" />
         WhatsApp us
       </a>
       <div class="menu-meta" style="--d: 3">
@@ -96,8 +109,6 @@ const current = (href: string) =>
         <div>
           <p class="menu-label">Email</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <p class="menu-label" style="margin-top: 0.75rem">Phone and WhatsApp</p>
-          <a class="nowrap" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
         </div>
       </div>
     </div>

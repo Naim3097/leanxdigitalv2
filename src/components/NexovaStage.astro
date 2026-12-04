@@ -1,18 +1,23 @@
 ---
 // Nexova as a stage: an optional dark opening (name, definition, actions, the marks of the channels it
 // works across), then a light stage whose colour panel widens as it scrolls in, with real tabs for the four
-// features that grow a store. Without JavaScript every tab panel is shown in order. The two remaining
-// features sit as cards under the stage. Every feature title stays a heading, in the same order as the data.
+// features that grow a store, each with a photo of what it does. Without JavaScript every tab panel is shown in
+// order. The two remaining features sit as cards under the stage. Every feature title stays a heading, in the
+// same order as the data.
 import Icon from './Icon.astro';
 import Label from './Label.astro';
-import MockCard, { type MockKind } from './MockCard.astro';
+import Visual from './Visual.astro';
+import NexovaLogo from './NexovaLogo.astro';
 import { products } from '../data/products';
+import type { VisualKey } from '../data/visuals';
 import { featureIcons } from '../lib/icons';
 import { brandMarks, type BrandKey } from '../lib/brands';
 
 interface Props {
   /** Show the dark opening with the product name and definition. */
   intro?: boolean;
+  /** A photo across the whole opening, darkened under the words (data/visuals.ts). */
+  bg?: VisualKey;
   /** Eyebrow above the name in the opening. */
   eyebrow?: string;
   titleId?: string;
@@ -28,6 +33,7 @@ interface Props {
 const nexova = products[0];
 const {
   intro = true,
+  bg,
   eyebrow = `Product · ${nexova.category}`,
   titleId = 'nexova-title',
   siteLabel = nexova.website ? `Build on ${nexova.website.label}` : undefined,
@@ -47,11 +53,14 @@ const chips: Record<string, string[]> = {
   'Auto SEO': ['Google'],
   'Smart inventory': ['Shopee', 'TikTok Shop'],
 };
-const visuals: Record<string, MockKind[]> = {
-  'Auto content': ['poster', 'reel', 'chat'],
-  'Auto Meta ads': ['ad', 'chart'],
-  'Auto SEO': ['search', 'chart'],
-  'Smart inventory': ['store', 'sync'],
+// One photo per feature, of what it does (stand-ins until Nexova's own screens are supplied)
+const featureVisuals: Record<string, VisualKey> = {
+  'Auto content': 'feature-content',
+  'Auto Meta ads': 'feature-meta-ads',
+  'Auto SEO': 'feature-seo',
+  'Smart inventory': 'feature-inventory',
+  'E-commerce CMS': 'feature-cms',
+  'Start from a link': 'feature-link',
 };
 // The channels Nexova works across, named as the page has always named them. Each shows as its brand's
 // mark in the strip, and the names stay in the page as a list for screen readers. `scale` and `nudge` are
@@ -73,16 +82,29 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 <section class="nexova" id={intro ? 'nexova' : undefined} aria-labelledby={intro ? titleId : featuresId}>
   {
     intro && (
-      <div class="nexova-intro section-dark" data-surface="dark">
+      <div class:list={['nexova-intro section-dark', { 'has-bg': bg }]} data-surface="dark">
+        {bg && (
+          <div class="nexova-bg" aria-hidden="true">
+            <Visual
+              name={bg}
+              widths={[640, 960, 1280, 1600, 1920, 2400]}
+              sizes="(max-width: 47.99rem) 220vw, (max-width: 63.99rem) 130vw, 100vw"
+              quality={40}
+            />
+          </div>
+        )}
         <div class="container intro">
           <Label icon="store">{eyebrow}</Label>
-          <h2 id={titleId} class="nexova-name" data-split>
-            <a href={`/products/${nexova.slug}/`}>{nexova.name}</a>
+          {/* The name is Nexova's own logo (its alt is the name), the link to its page */}
+          <h2 id={titleId} class="nexova-name">
+            <a href={`/products/${nexova.slug}/`}>
+              <NexovaLogo width={480} class="nexova-name-logo" />
+            </a>
           </h2>
           <p>{nexova.definition}</p>
           <div class="actions">
             <a class="btn btn-primary" href={`/products/${nexova.slug}/`} data-magnetic>
-              About {nexova.name}
+              See how it works
             </a>
             {nexova.website && siteLabel && (
               <a class="btn btn-secondary" href={nexova.website.url} rel="noopener" data-magnetic>
@@ -185,9 +207,13 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 )}
               </div>
               <div class="tab-visual" aria-hidden="true">
-                {(visuals[title] ?? []).map((k, j) => (
-                  <MockCard kind={k} class={`float f${j + 1}`} />
-                ))}
+                {featureVisuals[title] && (
+                  <Visual
+                    name={featureVisuals[title]}
+                    widths={[400, 640, 900, 1200, 1400]}
+                    sizes="(min-width: 76rem) 34rem, (min-width: 60rem) 45vw, 88vw"
+                  />
+                )}
               </div>
             </div>
           ))
@@ -197,15 +223,28 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     {
       rest.length > 0 && (
         <div class="container rest">
-          {rest.map(([title, text]) => (
-            <div class="card rest-card" data-rise>
-              <span class="icon-tile">
-                <Icon name={featureIcons[title] ?? 'spark'} />
-              </span>
-              <FeatureTag>{title}</FeatureTag>
-              <p>{text}</p>
-            </div>
-          ))}
+          {rest.map(([title, text]) => {
+            const photo = featureVisuals[title];
+            return (
+              <div class:list={['card rest-card', { 'has-photo': photo }]} data-rise>
+                {photo ? (
+                  <div class="rest-photo" aria-hidden="true">
+                    <Visual
+                      name={photo}
+                      widths={[400, 640, 900, 1200]}
+                      sizes="(min-width: 91.25rem) 44rem, (min-width: 45rem) 48vw, 96vw"
+                    />
+                  </div>
+                ) : (
+                  <span class="icon-tile">
+                    <Icon name={featureIcons[title] ?? 'spark'} />
+                  </span>
+                )}
+                <FeatureTag>{title}</FeatureTag>
+                <p>{text}</p>
+              </div>
+            );
+          })}
         </div>
       )
     }
@@ -217,21 +256,56 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     padding-block: var(--section) clamp(3rem, 2rem + 4vw, 6rem);
   }
 
+  /* With a photo: it fills the opening behind the words, darkened most where the words sit and blended into the
+     black above and below, so it sets the scene without competing with the name or the marks. The photo layer
+     never reaches past the opening, so nothing is clipped here: overflow would stop the name's scroll-linked
+     reveal (see "Rules that keep it working" in DESIGN-GUIDE.md). */
+  .has-bg {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .nexova-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .nexova-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* A calm, darker field behind the words in the middle, so stars and bright bands never sit on the letters, and
+       dark at the top and foot so the opening joins the sections around it. It carries over to the owner's image. */
+    background:
+      radial-gradient(72% 62% at 50% 45%, rgb(1 1 1 / 0.74), rgb(1 1 1 / 0.4) 80%),
+      linear-gradient(to bottom, var(--dark) 0%, rgb(1 1 1 / 0) 24%, rgb(1 1 1 / 0) 72%, var(--dark) 100%);
+  }
+
+  /* The outline button gets a faint fill, so its edge doesn't dissolve into the stars */
+  .has-bg .btn-secondary {
+    background: rgb(255 255 255 / 0.1);
+  }
+
   /* The product name is the one display size outside the type scale: 56 px at 375 px wide, 120 px at 1440 */
+  /* The logo at the presence the name had as type (about 7.5rem letters on laptops) */
   .nexova-name {
-    font-size: clamp(3.5rem, 2.0915rem + 6.0094vw, 7.5rem);
     line-height: 1;
-    letter-spacing: -0.03em;
   }
 
   .nexova-name a {
+    display: block;
     text-decoration: none;
+    transition: opacity var(--fast);
+  }
+
+  .nexova-name :global(.nexova-name-logo) {
+    width: clamp(15rem, 8rem + 22vw, 30rem);
+    margin-inline: auto;
   }
 
   .nexova-name a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.12em;
+    opacity: 0.8;
   }
 
   /* The channels Nexova works across, as their marks in white under a small label. Still (reduced motion,
@@ -489,51 +563,18 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     margin-top: 0.5rem;
   }
 
+  /* The feature's photo, in a rounded 4:3 frame */
   .tab-visual {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    min-height: 16rem;
-    padding: 1.5rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: var(--radius-m);
-    background: linear-gradient(160deg, #fff6f4, #f6e9ff);
+    background: var(--page-alt);
   }
 
-  @media (max-width: 59.99rem) {
-    .tab-visual {
-      flex-wrap: nowrap;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .tab-visual :global(.mock) {
-      flex: 0 1 auto;
-      min-width: 0;
-      zoom: 0.82;
-    }
-
-    .tab-visual :global(.mock:nth-child(n + 3)) {
-      display: none;
-    }
-  }
-
-  @media (max-width: 47.99rem) {
-    /* Less side padding, so the store sketch keeps its width beside the stacked sync card */
-    .tab-visual {
-      padding-inline: 0.75rem;
-    }
-
-    /* As a row, the sync chips ran out of their card and off the tile on phones, so they stack */
-    .tab-visual :global(.mock > .mock-sync) {
-      flex-direction: column;
-    }
-
-    .tab-visual :global(.mock.mock-sync) {
-      flex-shrink: 0;
-    }
+  /* A hidden tab's photo is not drawn, so it only loads once its tab is chosen; the frame keeps its size */
+  .tabs-ready .tab-panel[hidden] .tab-visual {
+    content-visibility: hidden;
   }
 
   .rest {
@@ -553,6 +594,34 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     font-size: var(--fs-lead);
     line-height: 1.2;
     letter-spacing: -0.01em;
+  }
+
+  /* The two features under the tabs carry a photo too: a band across the card's top, fading into the card, the
+     words below it (the language of the home page's Two ways cards) */
+  .rest-card.has-photo {
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .rest-photo {
+    position: relative;
+    z-index: -1;
+    align-self: stretch;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    margin: calc(-1 * clamp(1.5rem, 1rem + 1.5vw, 2.5rem)) calc(-1 * clamp(1.5rem, 1rem + 1.5vw, 2.5rem)) 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .has-photo :is(h3, h4) {
+    margin-top: -0.5rem;
+  }
+
+  @media print {
+    .rest-photo {
+      display: none;
+    }
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
@@ -610,30 +679,6 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       }
     }
 
-    .tab-visual :global(.float) {
-      animation: bob 2.6s ease-in-out infinite alternate;
-    }
-
-    .tab-visual :global(.f2) {
-      animation-duration: 3.1s;
-      animation-delay: -1s;
-    }
-
-    .tab-visual :global(.f3) {
-      animation-duration: 2.2s;
-      animation-delay: -0.5s;
-    }
-
-    @keyframes bob {
-      from {
-        transform: translate3d(-3px, 6px, 0) rotate(-1.2deg);
-      }
-
-      to {
-        transform: translate3d(3px, -8px, 0) rotate(1.2deg);
-      }
-    }
-
     @supports (animation-timeline: view()) {
       /* The colour panel widens to the edges as the stage scrolls in */
       .stage-bg {
@@ -685,6 +730,12 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   /* A printout shows all four features one after another, rather than the chosen tab alone */
   @media print {
+    /* The photos are decorative and would print under black words, or as grey blocks */
+    .nexova-bg,
+    .tab-visual {
+      display: none;
+    }
+
     .tabs-ready .tablist {
       display: none;
     }
@@ -693,6 +744,10 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     .tabs-ready .tab-panel[hidden] {
       grid-area: auto;
       visibility: visible;
+    }
+
+    .tabs-ready .tab-panel[hidden] .tab-visual {
+      content-visibility: visible;
     }
 
     .tabs-ready .tab-panel + .tab-panel {

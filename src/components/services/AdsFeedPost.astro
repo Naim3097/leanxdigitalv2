@@ -1,0 +1,395 @@
+---
+// The scroll: an Instagram-style feed with one sponsored post, to sit inside PhoneFrame. The creative comes in
+// through the slot (a real ad in previews, a stock photo on the live site). Everything drawn around it is hidden
+// from screen readers, and its words come from data-l attributes, so they add nothing to the page's own text.
+// No logos: the stories row and the post's furniture say "Instagram" on their own. Sized in container units, so
+// the whole screen scales with the phone.
+
+// Line icons on a 24 grid, in Instagram's outline style
+const icons = {
+  heart:
+    'M12 20.25s-7.6-4.55-9.35-9.1C1.45 8 3.45 4.5 7.05 4.5c2.05 0 3.6 1.1 4.95 2.95C13.35 5.6 14.9 4.5 16.95 4.5c3.6 0 5.6 3.5 4.4 6.65-1.75 4.55-9.35 9.1-9.35 9.1z',
+  comment: 'M20.65 16.6A9 9 0 1 0 17.4 20l3.85 1.2z',
+  send: 'M21.75 2.75 9.6 10.4M21.75 2.75l-7.4 18.5-4.75-10.85L2.25 6.6z',
+  save: 'M18.75 20.75 12 14.5l-6.75 6.25V3.75h13.5z',
+  chevron: 'M9.5 6l6 6-6 6',
+  home: 'M3.75 10.25 12 3.5l8.25 6.75v10.25h-5.5v-6h-5.5v6h-5.5z',
+  search: 'M10.75 3.5a7.25 7.25 0 1 0 0 14.5 7.25 7.25 0 0 0 0-14.5zM16 16l4.75 4.75',
+  add: 'M4 4h16v16H4zM12 8v8M8 12h8',
+  reels: 'M4 4h16v16H4zM4 8.5h16M9.5 4l2.5 4.5M14.5 4l2.5 4.5M10.5 11.75v5l4.25-2.5z',
+} as const;
+type IconKey = keyof typeof icons;
+const nav: IconKey[] = ['home', 'search', 'add', 'reels'];
+---
+
+<div class="feed-box">
+  <div class="feed">
+    <div class="feed-status" aria-hidden="true">
+      <span class="feed-time" data-l="9:41"></span>
+      <span class="feed-sys"><i class="sig"><b></b><b></b><b></b><b></b></i><i class="bat"></i></span>
+    </div>
+
+    <div class="feed-stories" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => <span class:list={['story', `s${i + 1}`]}><i /></span>)}
+    </div>
+
+    <div class="feed-head" aria-hidden="true">
+      <span class="feed-avatar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+          ><path d="M3.5 7.5 4.75 3.75h10.5l1.25 3.75M3.5 7.5v8.75h13V7.5M3.5 7.5h13M8 16.25v-4.5h4v4.5"></path></svg
+        >
+      </span>
+      <span class="feed-who">
+        <span class="feed-name" data-l="Your business"></span>
+        <span class="feed-sponsored" data-l="Sponsored"></span>
+      </span>
+      <span class="feed-dots"><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="feed-media"><slot /></div>
+
+    <div class="feed-cta" aria-hidden="true">
+      <span data-l="Send WhatsApp message"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        ><path d={icons.chevron}></path></svg
+      >
+    </div>
+
+    <div class="feed-actions" aria-hidden="true">
+      {
+        (['heart', 'comment', 'send', 'save'] as IconKey[]).map((k) => (
+          <svg
+            class={k}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d={icons[k]} />
+          </svg>
+        ))
+      }
+    </div>
+
+    <div class="feed-caption" aria-hidden="true">
+      <span class="feed-line"><span class="feed-name" data-l="Your business"></span><i class="bar w55"></i></span>
+      <i class="bar w80"></i>
+    </div>
+
+    <div class="feed-next" aria-hidden="true">
+      <span class="feed-avatar is-blank"></span>
+      <i class="bar w35"></i>
+    </div>
+
+    <div class="feed-nav" aria-hidden="true">
+      {
+        nav.map((k) => (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d={icons[k]} />
+          </svg>
+        ))
+      }
+      <span class="feed-me"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .feed-box {
+    container-type: inline-size;
+    height: 100%;
+  }
+
+  /* The screen in em, from 5.3% of its width: every part keeps its place at any phone size */
+  .feed {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    color: #0c1014;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-size: 5.3cqi;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-align: left;
+  }
+
+  /* Status bar, its items level with the camera island (PhoneFrame) */
+  .feed-status {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.55em;
+    padding: 0 1.45em 0 1.75em;
+    font-size: 0.95em;
+    font-weight: 600;
+  }
+
+  .feed-sys {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .sig {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.12em;
+    height: 0.68em;
+  }
+
+  .sig b {
+    width: 0.18em;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  .sig b:nth-child(1) { height: 35%; }
+  .sig b:nth-child(2) { height: 55%; }
+  .sig b:nth-child(3) { height: 78%; }
+  .sig b:nth-child(4) { height: 100%; }
+
+  .bat {
+    position: relative;
+    width: 1.5em;
+    height: 0.72em;
+    border: 0.09em solid rgb(12 16 20 / 0.45);
+    border-radius: 0.24em;
+  }
+
+  .bat::after {
+    content: '';
+    position: absolute;
+    inset: 0.09em 0.3em 0.09em 0.09em;
+    border-radius: 0.1em;
+    background: currentColor;
+  }
+
+  /* Stories: rings in Instagram's gradient, the last one cut by the edge as the row scrolls on */
+  .feed-stories {
+    display: flex;
+    flex: none;
+    gap: 0.65em;
+    padding: 0.2em 0.85em 0.75em;
+    overflow: hidden;
+    border-bottom: 1px solid #efefef;
+  }
+
+  .story {
+    flex: none;
+    width: 3.35em;
+    height: 3.35em;
+    padding: 0.14em;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+  }
+
+  .story i {
+    display: block;
+    height: 100%;
+    border: 0.16em solid #fff;
+    border-radius: 50%;
+    background: #e9e4f0;
+  }
+
+  .s2 i { background: #f3e5d8; }
+  .s3 i { background: #dde9f3; }
+  .s4 i { background: #ece9e4; }
+  .s5 i { background: #f2e1e8; }
+  .s6 i { background: #e0eee4; }
+
+  /* The post */
+  .feed-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.6em 0.8em;
+  }
+
+  .feed-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25em;
+    height: 2.25em;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--spectrum-2), var(--spectrum-3));
+    color: #fff;
+  }
+
+  .feed-avatar svg {
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  .feed-avatar.is-blank {
+    background: #efefef;
+  }
+
+  .feed-who {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .feed-name {
+    font-size: 0.95em;
+    font-weight: 600;
+  }
+
+  .feed-sponsored {
+    color: #6a6f75;
+    font-size: 0.8em;
+  }
+
+  .feed-dots {
+    display: flex;
+    gap: 0.16em;
+    margin-left: auto;
+  }
+
+  .feed-dots i {
+    width: 0.24em;
+    height: 0.24em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .feed-media {
+    position: relative;
+    flex: none;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #f2f2f2;
+  }
+
+  .feed-media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .feed-media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .feed-cta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75em 0.85em;
+    border-bottom: 1px solid #e9ebee;
+    background: #f2f4f6;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  .feed-cta svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .feed-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.85em;
+    padding: 0.7em 0.8em 0.35em;
+  }
+
+  .feed-actions svg {
+    width: 1.5em;
+    height: 1.5em;
+  }
+
+  .feed-actions .save {
+    margin-left: auto;
+  }
+
+  .feed-caption {
+    display: grid;
+    flex: none;
+    gap: 0.45em;
+    padding: 0.25em 0.85em 0.8em;
+  }
+
+  .feed-line {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+
+  .bar {
+    display: block;
+    height: 0.55em;
+    border-radius: 999px;
+    background: #ececec;
+  }
+
+  .w35 { width: 35%; }
+  .w55 { width: 55%; }
+  .w80 { width: 80%; }
+
+  /* The next post starts below, cut off by the tab bar */
+  .feed-next {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 0.6em;
+    min-height: 0;
+    padding: 0.6em 0.8em;
+    overflow: hidden;
+    border-top: 1px solid #efefef;
+  }
+
+  .feed-next .bar {
+    margin-top: 0.85em;
+  }
+
+  .feed-nav {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    height: 3.6em;
+    padding: 0 0.6em 1em;
+    border-top: 1px solid #efefef;
+    background: #fff;
+  }
+
+  .feed-nav svg {
+    width: 1.45em;
+    height: 1.45em;
+  }
+
+  .feed-me {
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    background: #e2e2e2;
+  }
+
+  /* The home indicator */
+  .feed-nav::after {
+    content: '';
+    position: absolute;
+    bottom: 0.4em;
+    left: 50%;
+    width: 34%;
+    height: 0.28em;
+    border-radius: 999px;
+    background: #0c1014;
+    transform: translateX(-50%);
+  }
+</style>

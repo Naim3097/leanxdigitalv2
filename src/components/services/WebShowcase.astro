@@ -1,0 +1,1956 @@
+---
+// Websites, CRM and apps, shown working. Built: the sites we made that are live today, each in a browser with its
+// phone view in front (client work shows in previews until each client agrees; until then the live site shows this
+// website itself, the team's own build). Behind the site: the systems we build, drawn as working screens. Measured: the tracking every
+// build starts with, then Nexova for online stores. Every include and section of the service appears word for word,
+// beside the thing that shows it.
+import { Picture } from 'astro:assets';
+import Label from '../Label.astro';
+import Icon, { type IconName } from '../Icon.astro';
+import DraftNote from '../DraftNote.astro';
+import NexovaAside from '../NexovaAside.astro';
+import PhoneFrame from '../mock/PhoneFrame.astro';
+import BrowserFrame from '../mock/BrowserFrame.astro';
+import type { Service } from '../../data/services';
+import { visibleClients } from '../../data/clients';
+import { products } from '../../data/products';
+import { workImage, hasWorkImage } from '../../lib/client-images';
+import { showDrafts } from '../../lib/drafts';
+import { site } from '../../data/site';
+import ownDesktop from '../../assets/own-site/home-desktop.jpg';
+import ownPhone from '../../assets/own-site/home-phone.jpg';
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const nexova = products[0];
+
+// The includes, by the part of the story that shows them. One added to the data later shows with the sites until
+// it has a place of its own.
+const systems = ['CRM systems', 'Booking and lead capture', 'Apps'];
+const measured = ['Tracking'];
+const builtIncludes = s.includes.filter(([name]) => !systems.includes(name) && !measured.includes(name));
+const trackIncludes = s.includes.filter(([name]) => measured.includes(name));
+const include = (name: string) => s.includes.find(([n]) => n === name);
+const crm = include('CRM systems');
+const booking = include('Booking and lead capture');
+const apps = include('Apps');
+
+// Sites we built that are live today, with screenshots of their home page at desktop and phone size
+const sites = visibleClients.flatMap((c) => {
+  const live = c.sites?.[0];
+  const desktop = `sites/${c.slug}-desktop.jpg`;
+  const phone = `sites/${c.slug}-phone.jpg`;
+  return c.services.includes(s.slug) && live && hasWorkImage(desktop) && hasWorkImage(phone)
+    ? [{ slug: c.slug, client: c.client, industry: c.industry, need: c.need, live, desktop: workImage(desktop), phone: workImage(phone) }]
+    : [];
+});
+
+// Until a client's site is cleared, the list shows this website, the team's own build: its home page captured from the
+// live build at 1440 by 900 and on a 390 px phone (src/assets/own-site/). Its link opens the home page.
+const own = sites.length === 0;
+const shown = own
+  ? [
+      {
+        slug: 'lean-x-digital',
+        client: 'This website',
+        industry: 'Our own site',
+        need: 'Built by our team.',
+        live: { url: '/', label: new URL(site.url).hostname.replace(/^www./, '') },
+        desktop: ownDesktop,
+        phone: ownPhone,
+      },
+    ]
+  : sites;
+
+// How wide each screenshot is drawn: the first site is large on laptops, the rest share a row of three; phones and
+// tablets show them one by one in a row that scrolls sideways
+const shotSizes = (featured: boolean) =>
+  featured
+    ? '(min-width: 96rem) 51rem, (min-width: 64rem) 53vw, (min-width: 36rem) 26rem, 72vw'
+    : '(min-width: 96rem) 25rem, (min-width: 64rem) 26vw, (min-width: 36rem) 26rem, 72vw';
+const phoneSizes = (featured: boolean) =>
+  featured
+    ? '(min-width: 96rem) 12rem, (min-width: 64rem) 13vw, (min-width: 36rem) 8rem, 21vw'
+    : '(min-width: 96rem) 7.5rem, (min-width: 64rem) 8vw, (min-width: 36rem) 8rem, 21vw';
+
+// The CRM board: leads by stage, each card only its source and area. The second quoted lead moves to Won as the
+// board scrolls past.
+const board: { stage: string; dot: string; leads: [string, string, IconName][] }[] = [
+  {
+    stage: 'New',
+    dot: 'var(--spectrum-1)',
+    leads: [
+      ['WhatsApp lead', 'Petaling Jaya', 'whatsapp'],
+      ['Website form', 'Shah Alam', 'layout'],
+      ['Google ad', 'Subang Jaya', 'search'],
+    ],
+  },
+  {
+    stage: 'Contacted',
+    dot: 'var(--spectrum-2)',
+    leads: [
+      ['Facebook ad', 'Cheras', 'megaphone'],
+      ['WhatsApp lead', 'Puchong', 'whatsapp'],
+    ],
+  },
+  {
+    stage: 'Quoted',
+    dot: 'var(--spectrum-3)',
+    leads: [
+      ['Website form', 'Klang', 'layout'],
+      ['WhatsApp lead', 'Kajang', 'whatsapp'],
+    ],
+  },
+  { stage: 'Won', dot: '#3ddc84', leads: [['Referral', 'Cyberjaya', 'users']] },
+];
+const moving = board[2].leads[1];
+
+// The booking screen: a week, the times left on the chosen day, and the hand-off to WhatsApp
+const days = [
+  ['M', '8'],
+  ['T', '9'],
+  ['W', '10'],
+  ['T', '11'],
+  ['F', '12'],
+  ['S', '13'],
+  ['S', '14'],
+];
+const times = ['9:00 am', '10:30 am', '12:00 pm', '2:00 pm', '3:30 pm', '5:00 pm'];
+
+// The app's home screen: neutral tiles, no figures
+const tiles: [string, IconName, string][] = [
+  ['Jobs today', 'briefcase', 'var(--spectrum-2)'],
+  ['Customers', 'users', 'var(--spectrum-1)'],
+  ['Invoices', 'card', 'var(--spectrum-4)'],
+  ['Schedule', 'clock', 'var(--spectrum-3)'],
+  ['Reports', 'chart', '#3ddc84'],
+];
+
+// The events a build sends from day one, each with the parameter that says what happened
+const events: [string, string][] = [
+  ['page_view', 'page_location'],
+  ['whatsapp_click', 'link_url'],
+  ['form_submit', 'form_id'],
+  ['generate_lead', 'lead_source'],
+  ['purchase', 'transaction_id'],
+];
+---
+
+<section
+  class:list={['section section-white web-built has-sites', { 'is-own': own }]}
+  aria-labelledby="web-built-title"
+>
+  <div class="container web-built-inner">
+    <div class="web-built-head">
+      <div class="web-built-title">
+        {sites.length > 0 && <Label icon="layout">{s.includesTitle}</Label>}
+        <h2 id="web-built-title" data-split>{sites.length > 0 ? 'Sites we built, live today' : s.includesTitle}</h2>
+      </div>
+      <dl class="web-includes">
+        {
+          builtIncludes.map(([name, text]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <ul class="web-sites" role="list">
+      {shown.map((c, i) => (
+        <li class:list={['web-site', { 'is-featured': i === 0 }]} data-rise>
+          <figure>
+            <div class="web-devices">
+              <BrowserFrame url={c.live.label} class="web-browser">
+                <Picture
+                  src={c.desktop}
+                  alt={`The ${c.live.label} home page in a desktop browser`}
+                  formats={['avif', 'webp']}
+                  widths={[360, 480, 640, 800, 1080, 1440]}
+                  sizes={shotSizes(i === 0)}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  pictureAttributes={{ class: 'web-pic' }}
+                />
+              </BrowserFrame>
+              <div class="web-phone">
+                <PhoneFrame statusBar>
+                  <Picture
+                    src={c.phone}
+                    alt={`The ${c.live.label} home page on a phone`}
+                    formats={['avif', 'webp']}
+                    widths={[120, 180, 240, 360, 480]}
+                    sizes={phoneSizes(i === 0)}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    pictureAttributes={{ class: 'web-pic' }}
+                  />
+                </PhoneFrame>
+              </div>
+            </div>
+            <figcaption class="web-site-copy">
+              <p class="eyebrow">{c.industry}</p>
+              <h3>{c.client}</h3>
+              <p class="web-site-need">{c.need}</p>
+              <a class="web-site-link" href={c.live.url} rel={own ? undefined : 'noopener'}>
+                <span class="web-live" aria-hidden="true" />
+                {c.live.label}
+              </a>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    {
+      showDrafts && sites.length > 0 && (
+        <div class="web-note">
+          <DraftNote label="Draft: client sites, previews only">
+            <p>
+              These are the clients in src/data/clients.ts with this service and a live site, shown with screenshots
+              from src/assets/work/sites/. Each appears on the live site once you set draft: false for it, after the
+              client agrees; read its note on the <a href="/work/">work page</a> first. Until one is cleared, the live
+              site shows this website here instead, its home page on a laptop and a phone (src/assets/own-site/).
+            </p>
+          </DraftNote>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<section class="section section-dark web-systems" data-surface="dark" aria-labelledby="web-systems-title">
+  <div class="container">
+    <div class="intro">
+      <Label icon="layers">Behind the site</Label>
+      <h2 id="web-systems-title" data-split>More than a website</h2>
+    </div>
+
+    <div class="web-demos">
+      {
+        crm && (
+          <div class="web-demo web-demo-crm" data-rise>
+            <div class="web-demo-copy">
+              <h3>{crm[0]}</h3>
+              <p>{crm[1]}</p>
+            </div>
+            <div class="web-board-wrap" aria-hidden="true">
+              <BrowserFrame dark url="crm.yourbusiness.com.my" class="web-board-frame">
+                <div class="web-board">
+                  <div class="web-board-top">
+                    <b class="web-board-title" data-t="Leads" />
+                    <span class="web-board-filter" data-t="All sources" />
+                    <span class="web-board-add">
+                      <Icon name="plus" />
+                      <span data-t="New lead" />
+                    </span>
+                  </div>
+                  <div class="web-kcols">
+                    {board.map((col) => (
+                      <div class:list={['web-kcol', `is-${col.stage.toLowerCase()}`]} style={`--dot: ${col.dot}`}>
+                        <span class="web-kcol-head">
+                          <i />
+                          <span data-t={col.stage} />
+                        </span>
+                        {col.leads.map((lead) =>
+                          lead === moving ? (
+                            <span class="web-kslot">
+                              <span class="web-kcard is-ghost is-from" />
+                              <span class="web-kcard is-moving">
+                                <span class="web-kcard-src">
+                                  <Icon name={lead[2]} />
+                                  <span data-t={lead[0]} />
+                                </span>
+                                <span class="web-kcard-area" data-t={lead[1]} />
+                                <span class="web-kcard-won">
+                                  <Icon name="check" />
+                                </span>
+                              </span>
+                            </span>
+                          ) : (
+                            <span class="web-kcard">
+                              <span class="web-kcard-src">
+                                <Icon name={lead[2]} />
+                                <span data-t={lead[0]} />
+                              </span>
+                              <span class="web-kcard-area" data-t={lead[1]} />
+                            </span>
+                          ),
+                        )}
+                        {col.stage === 'Won' && (
+                          <span class="web-kcard is-ghost is-to">
+                            <span class="web-kcard-src">
+                              <Icon name={moving[2]} />
+                              <span data-t={moving[0]} />
+                            </span>
+                            <span class="web-kcard-area" data-t={moving[1]} />
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </BrowserFrame>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        booking && (
+          <div class="web-demo web-demo-book" data-rise>
+            <div class="web-demo-copy">
+              <h3>{booking[0]}</h3>
+              <p>{booking[1]}</p>
+            </div>
+            <div class="web-demo-phone" aria-hidden="true">
+              <PhoneFrame>
+                <div class="web-book">
+                  <span class="web-book-head">
+                    <span class="web-book-back">
+                      <Icon name="chevron-left" />
+                    </span>
+                    <span class="web-book-name">
+                      <b data-t="Book a visit" />
+                      <span data-t="Your business" />
+                    </span>
+                  </span>
+                  <span class="web-book-label" data-t="This week" />
+                  <span class="web-days">
+                    {days.map(([d, n], i) => (
+                      <span class:list={['web-day', { 'is-on': i === 2 }]}>
+                        <span data-t={d} />
+                        <b data-t={n} />
+                      </span>
+                    ))}
+                  </span>
+                  <span class="web-book-label" data-t="Times on Wednesday" />
+                  <span class="web-times">
+                    {times.map((t, i) => (
+                      <span class:list={['web-time', { 'is-on': i === 3, 'is-taken': i === 1 }]} data-t={t} />
+                    ))}
+                  </span>
+                  <span class="web-book-label" data-t="Your details" />
+                  <span class="web-field" data-t="Your name" />
+                  <span class="web-field" data-t="Phone number" />
+                  <span class="web-field is-note" data-t="Anything we should know?" />
+                  <span class="web-book-pick">
+                    <Icon name="clock" />
+                    <span data-t="Wed 10, 2:00 pm" />
+                  </span>
+                  <span class="web-book-go">
+                    <Icon name="whatsapp" />
+                    <span data-t="Confirm on WhatsApp" />
+                  </span>
+                  <span class="web-home-bar" />
+                </div>
+              </PhoneFrame>
+            </div>
+            <div class="web-handoff" aria-hidden="true">
+              <span class="web-handoff-head">
+                <span class="web-handoff-avatar">
+                  <Icon name="store" />
+                </span>
+                <span class="web-handoff-name">
+                  <b data-t="Your business" />
+                  <span data-t="Business account" />
+                </span>
+              </span>
+              <span class="web-handoff-chat">
+                <span class="web-handoff-msg">
+                  <span data-t="Hi, I’d like to book a visit on Wed 10 at 2:00 pm." />
+                  <span class="web-handoff-meta">
+                    <span data-t="9:41 am" />
+                    <span class="web-handoff-ticks">
+                      <Icon name="check" />
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        apps && (
+          <div class="web-demo web-demo-app" data-rise>
+            <div class="web-demo-copy">
+              <h3>{apps[0]}</h3>
+              <p>{apps[1]}</p>
+            </div>
+            <div class="web-demo-phone" aria-hidden="true">
+              <PhoneFrame screen="dark">
+                <div class="web-app">
+                  <span class="web-app-head">
+                    <span data-t="Your business" />
+                    <b data-t="Today" />
+                  </span>
+                  <span class="web-app-tiles">
+                    {tiles.map(([label, icon, tint], i) => (
+                      <span class:list={['web-app-tile', { 'is-wide': i === 0 }]} style={`--tint: ${tint}`}>
+                        <span class="web-app-icon">
+                          <Icon name={icon} />
+                        </span>
+                        <span data-t={label} />
+                      </span>
+                    ))}
+                  </span>
+                  <span class="web-app-tabs">
+                    <Icon name="layout" />
+                    <Icon name="briefcase" />
+                    <Icon name="users" />
+                    <Icon name="menu" />
+                  </span>
+                </div>
+              </PhoneFrame>
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      showDrafts && (
+        <div class="web-note">
+          <DraftNote label="Draft: screens drawn as stand-ins">
+            <p>
+              The CRM board, the booking screen and its WhatsApp hand-off, the app and the tracking panel below are
+              drawn in HTML, with neutral placeholders and no data. Once a client agrees, replace them with screenshots of systems you have built
+              (anonymised), such as the business operations systems for One X Transmission and BYKI.
+            </p>
+          </DraftNote>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<div class="section web-measure">
+  <div class="container">
+    <section class="web-track" aria-labelledby="web-track-title">
+      <div class="web-track-copy">
+        <Label icon="chart">Analytics</Label>
+        <h2 id="web-track-title" data-split>Tracking from day one</h2>
+        <dl class="web-includes">
+          {
+            trackIncludes.map(([name, text]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="web-events" aria-hidden="true" data-rise>
+        <div class="web-events-head">
+          <span class="web-events-name">
+            <b data-t="Events" />
+            <span data-t="yourbusiness.com.my" />
+          </span>
+          <span class="web-events-tags">
+            <span><Icon name="check" /><span data-t="GA4" /></span>
+            <span><Icon name="check" /><span data-t="Tag Manager" /></span>
+          </span>
+        </div>
+        <ol class="web-events-list">
+          {
+            events.map(([name, param], i) => (
+              <li style={`--i: ${i}`}>
+                <span class="web-ev-dot" />
+                <span class="web-ev-text">
+                  <b data-t={name} />
+                  <span data-t={param} />
+                </span>
+                <span class="web-ev-tick">
+                  <Icon name="check" />
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    {
+      s.sections.map((section, i) =>
+        section.title.includes(nexova.name) ? (
+          <div class="web-nexova">
+            <NexovaAside
+              label="Ready-made option"
+              labelIcon="store"
+              title={section.title}
+              titleId={`web-more-${i}`}
+              text={section.body.join(' ')}
+              photo="ways-nexova"
+            />
+          </div>
+        ) : (
+          <aside class="web-more on-dark" data-surface="dark" aria-labelledby={`web-more-${i}`} data-rise>
+            <div class="web-more-copy">
+              <h2 id={`web-more-${i}`} data-split>
+                {section.title}
+              </h2>
+              {section.body.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </aside>
+        ),
+      )
+    }
+  </div>
+</div>
+
+<script>
+  // Phones and tablets: a site reached with the keyboard comes fully into view at the start of the row (the row's
+  // snap would hold it on the site before, with the focused one cut off at the edge). Not on a click, which focuses
+  // the link in some browsers: moving the row under the pointer would lose the click.
+  const byKeyboard = (el: Element) => !CSS.supports('selector(:focus-visible)') || el.matches(':focus-visible');
+  for (const row of document.querySelectorAll<HTMLElement>('.web-sites')) {
+    row.addEventListener('focusin', (e) => {
+      const link = e.target as Element;
+      if (getComputedStyle(row).overflowX === 'visible' || !byKeyboard(link)) return;
+      link.closest('.web-site')?.scrollIntoView({ inline: 'start', block: 'nearest' });
+    });
+  }
+</script>
+
+<style>
+  /* Words inside the drawn screens come from data-t (drawn as generated content): the screens read as real
+     interfaces but add no words to the page */
+  [data-t]::before {
+    content: attr(data-t);
+  }
+
+  /* ---------- An include: its name over its text, between hairlines ---------- */
+  .web-includes {
+    display: grid;
+    align-content: start;
+    border-top: 1px solid var(--line);
+  }
+
+  .web-includes > div {
+    display: grid;
+    gap: 0.375rem;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .web-includes dt {
+    color: var(--ink);
+    font-size: var(--fs-large);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .web-includes dd {
+    color: var(--text-2);
+  }
+
+  /* ---------- Built: the sites, live today ---------- */
+  .web-built-head {
+    display: grid;
+    gap: clamp(1.75rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .web-built-title {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .web-built-title h2 {
+    max-width: 13ch;
+  }
+
+  /* Laptops: the title on the left, what we build beside it, level with its last line */
+  @media (min-width: 64rem) {
+    .has-sites .web-built-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+      align-items: end;
+      column-gap: 4rem;
+    }
+  }
+
+  /* Phones and tablets: one site at a time in a row that scrolls sideways, the next one showing at the edge.
+     Laptops: the first site large beside its words, the others in a row of three that steps down the page. */
+  .web-sites {
+    display: flex;
+    gap: 1rem;
+    margin: clamp(2rem, 1.5rem + 3vw, 4rem) calc(-1 * var(--gutter)) 0;
+    padding: 0.75rem var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .web-sites::-webkit-scrollbar {
+    display: none;
+  }
+
+  .web-site {
+    position: relative;
+    flex: 0 0 min(84%, 30rem);
+    scroll-snap-align: start;
+  }
+
+  /* In the sideways row, the sites beyond the first two are already in place when a swipe brings them in: the
+     page's rise-in would play mid-swipe */
+  @media (max-width: 63.99rem) {
+    .web-sites > .web-site:nth-child(n + 3) {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      animation: none;
+    }
+  }
+
+  .web-site figure {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  /* The pair: the browser in front of the page, the phone over its lower corner. Sized against the pair's own
+     width, so the two keep their proportions at every size. */
+  .web-devices {
+    position: relative;
+    container-type: inline-size;
+    padding-bottom: 10%;
+  }
+
+  .web-devices :global(.web-browser) {
+    width: 86%;
+  }
+
+  .web-devices :global(.web-pic) {
+    display: contents;
+  }
+
+  /* While a screenshot loads, its screen shows a quiet grey rather than a blank white */
+  .web-devices :global(.browser-view),
+  .web-devices :global(.phone-screen) {
+    background: var(--page-alt);
+  }
+
+  .web-phone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+
+  .web-phone :global(.phone) {
+    --w: 5.5rem;
+  }
+
+  @supports (width: 1cqi) {
+    .web-phone :global(.phone) {
+      --w: 25cqi;
+    }
+
+    .is-featured .web-phone :global(.phone) {
+      --w: 22cqi;
+    }
+  }
+
+  .web-site-copy {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .web-site-copy h3 {
+    font-size: var(--fs-lead);
+    letter-spacing: -0.015em;
+  }
+
+  .web-site-need {
+    max-width: 30rem;
+    color: var(--text-2);
+  }
+
+  /* The live address opens the site; it covers the whole pair, so a tap on a screenshot opens it too */
+  .web-site-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 500;
+    transition: opacity var(--fast);
+  }
+
+  .web-site-link::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+    z-index: 2;
+    border-radius: var(--radius-m);
+  }
+
+  .web-site-link:hover {
+    opacity: 0.68;
+  }
+
+  .web-site-link:focus-visible {
+    outline: none;
+  }
+
+  .web-site-link:focus-visible::after {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* A live site: a green light, still */
+  .web-live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #1fae5b;
+    box-shadow: 0 0 0 0.25rem rgb(31 174 91 / 0.16);
+  }
+
+  .web-note {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .web-sites {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(3.5rem, 2rem + 3vw, 6rem) clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .web-site.is-featured {
+      grid-column: 1 / -1;
+    }
+
+    .is-featured figure {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    }
+
+    .is-featured .web-site-copy h3 {
+      font-size: var(--fs-h3);
+      letter-spacing: -0.02em;
+    }
+
+    /* The row of three steps down: middle a little, right a little more */
+    .web-site:nth-child(3n) {
+      margin-top: 3.5rem;
+    }
+
+    .web-site:nth-child(3n + 4) {
+      margin-top: 7rem;
+    }
+  }
+
+  /* ---------- Behind the site: three working screens on dark stages ---------- */
+  .web-demos {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .web-demo {
+    --pad: clamp(1.5rem, 1rem + 2vw, 3rem);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: start;
+    gap: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    padding: var(--pad);
+    border-radius: var(--radius-xl);
+    background: #0b0c0f;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  /* A soft light in each stage's own colour */
+  .web-demo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(70% 80% at var(--gx) var(--gy), var(--glow), transparent 72%);
+    pointer-events: none;
+  }
+
+  .web-demo-crm {
+    --glow: rgb(91 124 240 / 0.26);
+    --gx: 85%;
+    --gy: 0%;
+  }
+
+  .web-demo-book {
+    --glow: rgb(0 168 132 / 0.2);
+    --gx: 90%;
+    --gy: 100%;
+  }
+
+  .web-demo-app {
+    --glow: rgb(153 62 255 / 0.26);
+    --gx: 50%;
+    --gy: 100%;
+  }
+
+  .web-demo-copy {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.75rem;
+    max-width: 25rem;
+  }
+
+  .web-demo-copy h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .web-demo-copy p {
+    color: var(--on-dark-2);
+  }
+
+  /* The CRM board: a browser window holding four stages of leads (two by two on narrow boards) */
+  .web-board-wrap {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .web-board {
+    display: grid;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    background: #0e1013;
+    color: rgb(255 255 255 / 0.92);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .web-board :global(svg) {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .web-board-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.125rem 0.25rem 0;
+  }
+
+  .web-board-title {
+    margin-right: auto;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .web-board-filter,
+  .web-board-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .web-board-filter {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  .web-board-add {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .web-kcols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  @container (min-width: 34rem) {
+    .web-kcols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Narrow boards drop the filter, so the top bar stays on one line */
+  @container (max-width: 22rem) {
+    .web-board-filter {
+      display: none;
+    }
+  }
+
+  .web-kcol {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  .web-kcol-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.2rem 0.25rem 0.3rem;
+    font-weight: 500;
+  }
+
+  .web-kcol-head i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  .web-kcard {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem;
+    border-radius: 10px;
+    background: #1b1e24;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.07),
+      0 6px 14px -8px rgb(0 0 0 / 0.7);
+  }
+
+  .web-kcard-src {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .web-kcard-src :global(svg) {
+    color: rgb(255 255 255 / 0.66);
+  }
+
+  .web-kcard-area {
+    padding-left: 1.275rem;
+    color: rgb(255 255 255 / 0.64);
+    white-space: nowrap;
+  }
+
+  /* The narrowest boards (small phones) drop the source icons, so every label fits its card */
+  @container (max-width: 19rem) {
+    .web-kcard-src :global(svg) {
+      display: none;
+    }
+
+    .web-kcard-area {
+      padding-left: 0;
+    }
+  }
+
+  /* The lead that moves: an outline marks where it will land, and where it came from */
+  .web-kslot {
+    position: relative;
+    display: grid;
+  }
+
+  .web-kcard.is-moving {
+    z-index: 2;
+  }
+
+  .web-kcard.is-ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    opacity: 0;
+  }
+
+  .web-kcard.is-ghost > * {
+    visibility: hidden;
+  }
+
+  .web-kcard.is-from {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A badge on the card's corner, clear of its words */
+  .web-kcard-won {
+    position: absolute;
+    top: -0.4375rem;
+    right: -0.4375rem;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 0 2px #0e1013;
+    color: #04210f;
+    opacity: 0;
+  }
+
+  .web-kcard-won :global(svg) {
+    width: 0.75rem;
+    height: 0.75rem;
+    stroke-width: 2.2;
+  }
+
+  /* The phones: drawn screens sized against the screen's own width, so they keep their look at any size */
+  .web-demo-phone {
+    display: grid;
+    justify-items: center;
+  }
+
+  .web-demo-phone :global(.phone) {
+    --w: min(15rem, 68vw);
+  }
+
+  .web-demo-phone :global(.phone-screen) {
+    container-type: inline-size;
+  }
+
+  /* Booking: a light screen, its type as large as the screen allows (the smallest is about 9px on a phone) */
+  .web-book {
+    display: flex;
+    flex-direction: column;
+    gap: 3.6cqi;
+    height: 100%;
+    padding: 17cqi 6cqi 3.5cqi;
+    color: var(--ink);
+    font-size: 4.7cqi;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .web-book :global(svg) {
+    flex: none;
+  }
+
+  .web-book-head {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    margin-bottom: 1.5cqi;
+  }
+
+  .web-book-back {
+    display: grid;
+    place-items: center;
+    width: 9cqi;
+    height: 9cqi;
+    border-radius: 50%;
+    background: var(--page-alt);
+  }
+
+  .web-book-back :global(svg) {
+    width: 5cqi;
+    height: 5cqi;
+  }
+
+  .web-book-name {
+    display: grid;
+    gap: 0.6cqi;
+  }
+
+  .web-book-name b {
+    font-size: 6.6cqi;
+    font-weight: 500;
+  }
+
+  .web-book-name span,
+  .web-book-label {
+    color: rgb(1 1 1 / 0.6);
+  }
+
+  .web-book-label {
+    margin-top: 1cqi;
+    font-size: 3.9cqi;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .web-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1.2cqi;
+  }
+
+  .web-day {
+    display: grid;
+    justify-items: center;
+    gap: 1cqi;
+    padding: 2.4cqi 0;
+    border-radius: 3.6cqi;
+    background: var(--page-alt);
+  }
+
+  .web-day span {
+    color: rgb(1 1 1 / 0.6);
+    font-size: 3.9cqi;
+  }
+
+  .web-day b {
+    font-size: 5.2cqi;
+    font-weight: 500;
+  }
+
+  .web-day.is-on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .web-day.is-on span {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .web-times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2cqi;
+  }
+
+  .web-time {
+    padding: 2.6cqi 0;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .web-time.is-on {
+    background: var(--ink);
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  .web-time.is-taken {
+    color: rgb(1 1 1 / 0.6);
+    text-decoration: line-through;
+  }
+
+  /* Empty fields, waiting for the visitor; the last one is a note of a few lines */
+  .web-field {
+    padding: 2.8cqi 3.6cqi;
+    border-radius: 3cqi;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: rgb(1 1 1 / 0.6);
+  }
+
+  .web-field.is-note {
+    min-height: 18cqi;
+  }
+
+  .web-book-pick {
+    display: flex;
+    align-items: center;
+    gap: 2.2cqi;
+    margin-top: auto;
+    padding: 3cqi 3.6cqi;
+    border-radius: 3.6cqi;
+    background: var(--page-alt);
+    font-weight: 500;
+  }
+
+  .web-book-pick :global(svg) {
+    width: 4.8cqi;
+    height: 4.8cqi;
+  }
+
+  /* WhatsApp's teal, dark enough for white words */
+  .web-book-go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.2cqi;
+    padding: 3.8cqi 0;
+    border-radius: 999px;
+    background: #008069;
+    color: #fff;
+    font-size: 5cqi;
+    font-weight: 500;
+  }
+
+  .web-book-go :global(svg) {
+    width: 5.4cqi;
+    height: 5.4cqi;
+  }
+
+  .web-home-bar {
+    align-self: center;
+    width: 34cqi;
+    height: 1.4cqi;
+    margin-top: 1cqi;
+    border-radius: 999px;
+    background: rgb(1 1 1 / 0.8);
+  }
+
+  /* The hand-off: the button opens the visitor's WhatsApp with the booking written out, ready to send. Tablets and
+     up, in the room the stage has beside the phone; phones show the booking screen alone. */
+  .web-handoff {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .web-handoff {
+      display: grid;
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+      width: min(100%, 19rem);
+      /* Level with the phone's button */
+      margin-bottom: 1.75rem;
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 0.1);
+      border-radius: var(--radius-m);
+      background: #0b141a;
+      box-shadow: 0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.9);
+      color: #e9edef;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+  }
+
+  .web-handoff :global(svg) {
+    flex: none;
+  }
+
+  .web-handoff-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    background: #202c33;
+  }
+
+  .web-handoff-avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #374248;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .web-handoff-avatar :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .web-handoff-name {
+    display: grid;
+    gap: 0.0625rem;
+  }
+
+  .web-handoff-name b {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .web-handoff-name span {
+    color: rgb(233 237 239 / 0.62);
+    font-size: 0.75rem;
+  }
+
+  .web-handoff-chat {
+    display: grid;
+    justify-items: end;
+    padding: 1rem 0.875rem 1.125rem;
+  }
+
+  /* WhatsApp's own green for a sent message, its corner cut where the tail would be */
+  .web-handoff-msg {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 88%;
+    padding: 0.5rem 0.625rem 0.375rem;
+    border-radius: 0.75rem 0.25rem 0.75rem 0.75rem;
+    background: #005c4b;
+  }
+
+  .web-handoff-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    color: rgb(233 237 239 / 0.75);
+    font-size: 0.6875rem;
+  }
+
+  .web-handoff-ticks {
+    display: flex;
+    color: #53bdeb;
+  }
+
+  .web-handoff-ticks :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+    stroke-width: 2.2;
+  }
+
+  .web-handoff-ticks :global(svg + svg) {
+    margin-left: -0.5625rem;
+  }
+
+  /* App: a dark home screen of tiles */
+  .web-app {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5cqi;
+    height: 100%;
+    padding: 17cqi 5.5cqi 4cqi;
+    color: #fff;
+    font-size: 4.8cqi;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .web-app-head {
+    display: grid;
+    gap: 1cqi;
+    padding-inline: 1cqi;
+  }
+
+  .web-app-head span {
+    color: rgb(255 255 255 / 0.62);
+    font-size: 4.2cqi;
+  }
+
+  .web-app-head b {
+    font-size: 8.4cqi;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .web-app-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3cqi;
+  }
+
+  .web-app-tile {
+    display: grid;
+    align-content: space-between;
+    gap: 6cqi;
+    min-height: 27cqi;
+    padding: 4cqi;
+    border-radius: 5cqi;
+    background: #16181d;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    font-weight: 500;
+  }
+
+  /* The first tile spans the row, in its own colour */
+  .web-app-tile.is-wide {
+    grid-column: 1 / -1;
+    min-height: 30cqi;
+    background: linear-gradient(135deg, #2b3d9c, #4a2a9c);
+    box-shadow: none;
+  }
+
+  .web-app-icon {
+    display: grid;
+    place-items: center;
+    width: 9.5cqi;
+    height: 9.5cqi;
+    border-radius: 3cqi;
+    background: color-mix(in srgb, var(--tint) 22%, transparent);
+    color: var(--tint);
+  }
+
+  .is-wide .web-app-icon {
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  .web-app-icon :global(svg) {
+    width: 5.4cqi;
+    height: 5.4cqi;
+  }
+
+  .web-app-tabs {
+    display: flex;
+    justify-content: space-around;
+    margin: auto -1cqi 0;
+    padding: 4cqi 2cqi 2cqi;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.5);
+  }
+
+  .web-app-tabs :global(svg) {
+    width: 6cqi;
+    height: 6cqi;
+  }
+
+  .web-app-tabs :global(svg:first-child) {
+    color: #fff;
+  }
+
+  /* Tablets: each phone beside its words, booking on the right and the app on the left. The booking words stay at
+     the top, so on laptops the titles of the two stages side by side share a line; the hand-off fills the foot. */
+  @media (min-width: 48rem) {
+    .web-demo-book {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .web-demo-book .web-demo-copy {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .web-demo-book .web-demo-phone {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .web-demo-app {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  /* The app's phone rises from the stage's lower edge, cropped there: it hangs from the top of a frame whose
+     height the layout sets, so the phone's own height never stretches the stage */
+  .web-demo-app {
+    padding-bottom: 0;
+    clip-path: inset(0 round var(--radius-xl));
+  }
+
+  .web-demo-app .web-demo-phone {
+    position: relative;
+    align-self: stretch;
+    height: 21.5rem;
+  }
+
+  .web-demo-app .web-demo-phone :global(.phone) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .web-demo-app .web-demo-phone {
+      order: -1;
+      width: 15rem;
+      height: 22.5rem;
+      margin-top: 0.5rem;
+    }
+
+    /* The stage is short and on its own row: the words sit level with the middle of the phone */
+    .web-demo-app .web-demo-copy {
+      align-self: center;
+    }
+  }
+
+  /* Laptops: the board takes the first row beside its words; booking and apps share the second, unequal */
+  @media (min-width: 64rem) {
+    .web-demos {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .web-demo-crm {
+      grid-column: 1 / -1;
+    }
+
+    .web-demo-book {
+      grid-column: 1 / span 7;
+      column-gap: 2rem;
+    }
+
+    /* Words on top; the phone takes whatever height the booking stage beside it leaves */
+    .web-demo-app {
+      grid-column: 8 / span 5;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(16rem, 1fr);
+    }
+
+    .web-demo-app .web-demo-phone {
+      order: 0;
+      width: auto;
+      height: auto;
+      margin-top: 0;
+    }
+
+    .web-demo-app .web-demo-copy {
+      align-self: start;
+    }
+
+    .web-demo-book .web-demo-phone :global(.phone) {
+      --w: 15.5rem;
+    }
+
+    .web-demo-app .web-demo-phone :global(.phone) {
+      --w: 16.5rem;
+    }
+  }
+
+  /* Wide screens: the board beside its words (narrower, its four stages would be too tight) */
+  @media (min-width: 80rem) {
+    .web-demo-crm {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+      column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    }
+  }
+
+  /* ---------- Measured: tracking, then Nexova ---------- */
+  .web-track {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .web-track-copy {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .web-track-copy h2 {
+    max-width: 12ch;
+  }
+
+  .web-track-copy .web-includes {
+    width: 100%;
+    max-width: 28rem;
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .web-track {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: center;
+      column-gap: clamp(3rem, 1rem + 5vw, 7.5rem);
+    }
+  }
+
+  /* The events panel: what a tag debugger shows as a visit happens, every event ticked */
+  .web-events {
+    border-radius: var(--radius-l);
+    background: var(--paper);
+    box-shadow:
+      0 0 0 1px var(--line-soft),
+      var(--shadow-card);
+    font-size: var(--fs-caption);
+    letter-spacing: 0;
+  }
+
+  .web-events-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1.125rem clamp(1.125rem, 0.75rem + 1vw, 1.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .web-events-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+  }
+
+  .web-events-name b {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .web-events-name span {
+    color: var(--text-3);
+  }
+
+  .web-events-tags {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .web-events-tags > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--page-alt);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .web-events-tags :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: #1a7f45;
+    stroke-width: 2;
+  }
+
+  .web-events-list {
+    padding: 0.5rem 0;
+  }
+
+  .web-events-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem clamp(1.125rem, 0.75rem + 1vw, 1.5rem);
+  }
+
+  .web-events-list li + li {
+    border-top: 1px solid var(--line-soft);
+  }
+
+  /* A thread through the dots, as on a timeline */
+  .web-events-list li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(clamp(1.125rem, 0.75rem + 1vw, 1.5rem) + 0.3125rem - 0.5px);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .web-events-list li:first-child::before {
+    top: 50%;
+  }
+
+  .web-events-list li:last-child::before {
+    bottom: 50%;
+  }
+
+  .web-ev-dot {
+    position: relative;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--spectrum-2);
+  }
+
+  .web-ev-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    min-width: 0;
+    font-family: var(--font-mono);
+  }
+
+  .web-ev-text b {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .web-ev-text span {
+    color: var(--text-3);
+  }
+
+  .web-ev-tick {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: #e3f6ea;
+    color: #1a7f45;
+  }
+
+  .web-ev-tick :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+    stroke-width: 2.2;
+  }
+
+  /* Nexova for online stores: the shared Nexova aside (NexovaAside.astro), as on every page. Any other explainer
+     added to the service later gets a plain dark card. */
+  .web-nexova,
+  .web-more {
+    margin-top: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+
+  .web-more {
+    border-radius: var(--radius-xl);
+    background: #05070d;
+    color: var(--on-dark-2);
+  }
+
+  .web-more-copy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  }
+
+  .web-more-copy h2 {
+    max-width: 18ch;
+    color: var(--on-dark);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .web-more-copy p {
+    max-width: 34rem;
+    color: var(--on-dark-2);
+  }
+
+  /* ---------- Motion ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .web-devices :global(.web-browser),
+      .web-phone :global(.phone) {
+        transition: transform 0.6s var(--ease-out);
+      }
+
+      .web-site:hover :global(.web-browser) {
+        transform: translateY(-0.375rem);
+      }
+
+      .web-site:hover .web-phone :global(.phone) {
+        transform: translateY(-0.875rem);
+      }
+    }
+
+    @supports (animation-timeline: view()) {
+      /* Each phone rises against its browser as the pair comes up the screen (not in the sideways row, which
+         scrolls on its own) */
+      @media (min-width: 64rem) {
+        .web-phone {
+          animation: web-rise linear both;
+          animation-timeline: view();
+          animation-range: entry 10% cover 50%;
+        }
+      }
+
+      .web-demo-phone {
+        animation: web-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+
+      @keyframes web-rise {
+        from {
+          transform: translateY(3rem);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      /* The hand-off lands as it comes up from the foot of the screen, so it is whole once the stage is in view */
+      .web-handoff {
+        animation: web-handoff linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 25%;
+      }
+
+      @keyframes web-handoff {
+        from {
+          opacity: 0;
+          transform: translateY(1.25rem) scale(0.96);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* The board: an outline shows where the quoted lead will land, then the lead lifts and moves into Won,
+         leaving an outline where it was, and turns green. The timeline is the board's own (the browser frame
+         clips its content, which would stop a view timeline inside it). */
+      .web-board-wrap {
+        view-timeline-name: --web-board;
+      }
+
+      /* It starts once the whole board is on the screen and is done as the board reaches the middle */
+      .web-kcard.is-to {
+        animation: web-show linear both;
+        animation-timeline: --web-board;
+        animation-range: cover 26% cover 32%;
+      }
+
+      .web-kcard.is-moving {
+        animation: web-move linear both;
+        animation-timeline: --web-board;
+        animation-range: cover 34% cover 48%;
+      }
+
+      .web-kcard.is-from {
+        animation: web-show linear both;
+        animation-timeline: --web-board;
+        animation-range: cover 37% cover 45%;
+      }
+
+      .web-kcard-won {
+        animation: web-pop linear both;
+        animation-timeline: --web-board;
+        animation-range: cover 47% cover 51%;
+      }
+
+      /* Two by two (phones), the board is taller than half the screen and the lead is in its lower row: it moves
+         as that row crosses from about 70% to 50% of the screen height, clear of the nav pill */
+      @container (max-width: 33.99rem) {
+        .web-kcard.is-to {
+          animation-range: cover 46% cover 52%;
+        }
+
+        .web-kcard.is-moving {
+          animation-range: cover 53% cover 65%;
+        }
+
+        .web-kcard.is-from {
+          animation-range: cover 56% cover 62%;
+        }
+
+        .web-kcard-won {
+          animation-range: cover 64% cover 68%;
+        }
+      }
+
+      /* One column on: the card's width, the column's padding on both sides and the gap */
+      @keyframes web-move {
+        0% {
+          transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+        }
+
+        15% {
+          transform: translateX(0) translateY(-0.25rem) rotate(-2deg) scale(1.04);
+        }
+
+        85% {
+          transform: translateX(calc(100% + 1.625rem)) translateY(-0.25rem) rotate(1.5deg) scale(1.04);
+        }
+
+        100% {
+          transform: translateX(calc(100% + 1.625rem)) translateY(0) rotate(0deg) scale(1);
+        }
+      }
+
+      @keyframes web-show {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes web-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.4);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Events arrive one after another, each ticked as it lands */
+      .web-events {
+        view-timeline-name: --web-events;
+      }
+
+      /* Each lands a little above the foot of the screen, clear of the nav pill on phones */
+      .web-events-list li {
+        animation: web-arrive linear both;
+        animation-timeline: --web-events;
+        animation-range: cover calc(19% + var(--i) * 5%) cover calc(24% + var(--i) * 5%);
+      }
+
+      .web-ev-tick {
+        animation: web-pop linear both;
+        animation-timeline: --web-events;
+        animation-range: cover calc(23% + var(--i) * 5%) cover calc(26% + var(--i) * 5%);
+      }
+
+      @keyframes web-arrive {
+        from {
+          opacity: 0.25;
+          transform: translateX(-0.75rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    }
+  }
+
+  /* ---------- Print: the words, without the screens and photos ---------- */
+  @media print {
+    .web-devices,
+    .web-live,
+    .web-board-wrap,
+    .web-demo-phone,
+    .web-handoff,
+    .web-events {
+      display: none;
+    }
+
+    .web-sites {
+      display: grid;
+      gap: 1.5rem;
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .web-site-link::after {
+      display: none;
+    }
+
+    .web-demo {
+      padding: 0;
+      clip-path: none;
+      min-height: 0;
+    }
+
+    .web-more-copy {
+      padding: 0;
+    }
+
+    /* Only the words are left: no empty grid rows where the screens were */
+    .web-demo {
+      display: block;
+    }
+
+    .web-demo::before {
+      display: none;
+    }
+
+  }
+</style>

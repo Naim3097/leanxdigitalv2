@@ -68,7 +68,7 @@ Keep Nexova's automation claims exactly as strong as they are. Stronger claims w
 
 - Body sentences average 8 to 14 words, none over 25. Headings 3 to 8 words, card lines under 15, buttons 1 to 4.
 - A long sentence explains how; the short one after it says what that means.
-- Fragments are fine in labels, bullets and the odd closer ("Free to start."), never in definitions.
+- Fragments are fine in labels, bullets and the odd closer ("You choose."), never in definitions.
 - One question per section at most, and only a real one ("Selling online?").
 - Everyday contractions (we'll, don't, isn't, you're) are fine, except in definitions, Key facts, prices and legal lines.
 - "You" in nearly every paragraph. "We" or "our team" is Lean X Digital; Nexova is the subject of its own work.
@@ -84,7 +84,7 @@ callback to a line earlier on the page.
 Budget: at most one per section, never two sections in a row. Home 4, Nexova 3, each service page 2, the 404 2,
 every other page 1. Never the same joke on two pages.
 
-Never near money (prices, fees, budgets, "Free to start", payments), data, legal lines, team credentials, contact
+Never near money (prices, fees, budgets, offers such as "RM 10 for the first month", payments), data, legal lines, team credentials, contact
 details, definitions, FAQs, Key facts, results we don't control (rankings, ad approvals, marketplace sales, AI
 citations), anything a customer relies on (steps, timings, scope, what's included), or anyone's expense.
 
@@ -107,8 +107,12 @@ about working with you"), and promised results such as "keeps bringing in custom
 
 ## Microcopy
 
-- Buttons: a verb, then the next step, in 1 to 4 words. No jokes, no "Submit", "Click here" or "Learn more". One
-  label per action: every nexova.my button says "Build on nexova.my".
+- Buttons: a verb, then the next step, in 1 to 4 words, never repeating the title right above them. No jokes, no
+  "Submit", "Click here" or "Learn more". One label per action: every nexova.my button says "Build on nexova.my".
+  Where Nexova's logo or name is the title just above, the button to its page says "See how it works"; elsewhere it
+  says "See Nexova". When a label
+  repeats down a list (a service card's "See what we deliver", a Contact row's "WhatsApp us"), a visually hidden
+  ending names what each one is for.
 - Labels, eyebrows, pills, captions and alt text: plain and literal. Sample data is marked as sample.
 - Badges: one true fact each. No "best", "trusted by", awards or ratings.
 - Pre-filled WhatsApp messages: the customer's polite voice ("Hi Lean X Digital! ..."), ending with a slot for

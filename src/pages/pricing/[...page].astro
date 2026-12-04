@@ -2,14 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DraftNote from '../../components/DraftNote.astro';
-import Icon, { type IconName } from '../../components/Icon.astro';
-import Label from '../../components/Label.astro';
-import { pageTitle, site } from '../../data/site';
+import Icon from '../../components/Icon.astro';
+import NexovaLogo from '../../components/NexovaLogo.astro';
+import { pageTitle, whatsappFor } from '../../data/site';
 import { services } from '../../data/services';
 import { products } from '../../data/products';
 import { priceReferences } from '../../data/review';
 import { showDrafts } from '../../lib/drafts';
-import { serviceIcons } from '../../lib/icons';
 import { webPage, breadcrumbs } from '../../lib/schema';
 
 // Draft page, built only in previews (lib/drafts.ts). To publish it: replace every bracketed price
@@ -29,14 +28,39 @@ const crumbs: [string, string][] = [
   ['Prices', path],
 ];
 
-const prices: [string, string][] = [
-  ...services.map((s) => [
-    s.name,
-    s.pricing ? `From ${s.pricing.from} a ${s.pricing.per}, as of ${s.pricing.asOf}` : 'From RM [amount] a [month or project]',
-  ] as [string, string]),
-  ['Sales leak audit', 'RM [amount], fixed'],
-  ['Own store launch', 'From RM [amount]'],
-  [nexova.name, 'Plans on nexova.my: [confirm: Basic RM 79 a month, Growth RM 1,500, Scale RM 3,000]'],
+// Each price in the site's one price look (global.css, .price-block): the name as a small-caps label, the figure,
+// what it is per in smaller type, any offer, then the month it holds from. Bracketed parts are placeholders.
+interface Price {
+  name: string;
+  figure: string;
+  /** Read straight after the figure, in smaller type (" a month", ", fixed"). */
+  per?: string;
+  asOf?: string;
+  /** An offer or what the price covers. */
+  scope?: string;
+  /** Nexova, the product: the one dark block. */
+  product?: boolean;
+}
+
+const prices: Price[] = [
+  ...services.map(
+    (s): Price =>
+      s.pricing
+        ? { name: s.name, figure: `From ${s.pricing.from}`, per: ` a ${s.pricing.per}`, asOf: s.pricing.asOf }
+        : { name: s.name, figure: 'From RM [amount]', per: ' a [month or project]' },
+  ),
+  { name: 'Sales leak audit', figure: 'RM [amount]', per: ', fixed' },
+  { name: 'Own store launch', figure: 'From RM [amount]' },
+  nexova.price
+    ? {
+        name: nexova.name,
+        figure: `RM ${nexova.price.monthly}`,
+        per: ' a month',
+        asOf: nexova.price.asOf,
+        scope: nexova.price.firstMonth ? `Now RM ${nexova.price.firstMonth} for the first month` : undefined,
+        product: true,
+      }
+    : { name: nexova.name, figure: 'See nexova.my', product: true },
 ];
 
 const terms: [string, string][] = [
@@ -51,40 +75,21 @@ const schema = [
   webPage({ path, title, description, updated: '2026-11-04', hasBreadcrumb: true }),
   breadcrumbs(path, crumbs),
 ];
-
-// Line icons for the cards, matched by name. Decorative only.
-const priceIcons: Record<string, IconName> = {
-  ...Object.fromEntries(services.map((s): [string, IconName] => [s.name, serviceIcons[s.slug] ?? 'spark'])),
-  'Sales leak audit': 'chart',
-  'Own store launch': 'store',
-  [nexova.name]: 'spark',
-};
-const termIcons: Record<string, IconName> = {
-  Accounts: 'users',
-  Reporting: 'chart',
-  'Minimum term': 'clock',
-};
 ---
 
 <Base title={title} description={description} schema={schema} noindex>
   <header class="page-head">
-    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="container">
       <Breadcrumbs items={crumbs} />
-      <Label icon="tag">Prices</Label>
       <h1>Prices</h1>
       <p class="lede">
         Starting prices in ringgit, with the month they were set. We agree the exact scope and price with you before any
         work starts.
       </p>
       <div class="actions">
-        <a class="btn btn-primary" href={site.whatsapp} data-magnetic>
-          <Icon name="chat" />
+        <a class="btn btn-primary" href={whatsappFor(Astro.url.pathname)} data-magnetic>
+          <Icon name="whatsapp" />
           WhatsApp us
-        </a>
-        <a class="btn btn-secondary" href={`tel:${site.phone}`} data-magnetic>
-          <Icon name="phone" />
-          Call {site.phoneDisplay}
         </a>
       </div>
     </div>
@@ -101,7 +106,7 @@ const termIcons: Record<string, IconName> = {
     </DraftNote>
   </div>
 
-  <section class="section section-white" aria-labelledby="prices-title">
+  <section class="section section-white prices" aria-labelledby="prices-title">
     <div class="container">
       <div class="intro">
         <h2 id="prices-title" data-split>Starting prices</h2>
@@ -109,15 +114,20 @@ const termIcons: Record<string, IconName> = {
       </div>
       <dl class="price-grid">
         {
-          prices.map(([name, value]) => (
-            <div class:list={['price-card', { 'price-dark': name === nexova.name, 'price-wide': value.length > 42 }]} data-rise>
-              <dt>
-                <span class="icon-tile" aria-hidden="true">
-                  <Icon name={priceIcons[name] ?? 'spark'} />
-                </span>
-                <span class="price-name">{name}</span>
-              </dt>
-              <dd>{value}</dd>
+          prices.map((pr) => (
+            <div class:list={['price-block', { 'price-product': pr.product }]} data-rise>
+              {pr.product ? (
+                <dt class="price-logo">
+                  <NexovaLogo width={130} />
+                </dt>
+              ) : (
+                <dt class="eyebrow">{pr.name}</dt>
+              )}
+              <dd class="price-figure">
+                {pr.figure}{pr.per && <small>{pr.per}</small>}
+              </dd>
+              {pr.scope && <dd class="price-scope">{pr.scope}</dd>}
+              {pr.asOf && <dd class="price-asof">As of {pr.asOf}</dd>}
             </div>
           ))
         }
@@ -125,21 +135,16 @@ const termIcons: Record<string, IconName> = {
     </div>
   </section>
 
-  <section class="section section-alt" aria-labelledby="terms-title">
+  <section class="section" aria-labelledby="terms-title">
     <div class="container">
       <div class="intro">
         <h2 id="terms-title" data-split>Terms for every client</h2>
       </div>
-      <dl class="term-grid">
+      <dl class="terms">
         {
           terms.map(([name, value]) => (
-            <div class="term-card" data-rise>
-              <dt>
-                <span class="icon-tile" aria-hidden="true">
-                  <Icon name={termIcons[name] ?? 'check'} />
-                </span>
-                <span>{name}</span>
-              </dt>
+            <div>
+              <dt>{name}</dt>
               <dd>{value}</dd>
             </div>
           ))
@@ -150,143 +155,172 @@ const termIcons: Record<string, IconName> = {
 </Base>
 
 <style>
-  .draft-wrap {
-    padding-block: 2.5rem;
+  /* The prices start as close under the head as any first section does on an inner page, so the first screen
+     reaches them, with or without the preview's note between */
+  .prices {
+    padding-top: var(--section-s);
   }
 
-  /* Starting prices: one card per service or package, Nexova as the dark wide card */
+  /* Starting prices: one block per service or package, two a row on tablets, three on laptops and four on wide
+     screens, where a figure still fits its block on one line. Nexova, the product, is the one dark block: it takes
+     a row of its own, or two places in a row of four, so every row ends flush. */
   .price-grid {
     display: grid;
     gap: 0.75rem;
   }
 
-  @media (min-width: 45rem) {
+  @media (min-width: 40rem) {
     .price-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .price-wide {
-      grid-column: span 2;
+    .price-product {
+      grid-column: 1 / -1;
     }
   }
 
   @media (min-width: 64rem) {
     .price-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .price-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    min-height: 17rem;
-    padding: clamp(1.5rem, 1rem + 1vw, 2.25rem);
-    border-radius: var(--radius-l);
-    background: var(--page);
-  }
-
-  .price-card dt {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-  }
-
-  .price-card .icon-tile {
-    background: var(--paper);
-    box-shadow: var(--shadow-chip);
-  }
-
-  .price-name {
-    margin-top: auto;
-    font-size: var(--fs-small);
-    font-weight: 500;
-    color: var(--text-2);
-  }
-
-  .price-card dd {
-    font-size: var(--fs-lead);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
-
-  .price-dark {
-    background: var(--dark);
-  }
-
-  .price-dark .icon-tile {
-    background: rgb(255 255 255 / 0.1);
-    box-shadow: none;
-    color: var(--on-dark);
-  }
-
-  .price-dark .price-name {
-    color: var(--on-dark-2);
-  }
-
-  .price-dark dd {
-    max-width: 36rem;
-    color: var(--on-dark);
-  }
-
-  /* Always included: three cards with an icon, the term and what to confirm */
-  .term-grid {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  @media (min-width: 45rem) {
-    .term-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .term-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    min-height: 15rem;
-    padding: clamp(1.5rem, 1rem + 1vw, 2.25rem);
-    border-radius: var(--radius-l);
-    background: var(--paper);
-  }
-
-  .term-card dt {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-    font-size: var(--fs-lead);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-
-  .term-card dt > span:last-child {
-    margin-top: auto;
-  }
-
-  .term-card dd {
-    color: var(--text-2);
-  }
-
-  @media (max-width: 47.99rem) {
-    .price-card,
-    .term-card {
-      min-height: 0;
-      border-radius: var(--radius-m);
+  @media (min-width: 90rem) {
+    .price-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .price-card dt,
-    .term-card dt {
-      gap: 1.25rem;
+    .price-product {
+      grid-column: span 2;
+    }
+  }
+
+  /* The name at the top, the figure and its lines at the foot, so the figures in a row start on one line whatever
+     the names' length (as the facts do on the home page) */
+  .price-grid .price-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .price-grid .price-figure {
+    margin-top: auto;
+    padding-top: 1rem;
+    text-wrap: balance;
+  }
+
+  /* Side by side, the blocks keep one height and leave room above the figure, like the facts on the home page */
+  @media (min-width: 40rem) {
+    .price-grid .price-block {
+      min-height: clamp(10rem, 8rem + 4vw, 13rem);
+    }
+
+    .price-grid .price-figure {
+      padding-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
+
+    /* Where the browser can, the blocks in a row share their lines: the names level at the top, the figures level
+       under them, then any offer and date. Nexova's offer and date then sit under its figure without lifting it
+       above the figures beside it. */
+    @supports (grid-template-rows: subgrid) {
+      .price-grid .price-block {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        min-height: 0;
+      }
+
+      .price-grid .price-block > dt {
+        grid-row: 1;
+      }
+
+      .price-grid .price-figure {
+        grid-row: 2;
+        margin-top: 0;
+      }
+
+      .price-grid .price-scope {
+        grid-row: 3;
+        margin-top: 0.5rem;
+      }
+
+      .price-grid .price-asof {
+        grid-row: 4;
+        margin-top: 0.5rem;
+      }
+    }
+  }
+
+  /* Nexova in its own navy, as everywhere it is pointed to from another page */
+  .price-product {
+    background:
+      radial-gradient(80% 90% at 100% 0%, rgb(40 70 140 / 0.45), transparent 70%),
+      linear-gradient(160deg, #0b1220, #05070d);
+  }
+
+  .price-product .eyebrow,
+  .price-product .price-asof {
+    color: var(--on-dark-3);
+  }
+
+  /* Nexova's block names it with its white logo, in the label's place (the logo's alt is the name) */
+  .price-logo :global(.nexova-logo) {
+    height: 1.1rem;
+    margin-block: 0.15rem 0.35rem;
+  }
+
+  .price-product .price-figure {
+    color: var(--on-dark);
+  }
+
+  .price-product .price-figure small,
+  .price-product .price-scope {
+    color: var(--on-dark-2);
+  }
+
+  /* Terms for every client: three short lines, each title over its answer, under one hairline */
+  .terms {
+    display: grid;
+    gap: 0 clamp(1.5rem, 1rem + 2vw, 3rem);
+    max-width: var(--measure-4);
+    margin-inline: auto;
+  }
+
+  .terms > div {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .terms > div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .terms dt {
+    color: var(--ink);
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+  }
+
+  .terms dd {
+    color: var(--text-2);
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .terms {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: none;
+    }
+
+    .terms > div:last-child {
+      border-bottom: 0;
     }
   }
 </style>

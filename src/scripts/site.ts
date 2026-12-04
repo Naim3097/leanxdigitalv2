@@ -10,6 +10,49 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const wide = () => innerWidth >= 768;
 
+/* ---------- Enquiry clicks ----------
+   A tap on a WhatsApp, phone or email link is the only way to enquire on this site, so each one is
+   counted as a contact_click event. It is sent only when Google Analytics has been loaded (site.ga4Id in
+   data/site.ts); without it nothing leaves the page. The event says which page, which kind of link,
+   where on the page it sat, and the reference in the pre-filled WhatsApp message. Nothing about the
+   visitor, and never the message they go on to write. It is set up first, so an error in anything
+   further down this file cannot switch the counting off. */
+document.addEventListener(
+  'click',
+  (e) => {
+    // Only the company's own WhatsApp number counts (data-wa on <html>, from data/site.ts). A link to
+    // another line, such as Nexova support on the Contact page, is not an enquiry to us.
+    const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>(
+      `a[href^="https://wa.me/${root.dataset.wa ?? ''}"], a[href^="tel:"], a[href^="mailto:"]`,
+    );
+    const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    if (!link || typeof gtag !== 'function') return;
+    const href = link.getAttribute('href') ?? '';
+    const method = href.startsWith('tel:') ? 'phone' : href.startsWith('mailto:') ? 'email' : 'whatsapp';
+    const placement = link.closest('.navpill, .topbar')
+      ? 'menu'
+      : link.closest('.cta-section')
+        ? 'closing band'
+        : link.closest('footer')
+          ? 'footer'
+          : link.closest('.faq-grid')
+            ? 'questions'
+            : link.closest('.page-head, .hero')
+              ? 'page head'
+              : 'page';
+    let ref = root.dataset.ref ?? '';
+    if (method === 'whatsapp') {
+      try {
+        ref = new URL(link.href).searchParams.get('text')?.match(/\(Ref: ([A-Z0-9-]+)\)/)?.[1] ?? ref;
+      } catch {
+        // a malformed link keeps the page's own reference
+      }
+    }
+    gtag('event', 'contact_click', { method, placement, ref, page_path: location.pathname });
+  },
+  { capture: true },
+);
+
 /* ---------- Momentum scrolling ----------
    Wheel and trackpad input is eased so the page glides to a stop instead of halting. Touch screens
    keep their own native momentum. Off when the visitor prefers reduced motion. Scroll-linked CSS
@@ -100,8 +143,10 @@ if (pill && progress) {
     // root, so a point exactly on the seam between two panels (every two-panel hold of the path scene when
     // the window width is even, as on a Mac or iPad) touched both and the light one always won. Off the
     // seam, the incoming right-hand panel decides at every width.
-    const x = Math.round(r.left + r.width / 2) + 1;
-    const y = Math.round(r.top + r.height / 2);
+    // Never negative: in a window with no height yet (a hidden tab or pane) the pill sits above the top
+    // edge, and a negative value would make an invalid margin, an error that stops this whole script.
+    const x = Math.max(0, Math.round(r.left + r.width / 2) + 1);
+    const y = Math.max(0, Math.round(r.top + r.height / 2));
     // clientWidth leaves out the scrollbar, which the observer's viewport doesn't include either
     const right = Math.max(0, root.clientWidth - x - 1);
     const bottom = Math.max(0, innerHeight - y - 1);
@@ -195,6 +240,14 @@ if (menu) {
     if (menu.open && to && !pillEl.contains(to)) close(false);
   });
 }
+
+/* ---------- Modal dialogs: the page holds still behind them ----------
+   A page that opens one (the work page's post viewer) says so with an lxd:modal event, and the momentum
+   scrolling stops until it closes. */
+document.addEventListener('lxd:modal', (e) => {
+  if ((e as CustomEvent<{ open: boolean }>).detail?.open) lenis?.stop();
+  else lenis?.start();
+});
 
 /* ---------- Colour-wave headings: split into words and characters ---------- */
 const spectrum = [
@@ -587,6 +640,7 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((wrap) => {
 });
 
 /* ---------- Count-up: real numbers already in the text count up once ---------- */
+let countsFinal = () => {};
 if (!reduceMotion && 'IntersectionObserver' in window) {
   const counters = document.querySelectorAll<HTMLElement>('[data-count]');
   const io = new IntersectionObserver(
@@ -628,10 +682,26 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
     io.observe(c);
   });
   // A printout shows every figure at its real value, not the 0 it waits at until it scrolls into view
-  addEventListener('beforeprint', () =>
+  countsFinal = () =>
     counters.forEach((c) => {
       io.unobserve(c);
       if (c.dataset.final) c.textContent = c.dataset.final;
-    }),
-  );
+    });
 }
+
+/* ---------- Printing ----------
+   Every figure prints at its real value (above), and every answer in the questions prints. A closed <details>
+   hides its answer in print too: where the browser cannot show it with CSS (::details-content), the closed ones
+   open for the printout and close again after it. */
+const openedForPrint: HTMLDetailsElement[] = [];
+addEventListener('beforeprint', () => {
+  countsFinal();
+  if (CSS.supports('selector(::details-content)')) return;
+  document.querySelectorAll<HTMLDetailsElement>('.faq details:not([open])').forEach((d) => {
+    d.open = true;
+    openedForPrint.push(d);
+  });
+});
+addEventListener('afterprint', () => {
+  for (const d of openedForPrint.splice(0)) d.open = false;
+});

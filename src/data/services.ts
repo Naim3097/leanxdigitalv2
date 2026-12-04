@@ -2,7 +2,7 @@
 // services carry no personal names. The team is introduced once, on the About page.
 // Everything here appears on the site and in JSON-LD and llms.txt, so keep it true and current.
 // When a fact changes, edit it here and bump `updated` to the date of the change.
-import { site, whatsappLink } from './site';
+import { whatsappLink, pageRef, withRef } from './site';
 import { showDrafts } from '../lib/drafts';
 
 export interface Person {
@@ -20,6 +20,8 @@ export interface Person {
   photo?: string;
   /** Their own site, mentioned once on the About page. Keep these mentions to a minimum. */
   ownSite?: { brand: string; url: string; disclaimer: string };
+  /** ISO date this person's own page last changed. */
+  updated: string;
 }
 
 export interface Service {
@@ -79,6 +81,7 @@ export const people: Person[] = [
       url: 'https://facebookads.my/',
       disclaimer: 'FacebookAds.my is not affiliated with Meta Platforms, Inc.',
     },
+    updated: '2026-11-17',
   },
   {
     slug: 'muhammad-danisy',
@@ -102,6 +105,7 @@ export const people: Person[] = [
       url: 'https://www.googleadsagency.com.my/',
       disclaimer: 'GoogleAdsAgency.my is not affiliated with Google LLC.',
     },
+    updated: '2026-11-17',
   },
 ];
 
@@ -112,8 +116,13 @@ export const profileReady = (m: Person) =>
 /** Profile pages are built in previews as drafts, and in production once ready. */
 export const hasProfilePage = (m: Person) => showDrafts || profileReady(m);
 
-/** WhatsApp link to the company number, pre-filled for this service. */
-export const whatsappUrl = (s: Service) => whatsappLink(`Hi Lean X Digital! ${s.whatsappAsk}`);
+/** WhatsApp link to the company number, pre-filled for this service and marked with the page it is on
+ * (see pageRef in site.ts). Pass the current page's path when the link sits on another page. */
+export const whatsappUrl = (s: Service, fromPath?: string) => {
+  const own = pageRef(`/services/${s.slug}/`);
+  const here = fromPath ? pageRef(fromPath) : own;
+  return whatsappLink(withRef(`Hi Lean X Digital! ${s.whatsappAsk}`, here === own ? own : `${here}-${own}`));
+};
 
 export const services: Service[] = [
   {
@@ -139,7 +148,6 @@ export const services: Service[] = [
       ['Service', 'Ad creative, social content, video and brand identity'],
       ['Formats', 'Posters, Reels, carousels, stories, brand kits'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['WhatsApp', site.phoneDisplay],
       ['Automated version', 'Nexova auto content'],
     ],
     includesTitle: 'What we make',
@@ -184,12 +192,12 @@ export const services: Service[] = [
     serviceType: 'Google Ads and Facebook and Instagram (Meta) ads management',
     summary: 'Google Ads and Facebook and Instagram ads, planned, run and measured for you.',
     definition:
-      'Lean X Digital’s paid advertising service plans, runs and fixes Google Ads and Facebook and Instagram ads for Malaysian businesses. Each platform has its own specialist on our team.',
+      'Lean X Digital’s paid advertising service plans, runs and fixes Google Ads and Meta ads (Facebook and Instagram ads) for Malaysian businesses. Each platform has its own specialist on our team.',
     audience:
       'Malaysian businesses that already run ads, are about to start, or are spending on ads without knowing what comes back.',
-    seoTitle: 'Paid ads Malaysia: Google Ads and Facebook and Instagram ads',
+    seoTitle: 'Google Ads and Meta ads management in Malaysia',
     metaDescription:
-      'Lean X Digital plans and runs Google Ads and Facebook and Instagram ads for Malaysian businesses, with a specialist for each platform.',
+      'Lean X Digital plans and runs Google Ads and Meta ads (Facebook and Instagram ads) for Malaysian businesses, with a specialist for each platform.',
     whatsappAsk: 'I’d like help with my ads. Here’s my business: ',
     automated: {
       feature: 'auto Meta ads',
@@ -200,7 +208,6 @@ export const services: Service[] = [
       ['Platforms', 'Google, Facebook and Instagram'],
       ['Specialists', 'One for Google Ads, one for Meta ads'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['WhatsApp', site.phoneDisplay],
       ['Automated version', 'Nexova auto Meta ads'],
     ],
     includesTitle: 'What we look after',
@@ -255,7 +262,7 @@ export const services: Service[] = [
         'There are two parts: your ad budget, which goes to the ad platform, and our fee. We agree both with you before anything runs.',
       ],
     ],
-    updated: '2026-11-17',
+    updated: '2026-11-19',
   },
 
   {
@@ -281,7 +288,6 @@ export const services: Service[] = [
       ['Service', 'SEO audits, strategy and tracking'],
       ['Tools', 'Google Search Console and GA4'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['WhatsApp', site.phoneDisplay],
       ['Automated version', 'Nexova auto SEO'],
     ],
     includesTitle: 'What we look after',
@@ -344,7 +350,6 @@ export const services: Service[] = [
       ['Service', 'Websites, landing pages, CRM systems and apps'],
       ['Tracking', 'GA4 and Google Tag Manager'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['WhatsApp', site.phoneDisplay],
       ['Ready-made option', 'Nexova, for online stores'],
     ],
     includesTitle: 'What we build',

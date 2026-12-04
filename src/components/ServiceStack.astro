@@ -1,12 +1,13 @@
 ---
-// The services as full-width colour cards that stack while the page scrolls: each new card slides over
-// the last, which shrinks and tilts back. Without scroll-driven animation support the cards still
-// stack (sticky), just without the tilt.
+// The services as full-width photo cards that stack while the page scrolls: each new card slides over the last,
+// which shrinks and tilts back. Without scroll-driven animation support the cards still stack (sticky), just
+// without the tilt. Each card is a photo of that service's work (data/visuals.ts) under scrims that keep the white
+// words readable; the card colour shows while it loads. The same cards on the home page and on /services/.
 import Icon from './Icon.astro';
-import MockCard, { type MockKind } from './MockCard.astro';
+import Visual from './Visual.astro';
 import { services, whatsappUrl } from '../data/services';
-import { products } from '../data/products';
-import { lcFirst } from '../lib/text';
+import { serviceVisual, visuals, type VisualKey } from '../data/visuals';
+import { visualImage } from '../lib/visual-images';
 
 interface Props {
   /** home: name, category, summary and a link. full: the services page with definition and WhatsApp. */
@@ -15,13 +16,14 @@ interface Props {
 }
 const { variant = 'home', titleTag = 'h3' } = Astro.props;
 const Title = titleTag;
-const nexova = products[0];
-// Interface sketches per service, standing in for project thumbnails until real work can be shown.
-const sketches: Record<string, MockKind[]> = {
-  'creative-agency': ['poster', 'reel', 'ad'],
-  'paid-advertising': ['ad', 'chart', 'search'],
-  seo: ['search', 'chart', 'store'],
-  'web-development': ['store', 'crm', 'chat'],
+
+// On phones a card is 82vh tall and narrower than its landscape photo, so the photo is drawn at 82vh times its
+// own width-to-height ratio; wider screens draw it at the card's width. /services/ (variant full) opens on its
+// first card, so that photo loads at once rather than lazily.
+const photoSizes = (key: VisualKey) => {
+  const image = visualImage(visuals[key].file);
+  const phone = Math.round(82 * Math.max(1, image.width / image.height));
+  return `(max-width: 47.99rem) ${phone}vh, (max-width: 63.99rem) 120vw, (min-width: 91.25rem) 88rem, 96vw`;
 };
 ---
 
@@ -29,13 +31,20 @@ const sketches: Record<string, MockKind[]> = {
   {
     services.map((s, i) => {
       const n = String(i + 1).padStart(2, '0');
-      const c = (i % 4) + 1;
+      const photo = serviceVisual(s.slug);
       return (
-        <article
-          class="stack-card on-dark"
-          style={`--k: ${i}; --c1: var(--card-${c}); --c2: var(--card-${c}b)`}
-          aria-labelledby={`${s.slug}-title`}
-        >
+        <article class="stack-card on-dark" data-surface="dark" style={`--k: ${i}`} aria-labelledby={`${s.slug}-title`}>
+          {photo && (
+            <div class="stack-photo" aria-hidden="true">
+              <Visual
+                name={photo}
+                widths={[640, 960, 1280, 1600, 2000, 2400]}
+                sizes={photoSizes(photo)}
+                quality={45}
+                loading={variant === 'full' && i === 0 ? 'eager' : 'lazy'}
+              />
+            </div>
+          )}
           <div class="stack-top">
             <Title id={`${s.slug}-title`} class="stack-title">
               <a href={`/services/${s.slug}/`}>{s.name}</a>
@@ -43,11 +52,6 @@ const sketches: Record<string, MockKind[]> = {
             <span class="stack-num" aria-hidden="true">
               /{n}
             </span>
-          </div>
-          <div class="stack-sketches" aria-hidden="true">
-            {(sketches[s.slug] ?? []).map((k) => (
-              <MockCard kind={k} />
-            ))}
           </div>
           <div class="stack-panel">
             <div class="stack-copy">
@@ -61,27 +65,20 @@ const sketches: Record<string, MockKind[]> = {
                   {s.category}
                 </p>
               )}
+              {/* /services/ points to Nexova once, in the aside under the stack, not in every card */}
               {variant === 'full' ? (
-                <>
-                  <p>{s.definition}</p>
-                  {s.automated && (
-                    <p class="stack-auto">
-                      Prefer it automated? <a href={`/products/${nexova.slug}/`}>{nexova.name} {s.automated.feature}</a>{' '}
-                      does this on its own.
-                    </p>
-                  )}
-                </>
+                <p>{s.definition}</p>
               ) : (
                 <p>{s.summary}</p>
               )}
             </div>
             <div class="actions">
               <a class="btn btn-primary" href={`/services/${s.slug}/`}>
-                About {lcFirst(s.name)}
+                See what we deliver<span class="visually-hidden">: {s.name}</span>
               </a>
               {variant === 'full' && (
-                <a class="btn btn-secondary" href={whatsappUrl(s)}>
-                  <Icon name="chat" />
+                <a class="btn btn-secondary" href={whatsappUrl(s, Astro.url.pathname)}>
+                  <Icon name="whatsapp" />
                   WhatsApp us
                 </a>
               )}
@@ -104,17 +101,21 @@ const sketches: Record<string, MockKind[]> = {
 
   /* Cards stack (sticky) only where a whole card can come into view before the next one covers it */
   .stack-card {
+    --pad: clamp(1.5rem, 1rem + 3vw, 4rem);
     min-width: 0;
     position: relative;
     top: 1rem;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 3rem;
     min-height: min(46rem, 82vh);
-    padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+    padding: var(--pad);
     border-radius: var(--radius-xl);
-    background: linear-gradient(180deg, var(--c1), var(--c2));
+    /* What shows while the photo loads: a dark tone like the scrimmed photo, not a flat colour card */
+    background: linear-gradient(180deg, #15181d, #0b0d10);
     color: var(--on-dark);
     transform-origin: 50% 0;
     box-shadow: 0 -20px 50px rgb(0 0 0 / 0.08);
@@ -137,11 +138,46 @@ const sketches: Record<string, MockKind[]> = {
     z-index: 1;
   }
 
+  /* The photo fills the card. Two scrims keep the white words readable wherever the photo is bright: one follows
+     the title block (dark down to the title's last line however it wraps, then fading out), the other darkens the
+     foot under the panel. The middle stays clear, where each photo's focal point (data/visuals.ts) puts its
+     subject. Titles keep 3:1 or more even over white. */
+  .stack-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .stack-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgb(1 1 1 / 0.12) 0%,
+      rgb(1 1 1 / 0.06) 44%,
+      rgb(1 1 1 / 0.42) 70%,
+      rgb(1 1 1 / 0.72) 100%
+    );
+  }
+
   .stack-top {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 1.5rem;
+  }
+
+  .stack-top::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--pad)) calc(-1 * var(--pad)) -5rem;
+    background: linear-gradient(to bottom, rgb(1 1 1 / 0.72), rgb(1 1 1 / 0.6) calc(100% - 5rem), rgb(1 1 1 / 0));
+    pointer-events: none;
   }
 
   .stack-title {
@@ -157,10 +193,12 @@ const sketches: Record<string, MockKind[]> = {
     text-decoration: none;
   }
 
+  .stack-title a {
+    transition: opacity var(--fast);
+  }
+
   .stack-title a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.12em;
+    opacity: 0.8;
   }
 
   .stack-num {
@@ -171,42 +209,17 @@ const sketches: Record<string, MockKind[]> = {
     opacity: 0.9;
   }
 
-  .stack-sketches {
-    display: none;
-  }
-
-  /* The sketches only where there's height to spare */
-  @media (min-width: 64rem) and (min-height: 50rem) {
-    .stack-sketches {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 1.25rem;
-      margin-top: -1rem;
-    }
-
-    .stack-sketches :global(.mock) {
-      transform: rotate(-3deg);
-    }
-
-    .stack-sketches :global(.mock:nth-child(2)) {
-      transform: translateY(-1.5rem) rotate(2.5deg);
-    }
-
-    .stack-sketches :global(.mock:nth-child(3)) {
-      transform: rotate(-1.5deg);
-    }
-  }
-
+  /* A darker tinted glass, so the white words read over any part of the photo. No backdrop blur: redrawn under a
+     card that tilts in 3D on every frame, it was what made the stack stutter. */
   .stack-panel {
     display: grid;
     gap: 1.75rem;
     padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    border-radius: clamp(1.75rem, 1rem + 3vw, 4.375rem) clamp(1.75rem, 1rem + 3vw, 4.375rem) var(--radius-l)
-      var(--radius-l);
-    /* A slightly darker glass, so the white text on every card colour reads at 4.5:1 or more */
-    background: linear-gradient(180deg, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.16));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    /* The foot's corners stay a step less round than the card's, which shrink on tablets and phones */
+    border-radius: clamp(1.75rem, 1rem + 3vw, 4.375rem) clamp(1.75rem, 1rem + 3vw, 4.375rem)
+      min(var(--radius-l), calc(var(--radius-xl) - 0.5rem)) min(var(--radius-l), calc(var(--radius-xl) - 0.5rem));
+    background: linear-gradient(180deg, rgb(1 1 1 / 0.5), rgb(1 1 1 / 0.6));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
   }
 
   /* Text and buttons side by side: from 960 px on the home page, from 1280 px on the services page,
@@ -246,11 +259,6 @@ const sketches: Record<string, MockKind[]> = {
     color: var(--on-dark);
   }
 
-  .stack-auto {
-    font-size: var(--fs-body);
-    color: var(--on-dark);
-  }
-
   .stack-panel .actions {
     min-width: 0;
   }
@@ -267,6 +275,27 @@ const sketches: Record<string, MockKind[]> = {
     }
   }
 
+  /* Phones on their side: a card is barely taller than its words, so the photo moves to the right half (fading in
+     from the left) and the words keep the left, rather than the glass covering the photo's subject */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .stack-photo {
+      left: 42%;
+      border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+      mask-image: linear-gradient(to right, transparent, #000 30%);
+    }
+
+    .stack-top,
+    .stack-panel {
+      max-width: 60%;
+    }
+
+    .stack-top::before {
+      right: auto;
+      width: calc(100% + var(--pad) * 2);
+    }
+  }
+
   .stack-card :focus-visible {
     outline-color: var(--on-dark);
   }
@@ -277,27 +306,24 @@ const sketches: Record<string, MockKind[]> = {
         view-timeline-name: --stack;
       }
 
+      /* The keyframes hold fixed values only (no custom properties), so the browser runs the tilt on the
+         compositor, off the main thread, and the stack stays smooth while the page scrolls. Each card is its
+         own layer from the start (will-change), so nothing is redrawn when its tilt begins. */
       .stack-card {
         animation: stack-tilt linear both;
         animation-timeline: --stack;
         animation-range: exit-crossing calc(var(--k) / var(--n) * 100%) exit-crossing calc((var(--k) + 1) / var(--n) * 100%);
-      }
-
-      .stack-card:nth-child(odd) {
-        --ry: -8deg;
-      }
-
-      .stack-card:nth-child(even) {
-        --ry: 8deg;
+        will-change: transform;
       }
 
       .stack-card:last-child {
         animation: none;
+        will-change: auto;
       }
 
       @keyframes stack-tilt {
         to {
-          transform: translateY(5%) scale(0.75) rotateX(15deg) rotateY(var(--ry));
+          transform: translateY(4%) scale(0.86) rotateX(10deg);
         }
       }
 
@@ -327,14 +353,19 @@ const sketches: Record<string, MockKind[]> = {
     }
   }
 
-  /* Printed, each card is as tall as its content rather than most of a page, and lies flat */
+  /* Printed, each card is as tall as its content rather than most of a page, lies flat, and is words only: the
+     photo and its scrims would print under black text */
   @media print {
     .stack-card {
-      position: static;
       min-height: 0;
       animation: none;
       transform: none;
       break-inside: avoid;
+    }
+
+    .stack-photo,
+    .stack-top::before {
+      display: none;
     }
   }
 </style>

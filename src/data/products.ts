@@ -19,11 +19,27 @@ export interface Product {
   website?: { url: string; label: string };
   /** Where to buy or sign up, when that is not the product website. */
   buy?: { url: string; label: string };
+  /** Pages on the product's own site worth sending readers to. Shown under Key facts on the product
+   * page, so each link says what the page is, rather than every link going to the home page. The
+   * footer links to the home page only, from `website`. */
+  links?: { label: string; url: string }[];
   /** schema.org SoftwareApplication category. */
   appCategory: string;
   operatingSystem?: string;
   /** Only set when the price is published. Never estimate. */
   offer?: { name: string; price: string; currency: 'MYR'; url: string };
+  /** The subscription price in ringgit, once the owner has confirmed it. The home page, the product page,
+   * the pricing draft and the structured data all read it from here. Nexova's own facts, cost answer and
+   * description are built from nexovaPrice below: withdraw the price there, not by deleting this field. */
+  price?: {
+    monthly: number;
+    /** A current offer on the first month. Remove it from the product's price when the offer ends. */
+    firstMonth?: number;
+    /** The month the price was confirmed, as readers see it. Update it whenever the price is re-checked. */
+    asOf: string;
+    /** The page that publishes the price. */
+    url: string;
+  };
   /** What the product does, one line each. Shown as a grid on the product pages. */
   features: [string, string][];
   facts: [string, string][];
@@ -35,10 +51,37 @@ export interface Product {
   updated: string;
 }
 
+export type Price = NonNullable<Product['price']>;
+
+/** An amount in ringgit, "RM 79", with a no-break space so "RM" never ends a line on its own. */
+export const rm = (amount: number | string) => `RM ${amount}`;
+
+/** "RM 79 a month" */
+export const priceShort = (price: Price) => `${rm(price.monthly)} a month`;
+
+/** The price as one dated line: "RM 79 a month. Now RM 10 for the first month (November 2026)". */
+export const priceLine = (price: Price) =>
+  price.firstMonth
+    ? `${priceShort(price)}. Now ${rm(price.firstMonth)} for the first month (${price.asOf})`
+    : `${priceShort(price)} (${price.asOf})`;
+
+// Nexova's price. From the owner on 19 November 2026: RM 79 a month, with a current offer of RM 10 for the
+// first month and RM 79 for the months after. nexova.my/pricing, read on 18 November 2026, says the same
+// and adds that building and previewing a store is free and that selling from it needs the paid plan.
+// When the offer ends, delete `firstMonth` here and update `asOf`. To show no price at all, set nexovaPrice
+// to undefined. Every place that shows the price follows, this file's facts, cost answer and description too.
+// (Written with `as`, so the code below still type-checks when the value is undefined.)
+const nexovaPrice = {
+  monthly: 79,
+  firstMonth: 10,
+  asOf: 'November 2026',
+  url: 'https://www.nexova.my/pricing',
+} as Price | undefined;
+
 export const products: Product[] = [
-  // Sources: nexova.my homepage (checked 2026-11-03), "no-code" and "free to start" as published
-  // by the co-founders, and the owner (2026-11-03): auto content, auto Meta ads, auto SEO and
-  // Shopee / TikTok Shop stock sync are all live.
+  // Sources: nexova.my homepage (checked 2026-11-03), "no-code" as published by the co-founders, and the
+  // owner (2026-11-03): auto content, auto Meta ads, auto SEO and Shopee / TikTok Shop stock sync are all
+  // live. Price: see nexovaPrice above.
   {
     slug: 'nexova',
     name: 'Nexova',
@@ -51,11 +94,18 @@ export const products: Product[] = [
       'Online sellers, including those on Shopee or TikTok Shop, who want a store website of their own that brings in customers without them doing the marketing.',
     seoTitle: 'Nexova: the self-growing store website for Malaysian sellers',
     metaDescription:
-      'Nexova is a store website that grows itself: auto content, auto Meta ads and auto SEO, with stock synced to Shopee and TikTok Shop. Free to start.',
+      `Nexova is a store website that grows itself: auto content, auto Meta ads and auto SEO, with stock synced to Shopee and TikTok Shop.${nexovaPrice ? ` ${priceShort(nexovaPrice)} (${nexovaPrice.asOf}).` : ''}`,
     whatsappAsk: 'I have a question about Nexova. Here’s my shop: ',
     website: { url: 'https://www.nexova.my/', label: 'nexova.my' },
+    // Checked on nexova.my, 18 November 2026. The calculator is in Bahasa Malaysia.
+    links: [
+      { label: 'Shopee and TikTok Shop seller fees in Malaysia', url: 'https://www.nexova.my/shopee-tiktok-fees' },
+      { label: 'Marketplace fee calculator (in Bahasa Malaysia)', url: 'https://www.nexova.my/kalkulator' },
+      { label: 'Nexova pricing', url: 'https://www.nexova.my/pricing' },
+    ],
     appCategory: 'BusinessApplication',
     operatingSystem: 'Web browser',
+    price: nexovaPrice,
     features: [
       ['Auto content', 'Creates posters, videos and social media posts for your products.'],
       ['Auto Meta ads', 'Runs Facebook and Instagram ads for your store.'],
@@ -75,7 +125,7 @@ export const products: Product[] = [
       ['Start from', 'A TikTok Shop or Shopee link, your website, or scratch'],
       ['AI', 'Built on Claude, by Anthropic'],
       ['Coding', 'None needed'],
-      ['Price', 'Free to start'],
+      ...(nexovaPrice ? [['Price', priceLine(nexovaPrice)] as [string, string]] : []),
       ['Help', 'WhatsApp +60 10-764 8227'],
       ['Website', 'nexova.my'],
     ],
@@ -127,14 +177,24 @@ export const products: Product[] = [
         'No. You can build from a TikTok Shop or Shopee link, from your existing website, or from scratch.',
       ],
       ['Do I need design or coding skills?', 'No. Nexova is a no-code platform: you build and edit your store without writing code.'],
-      ['How much does Nexova cost?', 'Nexova is free to start.'],
+      ...(nexovaPrice
+        ? [
+            [
+              'How much does Nexova cost?',
+              `Nexova costs ${rm(nexovaPrice.monthly)} a month${nexovaPrice.firstMonth ? `. The current offer is ${rm(nexovaPrice.firstMonth)} for the first month, then ${rm(nexovaPrice.monthly)} a month` : ''} (${nexovaPrice.asOf}). Building and previewing a store is free.`,
+            ] as [string, string],
+          ]
+        : []),
       [
         'What AI does Nexova use?',
         'Nexova’s auto content, auto Meta ads and auto SEO are built on Claude, an AI model made by Anthropic.',
       ],
-      ['How do I get help with Nexova?', 'Message the Nexova team on WhatsApp at +60 10-764 8227.'],
+      [
+        'How do I get help with Nexova?',
+        'Message the Nexova team on WhatsApp, from the Help link on the Nexova page or from our Contact page.',
+      ],
     ],
-    updated: '2026-11-17',
+    updated: '2026-11-19',
   },
 ];
 

@@ -4,46 +4,54 @@ import Facts from '../components/Facts.astro';
 import Icon from '../components/Icon.astro';
 import Label from '../components/Label.astro';
 import DraftNote from '../components/DraftNote.astro';
-import MockCard, { type MockKind } from '../components/MockCard.astro';
 import NexovaStage from '../components/NexovaStage.astro';
 import ServiceStack from '../components/ServiceStack.astro';
 import FaqBlock from '../components/FaqBlock.astro';
 import DarkGrid from '../components/DarkGrid.astro';
+import ClientLoop from '../components/ClientLoop.astro';
+import Visual from '../components/Visual.astro';
+import MockCard, { type MockKind } from '../components/MockCard.astro';
+import NexovaLogo from '../components/NexovaLogo.astro';
 import type { IconName } from '../components/Icon.astro';
 import { site, fullAddress } from '../data/site';
-import { products } from '../data/products';
+import { products, priceLine, priceShort } from '../data/products';
 import { services } from '../data/services';
+import { visibleClients, clientWallMin } from '../data/clients';
+import { visuals, makeVisual, standIns, type VisualKey } from '../data/visuals';
 import { updatedFor } from '../data/pages';
 import { webPage, productList, serviceList, faqPage } from '../lib/schema';
-import { listOf } from '../lib/text';
 import { showDrafts } from '../lib/drafts';
+import { visualImage } from '../lib/visual-images';
 
 const path = '/';
 const nexova = products[0];
-const serviceNames = listOf(services.map((s) => s.short));
 
-const title = 'Lean X Digital | Nexova and digital services, Kuala Lumpur';
+const title = 'Lean X Digital | Digital marketing and Nexova, Kuala Lumpur';
 const description =
-  'Lean X Digital makes Nexova, a store website that grows itself, and its team does creative work, paid ads, SEO and development for Malaysian businesses.';
+  'Lean X Digital is a business solutions tech company that specialises in turning traffic into sales. We make Nexova and do digital marketing for Malaysian businesses.';
 
 const facts: [string, string][] = [
   ['Company', `${site.name} (written “leanx digital” in the logo)`],
   ...(site.legalName ? [['Registered name', site.legalName] as [string, string]] : []),
   ...(site.foundingDate ? [['Founded', site.foundingDate] as [string, string]] : []),
+  ['Company type', 'Business solutions tech company'],
   ['What we do', 'Help Malaysian businesses turn traffic into sales'],
   ['Product', `${nexova.name}, a ${nexova.category.toLowerCase()}`],
   ['Services', services.map((s) => s.name).join(' · ')],
   ['Office', `${site.address.area}, ${site.address.city}`],
   ['Clients', 'Businesses across Malaysia'],
   ['Languages', 'English and Bahasa Malaysia'],
-  ['Phone and WhatsApp', site.phoneDisplay],
   ['Email', site.email],
 ];
 
 const faqs: [string, string][] = [
   [
     'What is Lean X Digital?',
-    `Lean X Digital is a digital solutions company in Kuala Lumpur, Malaysia. It helps businesses turn traffic into sales in two ways: ${nexova.name}, a store website that grows itself, and a team that does ${serviceNames} for you.`,
+    site.description,
+  ],
+  [
+    'Is Lean X Digital a digital marketing agency?',
+    `Yes, we do the work of a digital marketing agency: creative work, paid advertising and SEO. We also build technology, including ${nexova.name}, websites, CRM systems and apps. So we call ourselves a business solutions tech company that specialises in turning traffic into sales.`,
   ],
   [`What is ${nexova.name}?`, nexova.definition],
   [
@@ -57,7 +65,7 @@ const faqs: [string, string][] = [
     'Does Lean X Digital work with businesses outside Kuala Lumpur?',
     'Yes. We work with businesses across Malaysia.',
   ],
-  ['How do I contact Lean X Digital?', `WhatsApp or call ${site.phoneDisplay}, or email ${site.email}.`],
+  ['How do I contact Lean X Digital?', `Message us on WhatsApp with the WhatsApp us button on any page, or email ${site.email}.`],
 ];
 
 const schema = [
@@ -79,40 +87,59 @@ const pathPills: [string, IconName][] = [
   ['Paid orders', 'card'],
 ];
 
-const path4: { label: string; title: string; text: string; links: [string, string][]; visuals: MockKind[] }[] = [
+// Each step has its own photo (data/visuals.ts): what the customer sees at that step, then the seller's side.
+const path4: { title: string; text: string; links: [string, string][]; visual: VisualKey }[] = [
   {
-    label: svc('creative-agency').name,
     title: 'The content they see',
     text: svc('creative-agency').summary,
     links: [[svc('creative-agency').name, '/services/creative-agency/']],
-    visuals: ['poster', 'reel'],
+    visual: 'path-content',
   },
   {
-    label: 'Paid advertising and SEO',
     title: 'The ad or search result they click',
     text: `${svc('paid-advertising').summary} ${svc('seo').summary}`,
     links: [
       [svc('paid-advertising').name, '/services/paid-advertising/'],
       [svc('seo').name, '/services/seo/'],
     ],
-    visuals: ['ad', 'search'],
+    visual: 'path-click',
   },
   {
-    label: svc('web-development').name,
     title: 'The page or WhatsApp chat where they buy',
     text: svc('web-development').summary,
     links: [[svc('web-development').name, '/services/web-development/']],
-    visuals: ['store', 'chat'],
+    visual: 'path-buy',
   },
   {
-    label: nexova.name,
     title: 'Selling online? Let Nexova run it',
     text: nexova.summary,
-    links: [[nexova.name, `/products/${nexova.slug}/`]],
-    visuals: ['sync', 'chart'],
+    // The title already names Nexova, so the link says what its page shows rather than the name again
+    links: [['See how it works', `/products/${nexova.slug}/`]],
+    visual: 'path-nexova',
   },
 ];
 
+// A "What we make" card is 22 rem wide (less on phones) and 26 rem tall, and its photo covers it: a landscape
+// photo is drawn wider than the card, so its size hint follows the photo's shape.
+const makeSizes = (key: VisualKey) => {
+  const image = visualImage(visuals[key].file);
+  return `${Math.ceil(Math.max(22, (26 * image.width) / image.height) * 16)}px`;
+};
+
+// The Two ways opening (laptops): interface sketches of the work both ways make, scattered round the title. The
+// owner's choice over photos here (4 December 2026): the section stays light on photography.
+const wayKinds: MockKind[] = ['poster', 'reel', 'search', 'chat', 'store', 'crm', 'chart', 'ad'];
+
+// A path frame is 4:3: half a card on laptops (about 40 rem at the widest), nearly the screen's width below; a photo
+// wider than 4:3 is drawn at the frame's height, so its size hint grows with its shape
+const pathSizes = (key: VisualKey) => {
+  const image = visualImage(visuals[key].file);
+  const wide = Math.max(1, image.width / image.height / (4 / 3));
+  const r = (n: number) => Math.ceil(n);
+  return `(min-width: 91.25rem) ${r(40 * wide)}rem, (min-width: 64rem) ${r(44 * wide)}vw, ${r(88 * wide)}vw`;
+};
+
+// Icons stay as the fallback for a card without a photo yet
 const makeIcons: Record<string, IconName> = {
   'Ad posters': 'megaphone',
   'Short-form video': 'play',
@@ -126,11 +153,20 @@ const makeIcons: Record<string, IconName> = {
   'Booking and lead capture': 'clock',
   Tracking: 'chart',
 };
+// The carousel shows each service's pieces in its own order, except that the web pieces alternate laptop, phone and
+// tablet photos, so no two neighbouring cards look alike at card size
+const makeOrder = ['Websites', 'Apps', 'CRM systems', 'Booking and lead capture', 'Tracking'];
 const seenMake = new Set<string>();
 const makes = ['creative-agency', 'web-development']
   .flatMap((slug) => svc(slug).includes.map(([name, text]) => ({ name, text, service: svc(slug).name, href: `/services/${slug}/` })))
   .filter((m) => !seenMake.has(m.name) && Boolean(seenMake.add(m.name)))
-  .map((m) => ({ ...m, icon: makeIcons[m.name] ?? ('spark' as IconName) }));
+  .map((m, i) => ({ m, rank: makeOrder.includes(m.name) ? 100 + makeOrder.indexOf(m.name) : i }))
+  .sort((a, b) => a.rank - b.rank)
+  .map(({ m }) => ({ ...m, icon: makeIcons[m.name] ?? ('spark' as IconName), visual: makeVisual(m.name) }));
+
+// Clients replace the industries list once enough of them are cleared to appear (data/clients.ts). Previews show
+// every client; the live site keeps the industries until then.
+const showClients = visibleClients.length >= clientWallMin;
 
 // Hero video: a seamless 6.8 s loop made from the 4K source, at 1080p and 720p in AV1, VP9 and H.264.
 // scripts/hero.ts picks the size and codec for the screen; the poster (the loop's first frame) shows first.
@@ -153,15 +189,15 @@ const posterSet = (ext: string) => [720, 1280, 1920].map((w) => `${heroUrl(`hero
 // size is capped, so even 3x screens take the 1280 file (the same resolution as the 720p video that follows).
 const posterSizes = '(min-aspect-ratio: 7/5) 100vw, min(64vh, 26rem)';
 
-const how: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'check', title: 'Price agreed first', text: 'We agree the scope and price with you before any work starts.' },
-  { icon: 'target', title: 'A specialist for each ad platform', text: 'Google Ads and Meta ads each have their own specialist on our team.' },
-  { icon: 'chat', title: 'English or Bahasa Malaysia', text: 'We work in both, so you don’t have to switch languages to talk to us.' },
-  { icon: 'users', title: 'The team behind Nexova', text: `You work with the people who build ${nexova.name}.` },
+const how: { title: string; text: string }[] = [
+  { title: 'Price agreed first', text: 'We agree the scope and price with you before any work starts.' },
+  { title: 'A specialist per ad platform', text: 'Google Ads and Meta ads each have their own specialist on our team.' },
+  { title: 'English or Bahasa Malaysia', text: 'We work in both, so you don’t have to switch languages to talk to us.' },
+  { title: 'The team behind Nexova', text: `You work with the people who build ${nexova.name}.` },
 ];
 ---
 
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} footerJoin>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-frame" aria-hidden="true" data-sources={JSON.stringify(heroSources)}>
       <picture>
@@ -189,8 +225,17 @@ const how: { icon: IconName; title: string; text: string }[] = [
     </button>
     <div class="container hero-inner">
       <div class="badges">
-        <Label icon="pin" class="badge">Digital solutions · Kuala Lumpur</Label>
-        <Label icon="tag" class="badge" aria-hidden="true">{nexova.name} is free to start</Label>
+        <Label icon="pin" class="badge">Business solutions tech · Kuala Lumpur</Label>
+        {
+          nexova.price && (
+            <Label icon="tag" class="badge" aria-hidden="true">
+              {nexova.name}:{' '}
+              {nexova.price.firstMonth
+                ? `RM ${nexova.price.firstMonth} first month, ${nexova.price.asOf}`
+                : `${priceShort(nexova.price)}, ${nexova.price.asOf}`}
+            </Label>
+          )
+        }
         <Label icon="language" class="badge" aria-hidden="true">English or Bahasa Malaysia, your choice</Label>
       </div>
       <h1 id="hero-title" class="sweep">{site.tagline}</h1>
@@ -209,7 +254,7 @@ const how: { icon: IconName; title: string; text: string }[] = [
     {
       showDrafts && (
         <div class="container draft-wrap">
-          <DraftNote label="Draft: proposed hero copy and title, for your decision">
+          <DraftNote label="Draft: proposed hero copy, for your decision">
             <p>
               The strategy report recommends keeping the promise and adding one line that says who it is for and how
               results are measured:
@@ -224,9 +269,18 @@ const how: { icon: IconName; title: string; text: string }[] = [
               <li>Bahasa Malaysia promise, to test with native speakers: “Kami tukar traffic jadi sales.”</li>
             </ul>
             <p>
-              Also settle the page title. The live site’s title includes “Digital Marketing Agency In Kuala Lumpur” and
-              v2’s does not. This is the only page with ranking history, so decide with your keyword data. A draft of the
+              The page title was settled on 19 November 2026. It says “digital marketing” and does not call the company
+              an agency. A draft of the
               seller page is at <a href="/online-sellers/">/online-sellers/</a>.
+            </p>
+          </DraftNote>
+          <DraftNote label="Draft: stand-in photos">
+            <p>
+              The photos on this page are free stock photos (Unsplash licence; {standIns.length} across the site, one
+              clip from Pexels on the Creative agency page) holding each spot until your own exist: the team photo first, then the path, Nexova and service scenes, the pieces in What we
+              make and the Kuala Lumpur skyline in the footer. The Nexova opening waits for the image you are sending.
+              Each one is listed in src/data/visuals.ts,
+              and the <a href="/brand-assets/">brand asset checklist</a> says what should replace it.
             </p>
           </DraftNote>
         </div>
@@ -237,14 +291,9 @@ const how: { icon: IconName; title: string; text: string }[] = [
       <div class="ways-track">
         <div class="ways-stage">
           <div class="ways-cards" aria-hidden="true">
-            <MockCard kind="poster" class="wc c1" />
-            <MockCard kind="reel" class="wc c2" />
-            <MockCard kind="search" class="wc c3" />
-            <MockCard kind="chat" class="wc c4" />
-            <MockCard kind="store" class="wc c5" />
-            <MockCard kind="crm" class="wc c6" />
-            <MockCard kind="chart" class="wc c7" />
-            <MockCard kind="ad" class="wc c8" />
+            {wayKinds.map((kind, i) => (
+              <MockCard kind={kind} class={`wc c${i + 1}`} />
+            ))}
           </div>
           <div class="intro ways-intro">
             <h2 id="ways-title" data-split>Two ways to grow</h2>
@@ -253,25 +302,30 @@ const how: { icon: IconName; title: string; text: string }[] = [
         </div>
       </div>
       <div class="container card-grid card-grid-2 ways-choice">
-        <div class="card card-dark on-dark way" data-surface="dark" data-rise>
+        <div class="card card-dark on-dark way-card way-nexova" data-surface="dark" data-rise>
           <span class="icon-tile"><Icon name="spark" /></span>
           <p class="eyebrow">Automated</p>
-          <h3>{nexova.name}</h3>
+          {/* Nexova's own logo as the card's title (its alt is the name) */}
+          <h3 class="way-logo-title">
+            <NexovaLogo width={230} class="way-logo" />
+          </h3>
           <p>
             A self-growing store website: on its own, it makes content, runs Meta ads and works on SEO for your
-            store. It also syncs your stock with Shopee and TikTok Shop. Free to start.
+            store. It also syncs your stock with Shopee and TikTok Shop.
+            {nexova.price && `${priceLine(nexova.price)}.`}
           </p>
           <div class="actions">
-            <a class="btn btn-primary" href={`/products/${nexova.slug}/`}>See {nexova.name}</a>
+            {/* Under Nexova's logo the button says what is on its page, not the name again */}
+            <a class="btn btn-primary" href={`/products/${nexova.slug}/`}>See how it works</a>
           </div>
         </div>
-        <div class="card way" data-rise>
+        <div class="card way-card way-team" data-rise>
           <span class="icon-tile"><Icon name="users" /></span>
           <p class="eyebrow">Done for you</p>
           <h3>Our team</h3>
           <p>
-            We make your ads, run your campaigns, work on your SEO and build your website, CRM or
-            app. You agree the price for each job before work starts.
+            We make your ads, run your campaigns, work on your SEO and build your website, CRM or app. You agree the
+            price for each job before work starts.
           </p>
           <div class="actions">
             <a class="btn btn-secondary" href="/services/">See the services</a>
@@ -305,40 +359,43 @@ const how: { icon: IconName; title: string; text: string }[] = [
     </div>
 
     <section class="path section-dark" data-surface="dark" aria-labelledby="path-title">
-      <div class="path-stage">
-        <div class="container intro path-intro">
-          <Label icon="route">The path to a sale</Label>
-          <h2 id="path-title" data-split>From the first scroll to the sale</h2>
-        </div>
-        <ol class="path-track">
-          {
-            path4.map((step, i) => (
-              <li class:list={['path-panel', i % 2 ? 'is-dark' : 'is-light']} data-surface={i % 2 ? 'dark' : 'light'}>
-                <div class="path-copy">
-                  <p class="eyebrow">{String(i + 1).padStart(2, '0')} · {step.label}</p>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                  <p class="path-links">
-                    {step.links.map(([name, href]) => (
-                      <a href={href}>{name}</a>
-                    ))}
-                  </p>
-                </div>
-                <div class="path-visual" aria-hidden="true">
-                  <div class="path-art">
-                    {step.visuals.map((k) => (
-                      <MockCard kind={k} />
-                    ))}
-                  </div>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+      <div class="container intro path-intro">
+        <Label icon="route">The path to a sale</Label>
+        <h2 id="path-title" data-split>From the first scroll to the sale</h2>
       </div>
+      <ol class="container path-track">
+        {
+          path4.map((step, i) => (
+            <li class:list={['path-panel', i % 2 ? 'is-dark' : 'is-light']} data-surface={i % 2 ? 'dark' : 'light'} data-rise>
+              <div class="path-visual" aria-hidden="true">
+                <div class="path-art">
+                  <Visual
+                    name={step.visual}
+                    widths={[400, 640, 800, 1080, 1280, 1600]}
+                    sizes={pathSizes(step.visual)}
+                  />
+                </div>
+              </div>
+              <div class="path-copy">
+                <p class="eyebrow">{String(i + 1).padStart(2, '0')}</p>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+                <p class="path-links">
+                  {step.links.map(([name, href]) => (
+                    <a class="link-arrow path-cta" href={href}>
+                      {name}
+                      <Icon name="chevron-right" />
+                    </a>
+                  ))}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </section>
 
-    <NexovaStage />
+    <NexovaStage bg="nexova-bg" />
 
     <section class="services-sec" id="services" aria-labelledby="services-title">
       <div class="container intro">
@@ -359,14 +416,29 @@ const how: { icon: IconName; title: string; text: string }[] = [
         <ul class="carousel-track">
           {
             makes.map((m, i) => (
-              <li class="carousel-card" style={`--c1: var(--card-${(i % 4) + 1}); --c2: var(--card-${(i % 4) + 1}b)`}>
+              <li
+                class:list={['carousel-card', { 'has-photo': m.visual }]}
+                style={`--c1: var(--card-${(i % 4) + 1}); --c2: var(--card-${(i % 4) + 1}b)`}
+              >
                 <a href={m.href}>
-                  <span class="make-art" aria-hidden="true">
-                    <Icon name={m.icon} />
+                  {m.visual ? (
+                    <span class="make-photo" aria-hidden="true">
+                      <Visual
+                        name={m.visual}
+                        widths={[360, 480, 640, 800, 960, 1280, 1600]}
+                        sizes={makeSizes(m.visual)}
+                      />
+                    </span>
+                  ) : (
+                    <span class="make-art" aria-hidden="true">
+                      <Icon name={m.icon} />
+                    </span>
+                  )}
+                  <span class="make-copy">
+                    <span class="make-tag">{m.service}</span>
+                    <strong>{m.name}</strong>
+                    <span class="make-text">{m.text}</span>
                   </span>
-                  <span class="make-tag">{m.service}</span>
-                  <strong>{m.name}</strong>
-                  <span class="make-text">{m.text}</span>
                 </a>
               </li>
             ))
@@ -389,13 +461,10 @@ const how: { icon: IconName; title: string; text: string }[] = [
         <div class="intro">
           <h2 id="how-title" data-split>How we work with you</h2>
         </div>
-        <ul class="card-grid card-grid-4">
+        <ul class="how-list" role="list">
           {
             how.map((h) => (
-              <li class="card drop" data-rise>
-                <span class="icon-tile">
-                  <Icon name={h.icon} />
-                </span>
+              <li data-rise>
                 <h3>{h.title}</h3>
                 <p>{h.text}</p>
               </li>
@@ -405,7 +474,7 @@ const how: { icon: IconName; title: string; text: string }[] = [
       </div>
     </section>
 
-    <section class="section section-white" aria-labelledby="facts-title">
+    <section class="section section-white glance" aria-labelledby="facts-title">
       <div class="container">
         <div class="intro">
           <h2 id="facts-title" data-split>At a glance</h2>
@@ -417,7 +486,24 @@ const how: { icon: IconName; title: string; text: string }[] = [
 
     <FaqBlock faqs={faqs} title="Questions about Lean X Digital" openFirst />
 
-    <DarkGrid title="Industries" id="industries-title" note="Sectors our clients work in." items={site.industries} />
+    {
+      showClients ? (
+        <ClientLoop clients={visibleClients}>
+          {showDrafts && (
+            <DraftNote label="Draft: clients instead of industries">
+              <p>
+                These clients come from your portfolio and show in previews only. A client appears on the live site
+                once you set <code>draft: false</code> for it in src/data/clients.ts, after it agrees. Until at
+                least {clientWallMin} are cleared, the live site keeps the industries list here. The Temenggor and
+                Katimas, still being onboarded on the portfolio, are left out until there is work to show.
+              </p>
+            </DraftNote>
+          )}
+        </ClientLoop>
+      ) : (
+        <DarkGrid title="Industries" id="industries-title" note="Sectors our clients work in." items={site.industries} />
+      )
+    }
   </div>
   <script>
     import '../scripts/hero';
@@ -760,7 +846,7 @@ const how: { icon: IconName; title: string; text: string }[] = [
   }
 
 
-  /* Rotating badge: three facts take turns */
+  /* Rotating badge: three facts take turns (two when the Nexova price is withdrawn) */
   .badges {
     display: grid;
   }
@@ -774,6 +860,14 @@ const how: { icon: IconName; title: string; text: string }[] = [
 
   .badges :global(.badge + .badge) {
     visibility: hidden;
+  }
+
+  /* The longest badge (the dated Nexova price) fits one line from 330 px wide; below that all three take
+     a size smaller, so none wraps and the hero keeps its place */
+  @media (max-width: 22rem) {
+    .badges :global(.badge) {
+      font-size: 0.875rem;
+    }
   }
 
   /* Everything after the hero rides over it. Its leading edge is a soft veil of the page colour, so the
@@ -795,6 +889,8 @@ const how: { icon: IconName; title: string; text: string }[] = [
   }
 
   .over > .draft-wrap {
+    display: grid;
+    gap: 1rem;
     padding-top: 2.5rem;
   }
 
@@ -826,16 +922,28 @@ const how: { icon: IconName; title: string; text: string }[] = [
     padding-bottom: var(--section-s);
   }
 
-  .way {
+  /* The two ways as the cards they were before photos: an icon, the label, the title, a line and a button. The
+     owner's choice (4 December 2026): with the sketches round the heading, the section stays light on photography.
+     Nexova's card takes the white Nexova logo as its title, the size of the other card's title. */
+  .way-card {
     min-height: 22rem;
   }
 
-  .way h3 {
+  .way-card h3 {
     font-size: var(--fs-h3);
   }
 
-  .way .icon-tile {
+  .way-card .icon-tile {
     margin-bottom: 1rem;
+  }
+
+  .way-logo-title {
+    line-height: 1;
+  }
+
+  .way-logo-title :global(.way-logo) {
+    height: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+    margin-block: 0.125rem 0.25rem;
   }
 
   @media (min-width: 64rem) {
@@ -854,6 +962,7 @@ const how: { icon: IconName; title: string; text: string }[] = [
       overflow: hidden;
     }
 
+    /* Interface sketches of the work both ways make (MockCard.astro), scattered round the title */
     .ways-cards :global(.wc) {
       position: absolute;
       left: calc(50% + var(--x));
@@ -929,57 +1038,52 @@ const how: { icon: IconName; title: string; text: string }[] = [
     z-index: 1;
   }
 
-  /* The path to a sale: a black section whose four steps are full-bleed panels. Without the scroll scene they
-     are stacked full-width bands (light and dark in turn); the motion block pins the section and slides them
-     in sideways, after the reference's "Your creative partner" section. */
+  /* The path to a sale: the four steps as cards on the black section, in the page's own flow (no pinned scene):
+     the photo above the words on phones and tablets, beside them on laptops (on the right of the light cards, on
+     the left of the dark ones). Each card rises in like every other block; its one link is the service that
+     handles that step. */
+  /* The Nexova opening follows on the same black, so the join is one small gap, not two full section gaps */
   .path {
-    --bite: 0.875rem;
-    --bite-y: 3.5rem;
-    padding-top: var(--section);
+    padding-block: var(--section) var(--section-s);
   }
 
   .path-track {
     display: grid;
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.5rem);
     margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    list-style: none;
   }
 
   .path-panel {
     display: grid;
-    align-content: center;
-    gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-    padding: clamp(3rem, 2rem + 4vw, 5.5rem) var(--gutter);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    padding: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+    border-radius: var(--radius-xl);
   }
 
-  /* Light panels: ticket notches, four small round bites on the side edges near the top and the bottom */
   .path-panel.is-light {
     background: var(--paper);
     color: var(--text);
-    -webkit-mask:
-      radial-gradient(circle var(--bite) at 0 var(--bite-y), #0000 calc(100% - 0.5px), #000) top left / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 100% var(--bite-y), #0000 calc(100% - 0.5px), #000) top right / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 0 calc(100% - var(--bite-y)), #0000 calc(100% - 0.5px), #000) bottom left / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 100% calc(100% - var(--bite-y)), #0000 calc(100% - 0.5px), #000) bottom right / 51% 51% no-repeat;
-    mask:
-      radial-gradient(circle var(--bite) at 0 var(--bite-y), #0000 calc(100% - 0.5px), #000) top left / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 100% var(--bite-y), #0000 calc(100% - 0.5px), #000) top right / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 0 calc(100% - var(--bite-y)), #0000 calc(100% - 0.5px), #000) bottom left / 51% 51% no-repeat,
-      radial-gradient(circle var(--bite) at 100% calc(100% - var(--bite-y)), #0000 calc(100% - 0.5px), #000) bottom right / 51% 51% no-repeat;
   }
 
+  /* A lifted dark, so the card reads against the black section */
   .path-panel.is-dark {
-    background: var(--dark);
+    background: linear-gradient(180deg, #15181d, #0b0d10);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
     color: var(--on-dark);
   }
 
   .path-copy {
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 1rem;
-    text-align: center;
+    padding: 0 clamp(0.25rem, 1.5vw, 1.5rem) clamp(0.5rem, 1vw, 1rem);
   }
 
   .path-copy .eyebrow {
     color: var(--text-3);
+    font-variant-numeric: tabular-nums;
   }
 
   .is-dark .path-copy .eyebrow {
@@ -1008,28 +1112,29 @@ const how: { icon: IconName; title: string; text: string }[] = [
     color: var(--on-dark-2);
   }
 
-  .path-links {
+  .path-copy .path-links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.5rem;
+    gap: 0.25rem 1.75rem;
     margin-top: 0.25rem;
   }
 
-  .path-copy .path-links a {
+  .path-cta {
+    gap: 0.375rem;
+    min-height: 2.75rem;
+  }
+
+  .path-cta :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Ink on the light cards (the black section would make every link white), white on the dark ones */
+  .path-panel.is-light .path-cta {
     color: var(--ink);
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-thickness var(--fast);
   }
 
-  .path-copy .path-links a:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .is-dark .path-copy .path-links a {
+  .path-panel.is-dark .path-cta {
     color: var(--on-dark);
   }
 
@@ -1041,78 +1146,55 @@ const how: { icon: IconName; title: string; text: string }[] = [
     outline-color: var(--on-dark);
   }
 
-  /* The visual: the step's interface sketches on a soft tile, larger than in a card */
+  /* The photo of the step (data/visuals.ts) in a rounded 4:3 frame, the same shape on every card */
   .path-visual {
-    display: grid;
-    place-items: center;
     min-width: 0;
   }
 
+  /* Its corners stay a step less round than the card's: as the card's radius shrinks on tablets and phones, the
+     frame's shrinks with it, so the photo never looks rounder than the card that holds it */
   .path-art {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    width: min(100%, 36rem);
-    padding: clamp(1.5rem, 1rem + 3vw, 3rem) clamp(1rem, 0.5rem + 2vw, 2rem);
-    border-radius: var(--radius-l);
-    background: linear-gradient(160deg, #eef1ff, #fbeefe);
+    position: relative;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
+    border-radius: min(var(--radius-l), calc(var(--radius-xl) - 0.5rem));
+    background: var(--page-alt);
   }
 
   .is-dark .path-art {
-    background: linear-gradient(165deg, #1d2742, #4a5f95);
+    background: var(--dark-2);
   }
 
-  .path-art :global(.mock) {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  /* The sync sketch's chips cannot shrink, so they stack instead of running out of its card beside the chart */
-  .path-art :global(.mock > .mock-sync) {
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  /* Stacked, the chips are a little flatter, so the card is no taller than the chart beside it */
-  .path-art :global(.mock > .mock-sync span) {
-    padding-block: 0.25rem;
-  }
-
-  /* The two sketches sit a little apart in height, half up and half down, so neither leaves the tile */
-  .path-art :global(.mock:nth-child(1)) {
-    translate: 0 -0.625rem;
-  }
-
-  .path-art :global(.mock:nth-child(2)) {
-    translate: 0 0.625rem;
-  }
-
-  @media (min-width: 40rem) {
-    .path-art :global(.mock) {
-      zoom: 1.15;
-    }
-  }
-
-  /* Wide screens, stacked: copy and visual side by side, swapping sides on the dark bands */
   @media (min-width: 64rem) {
-    .path {
-      --bite: 1rem;
-      --bite-y: 4rem;
-    }
-
     .path-panel {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: center;
-      /* Longhands: Safari 14.0 drops a padding-inline shorthand that holds var() */
-      padding-inline-start: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-      padding-inline-end: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+      gap: clamp(2rem, 1rem + 3vw, 4.5rem);
     }
 
-    .path-panel.is-dark .path-visual {
-      order: -1;
+    .path-panel.is-light .path-visual {
+      order: 1;
     }
+  }
+
+  /* The light sections in a row (What we make, How we work with you, At a glance, the questions) differ only by
+     a faint tint, so a full section gap on both sides of each join read as one empty band. Each join is one
+     small gap on each side, about the rhythm of the rest of the page. */
+  .make {
+    padding-bottom: var(--section-s);
+  }
+
+  .make + .how,
+  .how + .glance {
+    padding-top: var(--section-s);
+  }
+
+  .how,
+  .glance {
+    padding-bottom: var(--section-s);
+  }
+
+  .glance + :global(.section) {
+    padding-top: var(--section-s);
   }
 
   /* What we make: a horizontal carousel whose cards ride an arc */
@@ -1180,10 +1262,69 @@ const how: { icon: IconName; title: string; text: string }[] = [
     stroke-width: 1.2;
   }
 
+  .make-copy {
+    display: grid;
+    gap: 0.75rem;
+  }
+
   .make-tag,
   .carousel-card strong,
   .make-text {
     padding-inline: 0.75rem;
+  }
+
+  /* Photo cards: the photo of the piece (data/visuals.ts) fills the card, and the words sit at its foot. The dark
+     fade belongs to the words, not the card: it starts 6 rem above the tag and is at full strength from the tag
+     down, however many lines the title and text take, so the small tag keeps 4.5:1 over the brightest photo. Each
+     photo's focal point keeps its subject in the upper part, clear of the fade. */
+  .has-photo a {
+    position: relative;
+    isolation: isolate;
+    align-content: end;
+    overflow: hidden;
+    padding: 1.75rem 1rem;
+    background: var(--dark);
+  }
+
+  .make-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .has-photo .make-copy {
+    position: relative;
+  }
+
+  .has-photo .make-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -6rem -1rem -1.75rem;
+    background: linear-gradient(to bottom, rgb(1 1 1 / 0), rgb(1 1 1 / 0.76) 6rem, rgb(1 1 1 / 0.9));
+    pointer-events: none;
+  }
+
+  .has-photo a strong {
+    color: var(--on-dark);
+  }
+
+  .has-photo .make-tag {
+    color: rgb(255 255 255 / 0.84);
+  }
+
+  .has-photo .make-text {
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .make-photo {
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .has-photo a:hover .make-photo {
+      transform: scale(1.04);
+    }
   }
 
   .make-tag {
@@ -1206,10 +1347,6 @@ const how: { icon: IconName; title: string; text: string }[] = [
     color: var(--text-2);
   }
 
-  .carousel-card a:hover strong {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-  }
 
   /* The previous and next buttons need the script (site.ts adds .carousel-ready). Without it they stay
      hidden, and the strip still scrolls by touch, trackpad or keyboard. */
@@ -1255,55 +1392,73 @@ const how: { icon: IconName; title: string; text: string }[] = [
     transform-origin: 50% 100%;
   }
 
-  /* How we work with you: cards drop a little on hover */
-  .drop {
-    min-height: 12rem;
-    transition: translate 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  /* How we work with you: four ways of working, not steps, so not numbered and not cards. Each is a title over
+     its line under a hairline, as the terms on the prices page: one column on phones, two a row on tablets, four
+     on wide screens. Side by side, the items in a row share their lines, so the answers start level however the
+     titles wrap. */
+  .how-list {
+    display: grid;
+    gap: 0 clamp(1.5rem, 1rem + 2vw, 3rem);
   }
 
-  .drop .icon-tile {
-    margin-bottom: auto;
+  .how-list > li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
   }
 
-  .drop h3 {
-    margin-top: 1.5rem;
+  .how-list > li:last-child {
+    border-bottom: 1px solid var(--line);
   }
 
-  /* From two columns up, the cards in a row share their rows, so every title starts on one line and every
-     text on the next (two rows of two cards, then one row of four) */
-  @media (min-width: 45rem) {
-    .how .card-grid-4 {
-      grid-template-rows: repeat(2, 1fr auto auto);
+  .how-list h3 {
+    color: var(--ink);
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+  }
+
+  .how-list p {
+    max-width: 30rem;
+    color: var(--text-2);
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .how-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .drop {
-      display: grid;
-      grid-row: span 3;
-      grid-template-rows: subgrid;
-      row-gap: 0.75rem;
-      align-items: start;
-      justify-items: start;
+    .how-list > li:last-child {
+      border-bottom: 0;
+    }
+
+    @supports (grid-template-rows: subgrid) {
+      .how-list {
+        grid-template-rows: repeat(2, auto auto);
+      }
+
+      .how-list > li {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        align-content: normal;
+      }
     }
   }
 
-  @media (min-width: 64rem) {
-    .how .card-grid-4 {
-      grid-template-rows: 1fr auto auto;
+  @media (min-width: 80rem) {
+    .how-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .drop {
-      min-height: 17rem;
-    }
-
-    .drop h3 {
-      margin-top: 2.5rem;
-    }
-  }
-
-  @media (hover: hover) and (min-width: 64rem) {
-    .drop:hover {
-      translate: 0 1.5rem;
-      box-shadow: var(--shadow-card);
+    @supports (grid-template-rows: subgrid) {
+      .how-list {
+        grid-template-rows: auto auto;
+      }
     }
   }
 
@@ -1375,6 +1530,17 @@ const how: { icon: IconName; title: string; text: string }[] = [
       animation-delay: -4.24s;
     }
 
+    /* Two badges (no Nexova price): the same 4 s each, in an 8 s cycle */
+    .badges :global(.badge:first-child:nth-last-child(2)),
+    .badges :global(.badge:first-child:nth-last-child(2) ~ .badge) {
+      animation-name: badge-two;
+      animation-duration: 8s;
+    }
+
+    .badges :global(.badge:first-child:nth-last-child(2) ~ .badge) {
+      animation-delay: -4.24s;
+    }
+
     /* Paused while pointed at, and with the hero's pause button */
     .badges:hover :global(.badge),
     .hero:global(.is-still) .badges :global(.badge) {
@@ -1394,6 +1560,25 @@ const how: { icon: IconName; title: string; text: string }[] = [
       }
 
       33.333%,
+      100% {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+      }
+    }
+
+    @keyframes badge-two {
+      0% {
+        opacity: 0;
+        transform: translateY(0.5rem);
+      }
+
+      3%,
+      46.5% {
+        opacity: 1;
+        transform: none;
+      }
+
+      50%,
       100% {
         opacity: 0;
         transform: translateY(-0.5rem);
@@ -1642,272 +1827,13 @@ const how: { icon: IconName; title: string; text: string }[] = [
         }
       }
 
-      /* The path to a sale, after the reference's "Your creative partner" section: the section pins and the
-         four steps arrive from the right as full-height panels, one screen each on phones and two side by side
-         on wide screens, where the heading first makes room in the left half. Only on screens tall enough. */
-      @media (min-height: 36rem) {
-        .path {
-          --pw: 100cqw;
-          /* What a phone's browser toolbar covers while it shows (0 on desktop) */
-          --bar: calc(100lvh - 100svh);
-          height: 560vh;
-          padding: 0;
-          view-timeline-name: --path;
-        }
+      /* The path's links: the arrow nudges on hover */
+      .path-cta :global(svg) {
+        transition: transform var(--fast) var(--ease-out);
+      }
 
-        /* overflow: clip keeps the sliding track out of the page width without making a scroll container, so
-           the heading's timeline still follows the page. The stage is a container, so the panels measure the
-           visible width (cqw) rather than the viewport with its scrollbar (vw). It is as tall as the screen
-           with the phone's toolbar retracted, so no strip of the black section shows under the panels then;
-           while the toolbar shows, its height is padding (the heading centres in what is visible) and the
-           panels' bottom padding keeps the words above the nav pill. */
-        .path-stage {
-          position: sticky;
-          top: 0;
-          display: grid;
-          place-items: center;
-          height: 100vh;
-          height: 100lvh;
-          padding-bottom: var(--bar);
-          container: path-stage / inline-size;
-          overflow: clip;
-          clip-path: inset(0);
-        }
-
-        .path-intro {
-          animation: path-intro-m linear both;
-          animation-timeline: --path;
-          animation-range: contain 0% contain 100%;
-        }
-
-        .path-track {
-          position: absolute;
-          top: 0;
-          left: 0;
-          display: flex;
-          width: max-content;
-          height: 100%;
-          margin: 0;
-          animation: path-steps-m linear both;
-          animation-timeline: --path;
-          animation-range: contain 0% contain 100%;
-        }
-
-        /* Each panel: the words, then the sketch filling what is left (the sketch first on the dark panels).
-           The bottom padding keeps every line at least 1 rem clear of the nav pill. */
-        .path-panel {
-          flex: none;
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          gap: clamp(1.25rem, 4svh, 3rem);
-          width: var(--pw);
-          height: 100%;
-          padding: clamp(2.5rem, 7svh, 5rem) clamp(1.25rem, 4cqw, 3.5rem) calc(var(--bar) + clamp(5.75rem, 11svh, 7rem));
-        }
-
-        @media (min-width: 48rem) {
-          .path-panel {
-            padding-bottom: calc(var(--bar) + clamp(6.75rem, 12svh, 8rem));
-          }
-        }
-
-        .path-panel.is-dark .path-visual {
-          order: -1;
-        }
-
-        .path-copy {
-          flex: none;
-        }
-
-        .path-copy h3 {
-          max-width: 16ch;
-          font-size: max(1.75rem, min(var(--fs-display-s, 3rem), 5.6svh));
-        }
-
-        /* The sketch area takes the height that is left and is a container, so the sketches can step down
-           in size, and leave, when a panel has little room */
-        .path-visual {
-          flex: 1 1 0;
-          min-height: 0;
-          container: path-visual / size;
-        }
-
-        /* The steps fit the tallest sketch (the 13 rem reel) plus the tile's padding */
-        .path-art {
-          max-height: 100%;
-          padding-block: 1.25rem;
-        }
-
-        @container path-visual (max-height: 17.5rem) {
-          .path-art :global(.mock) {
-            zoom: 1;
-          }
-        }
-
-        @container path-visual (max-height: 15.5rem) {
-          .path-art :global(.mock) {
-            zoom: 0.8;
-          }
-        }
-
-        @container path-visual (max-height: 13rem) {
-          .path-art :global(.mock) {
-            zoom: 0.7;
-          }
-        }
-
-        @container path-visual (max-height: 11.5rem) {
-          .path-art {
-            display: none;
-          }
-        }
-
-        /* Tablets on their side show one panel at a time: the words and the sketch side by side, the sketch on
-           the left of the dark panels */
-        @media (min-width: 48rem) and (max-width: 63.99rem) and (min-aspect-ratio: 4 / 3) {
-          .path-panel {
-            flex-direction: row;
-            align-items: center;
-            gap: clamp(2rem, 5cqw, 5rem);
-            padding-inline: max(var(--gutter), calc((100cqw - var(--container)) / 2 + var(--gutter)));
-          }
-
-          .path-copy {
-            flex: 1 1 0;
-          }
-
-          .path-visual {
-            align-self: stretch;
-          }
-        }
-
-        /* Keyboard users get a swipeable row instead, so the focused link scrolls into view */
-        .path-stage:has(:focus-visible) .path-intro {
-          animation: none;
-          opacity: 0;
-        }
-
-        .path-stage:has(:focus-visible) .path-track {
-          right: 0;
-          width: auto;
-          animation: none;
-          overflow-x: auto;
-          scroll-snap-type: x mandatory;
-          scrollbar-width: none;
-        }
-
-        .path-stage:has(:focus-visible) .path-panel {
-          scroll-snap-align: start;
-        }
-
-        @keyframes path-intro-m {
-          0%,
-          5% {
-            opacity: 1;
-            transform: none;
-          }
-
-          19%,
-          100% {
-            opacity: 0;
-            transform: scale(0.92);
-          }
-        }
-
-        @keyframes path-steps-m {
-          0%,
-          5% {
-            transform: translateX(var(--pw));
-          }
-
-          19%,
-          27% {
-            transform: translateX(0);
-          }
-
-          41%,
-          49% {
-            transform: translateX(calc(var(--pw) * -1));
-          }
-
-          63%,
-          71% {
-            transform: translateX(calc(var(--pw) * -2));
-          }
-
-          85%,
-          100% {
-            transform: translateX(calc(var(--pw) * -3));
-          }
-        }
-
-        /* Laptops and desktops, 1024 px wide and up, whatever the window height: two panels side by side, so
-           each step reads as a card. The heading moves into the left half as the first panel takes the right
-           half, then leaves with it; after that the panels step along one at a time. On short windows the
-           sketches step down in size (the container queries above) so words and sketch share the half panel. */
-        @media (min-width: 64rem) {
-          .path {
-            --pw: 50cqw;
-            height: 460vh;
-          }
-
-          .path-intro {
-            max-width: calc(50cqw - 4rem);
-            animation-name: path-intro-d;
-          }
-
-          .path-track {
-            animation-name: path-steps-d;
-          }
-
-          @keyframes path-intro-d {
-            0%,
-            4% {
-              opacity: 1;
-              transform: none;
-            }
-
-            16%,
-            22% {
-              opacity: 1;
-              transform: translateX(-25cqw);
-            }
-
-            34%,
-            100% {
-              opacity: 0;
-              transform: translateX(-75cqw);
-            }
-          }
-
-          @keyframes path-steps-d {
-            0%,
-            4% {
-              transform: translateX(calc(var(--pw) * 2));
-            }
-
-            16%,
-            22% {
-              transform: translateX(var(--pw));
-            }
-
-            34%,
-            46% {
-              transform: translateX(0);
-            }
-
-            58%,
-            70% {
-              transform: translateX(calc(var(--pw) * -1));
-            }
-
-            82%,
-            100% {
-              transform: translateX(calc(var(--pw) * -2));
-            }
-          }
-        }
+      .path-cta:hover :global(svg) {
+        transform: translateX(0.2rem);
       }
     }
   }
@@ -1922,6 +1848,14 @@ const how: { icon: IconName; title: string; text: string }[] = [
 
     .hero-frame,
     .hero-toggle {
+      display: none;
+    }
+
+    /* The photos are decorative and would print under black words, or as grey blocks: the page prints as words
+       (the Two ways bands too, in global.css) */
+    .path-visual,
+    .make-photo,
+    .make-copy::before {
       display: none;
     }
 

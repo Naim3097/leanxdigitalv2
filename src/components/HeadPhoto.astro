@@ -1,0 +1,55 @@
+---
+// A wide photo under a page's heading, in the home page's language: one full-width rounded frame in the container,
+// cropped around the photo's focal point (data/visuals.ts). Wide (21:9) on laptops, 4:3 on phones. Decorative: the
+// heading above says what the page is. Words never sit on it.
+import Visual from './Visual.astro';
+import type { VisualKey } from '../data/visuals';
+
+interface Props {
+  name: VisualKey;
+  /** Eager for a photo in the first screen. */
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+const { name, loading = 'eager', class: className } = Astro.props;
+---
+
+<div class:list={['container head-photo', className]} aria-hidden="true">
+  <div class="head-photo-frame">
+    <Visual
+      name={name}
+      widths={[640, 960, 1280, 1600, 2000, 2400]}
+      sizes="(min-width: 91.25rem) 88rem, (min-width: 48rem) 96vw, 130vw"
+      quality={55}
+      loading={loading}
+    />
+  </div>
+</div>
+
+<style>
+  /* A plain block at full width, whatever the page head's own grid and centring */
+  .container.head-photo {
+    display: block;
+    justify-items: stretch;
+    margin-top: clamp(2rem, 1.5rem + 2.5vw, 4rem);
+  }
+
+  .head-photo-frame {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--page-alt);
+  }
+
+  @media (min-width: 48rem) {
+    .head-photo-frame {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  @media print {
+    .container.head-photo {
+      display: none;
+    }
+  }
+</style>

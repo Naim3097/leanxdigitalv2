@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DraftNote from '../../components/DraftNote.astro';
+import Label from '../../components/Label.astro';
+import { pageTitle, site, fullAddress } from '../../data/site';
+import { showDrafts } from '../../lib/drafts';
+import { webPage, breadcrumbs } from '../../lib/schema';
+
+// Draft page, built only in previews (lib/drafts.ts). It describes what this site does, read from its
+// code: no forms, no accounts, and Google Analytics on the public domain when site.ga4Id is set (the
+// wording under "What the website records" and "Who else handles it" follows that setting by itself,
+// and a preview shows the analytics wording in a dashed box while the ID is empty). It is not legal advice.
+// To publish it: have an adviser check it against the Personal Data Protection Act 2010, fill every
+// bracketed item, add the Bahasa Malaysia version (it must switch on `analytics` the same way as the
+// English), set the date, remove the `noindex` on <Base> below, add the page to data/pages.ts and, last,
+// rename this file to index.astro. The footer links to it on every page from the moment the file is
+// renamed. The draft notes show only in previews, so they never reach the live site.
+export function getStaticPaths() {
+  return showDrafts ? [{ params: { page: undefined } }] : [];
+}
+
+const path = '/privacy/';
+const title = pageTitle('Privacy notice');
+const description = `How ${site.name} handles personal data on leanxdigital.io: what we receive when you contact us, what the site records, and how to reach us about it.`;
+const crumbs: [string, string][] = [
+  ['Home', '/'],
+  ['Privacy', path],
+];
+const analytics = Boolean(site.ga4Id);
+// The head's label says whose notice this is and which site it covers
+const company = site.legalName || site.name;
+const domain = new URL(site.url).hostname.replace(/^www\./, '');
+
+// Both wordings of "What the website records", so a preview can show the one that is not in use yet.
+// The second names the four things the contact_click event sends (src/scripts/site.ts).
+const recordsWithout = 'This site does not use analytics, advertising pixels or cookies.';
+const recordsWithAnalytics =
+  'We use Google Analytics to count visits. It sets cookies and records the pages you view, roughly where you are and what kind of device you use. It also counts taps on our WhatsApp, phone and email links. Each count notes the page, the kind of link, where the link sat on the page and the page reference. It does not record what you go on to write, your name or your number.';
+
+const schema = [
+  webPage({ path, title, description, updated: '2026-11-18', hasBreadcrumb: true }),
+  breadcrumbs(path, crumbs),
+];
+---
+
+<Base title={title} description={description} schema={schema} noindex cta={false}>
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <Label icon="building">{company} · {domain}</Label>
+      <h1>Privacy notice</h1>
+      <p class="lede">
+        What we receive when you contact us, what this website records, and how to reach us about your personal data.
+      </p>
+    </div>
+  </header>
+
+  {
+    showDrafts && (
+      <div class="narrow draft-wrap notice-draft">
+        <DraftNote label="Draft page: not on the live site">
+          <p>Written from what the site does today, read from its code. It is not legal advice. Before it goes live:</p>
+          <ul>
+            <li>Have your adviser check it against the Personal Data Protection Act 2010 and its 2024 amendments</li>
+            <li>
+              Fill or confirm every dashed item: the contact person, what you use enquiries for, the email service and
+              every other tool that stores them, how long they are kept, and the statements marked “Confirm”
+            </li>
+            <li>
+              Add the Bahasa Malaysia version. The Act asks for this notice in both the national language and English;
+              your adviser can confirm what that means here
+            </li>
+            {
+              analytics ? (
+                <li>
+                  Publish it on the day the domain moves. Google Analytics is set (ga4Id in src/data/site.ts) and starts
+                  on www.leanxdigital.io that day, so the wording under “What the website records” must be checked now
+                </li>
+              ) : (
+                <li>
+                  Publish it before Google Analytics is switched on (ga4Id in src/data/site.ts). The wording in the
+                  dashed box under “What the website records” then replaces the sentence above it by itself, so have it
+                  checked now
+                </li>
+              )
+            }
+            <li>
+              Before the domain moves, open “Enhanced measurement” in the Analytics data stream. “Outbound clicks” stores
+              the address of each link to another site that is tapped. A WhatsApp address holds our number and the
+              message we started. “Scrolls” records reaching the bottom of a page. “File downloads” records taps on
+              file links, such as the company profile PDF. Turn off all but page views, or name what stays on in that
+              wording
+            </li>
+          </ul>
+        </DraftNote>
+      </div>
+    )
+  }
+
+  <section class="section section-s notice">
+    <div class="narrow prose">
+      <h2>Who we are</h2>
+      <p>
+        This website, leanxdigital.io, is run by
+        {
+          site.legalName && site.registrationNumber ? (
+            `${site.legalName}, registration number ${site.registrationNumber}`
+          ) : (
+            <span class="placeholder">[registered company name and number]</span>
+          )
+        }. In this notice we call it “{site.name}” or “we”. Our office is at {fullAddress}.
+      </p>
+
+      <h2>What we receive when you contact us</h2>
+      <p>
+        This site has no forms and no accounts. You reach us by WhatsApp, phone or email. We receive what you choose
+        to send: your name, your number or email address, and your message.
+      </p>
+      <p>
+        Our WhatsApp buttons open a message that is already started for you. A message to {site.name} includes a short
+        reference to the page you were on, such as “(Ref: SEO)”. It tells us what you were reading. You can change or
+        delete it before you send.
+      </p>
+      <p>
+        WhatsApp messages travel through WhatsApp, which belongs to Meta. Emails reach us through
+        <span class="placeholder">[email service]</span>.
+      </p>
+
+      <h2>What we use it for</h2>
+      <p>
+        <span class="placeholder"
+          >[Confirm, and add any other use: to reply to you, to prepare a quotation and, if you become a client, to do
+          the work and send you invoices.]</span
+        >
+        <span class="placeholder"
+          >[Confirm: we do not sell personal data, and we do not send marketing messages unless you asked for them.]</span
+        >
+      </p>
+
+      <h2>What the website records</h2>
+      <p>{analytics ? recordsWithAnalytics : recordsWithout}</p>
+      {
+        showDrafts && !analytics && (
+          <DraftNote label="Not live yet: check this wording too">
+            <p>Once Google Analytics is on, the sentence above is replaced by this one:</p>
+            <p>{recordsWithAnalytics}</p>
+            <p>“Who else handles it” then also names Google (analytics).</p>
+          </DraftNote>
+        )
+      }
+      <p>
+        The site saves up to two settings in your browser so it remembers them. They are whether you paused the
+        animations and whether you paused the video on the home page. They stay on your device and are not sent to us.
+      </p>
+      <p>
+        Our hosting company, Vercel, keeps standard server logs of requests to the site. These include IP addresses.
+      </p>
+
+      <h2>Who else handles it</h2>
+      <p>
+        The companies that carry or store this data for us are Meta (WhatsApp){analytics ? ', Google (analytics)' : ''},
+        Vercel (hosting) and
+        <span class="placeholder"
+          >[the email service, and any other tool where you keep enquiries or client records, such as a CRM, a
+          spreadsheet or accounting software]</span
+        >. Some of them store data outside Malaysia.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        <span class="placeholder"
+          >[Decide: for example, an enquiry that does not become work is deleted after a set number of months, and
+          client records are kept for as long as the law requires.]</span
+        >
+      </p>
+
+      <h2>Your choices</h2>
+      <p>
+        You can ask to see the personal data we hold about you, ask us to correct it, or ask us to stop using it. Write
+        to <span class="placeholder">[name or role]</span> at <a href={`mailto:${site.email}`}>{site.email}</a> or call
+        <a href={`tel:${site.phone}`}><span class="nowrap">{site.phoneDisplay}</span></a>. We reply within
+        <span class="placeholder">[number]</span> days.
+      </p>
+      <p>
+        If our answer does not settle it, you can complain to Malaysia’s Personal Data Protection Commissioner.
+      </p>
+
+      <h2>Changes to this notice</h2>
+      <p>
+        We update this notice when what we do changes. Last updated <span class="placeholder">[date]</span>.
+      </p>
+
+      <h2>Bahasa Malaysia</h2>
+      <p>
+        <span class="placeholder"
+          >[The Bahasa Malaysia version goes here. It needs both wordings of “What the website records” and “Who else
+          handles it”: without and with Google Analytics.]</span
+        >
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* A notice reads as a document on the page colour: one column at a comfortable line length (about 70
+     characters), smaller headings, more air above each one */
+  .notice .prose,
+  .notice-draft {
+    max-width: var(--measure-2);
+  }
+
+  .notice h2 {
+    margin-top: clamp(2.25rem, 1.75rem + 1.5vw, 3rem);
+    font-size: var(--fs-h3);
+    line-height: 1.24;
+  }
+
+  .notice h2:first-child {
+    margin-top: 0;
+  }
+
+  /* An item still to fill keeps its dashed box on every line it wraps to */
+  .placeholder {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+</style>

@@ -1,7 +1,6 @@
 ---
-// A dark section with a grid of name cards. On hover (wide screens), the card face slides up and a
-// second face with an accent border slides in. The second face is drawn from data-label, so each name
-// appears once in the page text. A short last row is centred.
+// A short list set as type on a dark band: the words in a balanced, centred run, divided by thin dots. No tiles or
+// borders, the same calm dark band as the client loop. Used for the industries our clients work in.
 interface Props {
   title: string;
   id: string;
@@ -17,81 +16,48 @@ const { title, id, note, items } = Astro.props;
       <h2 id={id} data-split>{title}</h2>
       {note && <p>{note}</p>}
     </div>
-    <ul class="grid">
-      {
-        items.map((item) => (
-          <li>
-            <span class="face">{item}</span>
-            <span class="face face-alt" aria-hidden="true" data-label={item} />
-          </li>
-        ))
-      }
+    <ul class="words" role="list">
+      {items.map((item) => <li>{item}</li>)}
     </ul>
   </div>
 </section>
 
 <style>
-  .grid {
+  .words {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1rem;
+    align-items: baseline;
+    row-gap: 0.5rem;
+    max-width: 62rem;
+    margin: clamp(2rem, 1.5rem + 2vw, 3.5rem) auto 0;
+    padding: 0;
+    list-style: none;
+    text-wrap: balance;
   }
 
-  li {
-    flex: 0 0 calc((100% - 1rem) / 2);
-    position: relative;
-    height: 5.25rem;
-    overflow: hidden;
-    border: 1px solid var(--dark-line);
-    border-radius: var(--radius-s);
-    background: rgb(255 255 255 / 0.03);
-  }
-
-  @media (min-width: 48rem) {
-    li {
-      flex-basis: calc((100% - 2rem) / 3);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    li {
-      flex-basis: calc((100% - 3rem) / 4);
-    }
-  }
-
-  .face {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 1rem;
+  .words li {
     color: var(--on-dark);
-    font-size: var(--fs-large);
+    font-size: var(--fs-h3);
     font-weight: 500;
-    text-align: center;
-    transition: transform 0.6s var(--ease-out);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
 
-  .face-alt::before {
-    content: attr(data-label);
+  .words li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-inline: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+    border-radius: 50%;
+    background: var(--on-dark-3);
+    vertical-align: middle;
   }
 
-  .face-alt {
-    border: 1px solid var(--select-bg);
-    border-radius: inherit;
-    color: var(--select-bg);
-    transform: translateY(101%);
-  }
-
-  @media (hover: hover) {
-    li:hover .face:not(.face-alt) {
-      transform: translateY(-101%);
-    }
-
-    li:hover .face-alt {
-      transform: none;
+  @media print {
+    .words li::after {
+      background: #000;
     }
   }
 </style>

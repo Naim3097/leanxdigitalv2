@@ -32,18 +32,22 @@ const schema = [
     updated: updatedFor(path),
     type: 'CollectionPage',
     hasBreadcrumb: true,
+    image: '/og/products.png',
   }),
   breadcrumbs(path, crumbs),
   productList(path),
 ];
 
-// NexovaStage draws the first product (Nexova) as a stage; any other product gets a plain section.
+// NexovaStage draws the first product (Nexova) as a stage, on the same night picture as the home page; any other
+// product gets a plain section.
 const staged = products[0]?.slug;
+// Products are numbered only once there is more than one; a single product reads as the home page labels it.
+const eyebrow = (p: (typeof products)[number], i: number) =>
+  products.length > 1 ? `${String(i + 1).padStart(2, '0')} · ${p.category}` : `Product · ${p.category}`;
 ---
 
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} image="/og/products.png" imageAlt={`Products by ${site.name}: ${names}`}>
   <header class="page-head products-head">
-    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="container">
       <Breadcrumbs items={crumbs} />
       <Label icon="store">{products.length === 1 ? 'Our product' : `${count} products`}</Label>
@@ -70,24 +74,21 @@ const staged = products[0]?.slug;
 
   <div class="lineup">
     {
-      products.map((p, i) => {
-        const n = String(i + 1).padStart(2, '0');
-        return p.slug === staged ? (
-          <NexovaStage intro eyebrow={`${n} · ${p.category}`} titleId={`${p.slug}-title`} />
+      products.map((p, i) =>
+        p.slug === staged ? (
+          <NexovaStage intro bg="nexova-bg" eyebrow={eyebrow(p, i)} titleId={`${p.slug}-title`} />
         ) : (
           <section class="section product" aria-labelledby={`${p.slug}-title`}>
             <div class="container">
               <div class="intro">
-                <Label icon="store">
-                  {n} · {p.category}
-                </Label>
+                <Label icon="store">{eyebrow(p, i)}</Label>
                 <h2 id={`${p.slug}-title`} class="product-name" data-split>
                   <a href={`/products/${p.slug}/`}>{p.name}</a>
                 </h2>
                 <p>{p.definition}</p>
                 <div class="actions">
                   <a class="btn btn-primary" href={`/products/${p.slug}/`} data-magnetic>
-                    About {p.name}
+                    See how it works<span class="visually-hidden">: {p.name}</span>
                   </a>
                   {p.website && (
                     <a class="btn btn-secondary" href={p.website.url} rel="noopener" data-magnetic>
@@ -100,39 +101,18 @@ const staged = products[0]?.slug;
               <Features items={p.features} level="h4" icons={featureIcons} />
             </div>
           </section>
-        );
-      })
+        ),
+      )
     }
   </div>
 </Base>
 
 <style>
-  /* The product line-up rises over the bottom of the page head as a sheet with rounded top corners */
-  .products-head {
-    padding-bottom: calc(clamp(3.5rem, 2rem + 4vw, 6rem) + clamp(1.5rem, 1rem + 2vw, 3rem));
-  }
-
   .head-draft {
     justify-self: stretch;
     width: 100%;
     max-width: var(--measure-4);
     margin: 0.5rem auto 0;
-  }
-
-  .lineup {
-    position: relative;
-    z-index: 1;
-    margin-top: calc(-1 * clamp(1.5rem, 1rem + 2vw, 3rem));
-  }
-
-  .lineup :global(.nexova-intro) {
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  }
-
-  @media (max-width: 47.99rem) {
-    .lineup :global(.nexova-intro) {
-      border-radius: var(--radius-m) var(--radius-m) 0 0;
-    }
   }
 
   /* Any further product: a centred intro, then its features as icon cards */
@@ -144,10 +124,12 @@ const staged = products[0]?.slug;
     text-decoration: none;
   }
 
+  .product-name a {
+    transition: opacity var(--fast);
+  }
+
   .product-name a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.12em;
+    opacity: 0.8;
   }
 
   .product-sub {

@@ -1,0 +1,50 @@
+---
+// The Nexova logo as supplied by the owner (4 December 2026): white for dark backgrounds, blue for light ones.
+// PNG files of 966 × 154 in src/assets/brand/; the build serves them as WebP at the sizes asked for. Set the
+// width the logo is drawn at (in px, for the size hint), and size it in CSS with height or width only.
+// Its alt is "Nexova" unless the same words already say it (then pass alt="").
+import { Image } from 'astro:assets';
+import white from '../assets/brand/nexova-white.png';
+import blue from '../assets/brand/nexova-blue.png';
+
+interface Props {
+  tone?: 'white' | 'blue';
+  /** The widest it is drawn, in CSS px. */
+  width?: number;
+  alt?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+const { tone = 'white', width = 240, alt = 'Nexova', class: className, loading = 'lazy' } = Astro.props;
+const src = tone === 'white' ? white : blue;
+// 1x and 2x of the drawn width, never past the file itself
+const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width)))];
+---
+
+<Image
+  src={src}
+  alt={alt}
+  widths={widths}
+  sizes={`${width}px`}
+  class:list={['nexova-logo', `nexova-logo-${tone}`, className]}
+  loading={loading}
+  decoding="async"
+  draggable="false"
+/>
+
+<style>
+  /* Global: the img comes from astro:assets' Image, outside this component's scope */
+  :global(.nexova-logo) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Printed on white paper, the white logo turns black */
+  @media print {
+    :global(.nexova-logo-white) {
+      filter: brightness(0);
+    }
+  }
+</style>

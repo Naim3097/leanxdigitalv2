@@ -1,0 +1,294 @@
+---
+// Short-form video: a Reel on a phone. The frame and its overlays (progress, play badge, account name) are drawn in
+// CSS and say nothing to screen readers. The clip is a stock stand-in (Pexels, free licence: an iced tea pour,
+// 5.4 s, no sound, src/assets/reel/) until the team's own reel exists (brand asset WK-02). Nothing loads with the
+// page: the poster comes as the phone nears the screen and the clip once it is half in view. It plays once and holds
+// its last frame; with reduced motion or Pause animations the poster stays. Sits on a stage (CreativeShowcase.astro):
+// sizes in cqw.
+import { getImage } from 'astro:assets';
+import PhoneFrame from '../mock/PhoneFrame.astro';
+import Icon from '../Icon.astro';
+import posterSrc from '../../assets/reel/reel-pour-poster.jpg';
+import clipAv1 from '../../assets/reel/reel-pour.av1.mp4?url';
+import clipH264 from '../../assets/reel/reel-pour.mp4?url';
+
+// The phone is at most about 15rem wide, so the clip's own 540 px covers a 2x screen
+const poster = await getImage({ src: posterSrc, width: 540, format: 'webp', quality: 70 });
+---
+
+<div class="reel" aria-hidden="true" data-reel>
+  <div class="reel-phone">
+    <PhoneFrame screen="dark" style="--w: var(--reel-w)">
+      <div class="reel-screen">
+        <div class="reel-shot">
+          <video
+            class="reel-video"
+            muted
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            disableRemotePlayback
+            tabindex="-1"
+            data-poster={poster.src}
+          >
+            <source src={clipAv1} type='video/mp4; codecs="av01.0.04M.08"' />
+            <source src={clipH264} type='video/mp4; codecs="avc1.64001F"' />
+          </video>
+          <noscript>
+            <img
+              class="reel-still"
+              src={poster.src}
+              alt=""
+              width={poster.attributes.width}
+              height={poster.attributes.height}
+            />
+          </noscript>
+        </div>
+        <span class="reel-bars"><i><b></b></i><i></i><i></i></span>
+        <span class="reel-play"><Icon name="play" /></span>
+        <span class="reel-foot"><span class="reel-avatar"></span>Your business</span>
+      </div>
+    </PhoneFrame>
+  </div>
+</div>
+
+<script>
+  // Plays each reel once, when its phone is half in view; leaving the screen pauses it and coming back resumes it.
+  // The first bar follows the clip. Reduced motion and the site's Pause animations choice (scripts/site.ts) keep
+  // the poster, and pausing midway stops the clip where it is.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const paused = () => document.documentElement.classList.contains('motion-paused');
+
+  for (const reel of document.querySelectorAll<HTMLElement>('[data-reel]')) {
+    const video = reel.querySelector('video');
+    const bar = reel.querySelector<HTMLElement>('.reel-bars b');
+    if (!video) continue;
+    let inView = false;
+
+    const follow = () => {
+      if (bar && video.duration) bar.style.transform = `scaleX(${Math.min(1, video.currentTime / video.duration)})`;
+      if (!video.paused && !video.ended) requestAnimationFrame(follow);
+    };
+    const play = () => {
+      if (!inView || reduce.matches || paused() || video.ended) return;
+      video.play().then(
+        () => {
+          reel.classList.add('is-playing');
+          requestAnimationFrame(follow);
+        },
+        () => {
+          /* playback refused: the poster stays */
+        },
+      );
+    };
+    const stop = () => {
+      if (!video.paused) video.pause();
+      if (!video.ended) reel.classList.remove('is-playing');
+    };
+
+    // The poster loads half a screen ahead of the phone (in the markup it would load with the page). Reduced motion,
+    // Pause animations and a clip that cannot play all keep it.
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        if (video.dataset.poster) video.poster = video.dataset.poster;
+        observer.disconnect();
+      },
+      { rootMargin: '50% 0px' },
+    ).observe(reel);
+
+    // Starts at half in view; pauses only once the phone has left the screen
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.5;
+        if (inView) play();
+        else if (!entry.isIntersecting) stop();
+      },
+      { threshold: [0, 0.5] },
+    ).observe(reel);
+
+    video.addEventListener('ended', () => {
+      follow();
+      reel.classList.add('is-done');
+    });
+    document.addEventListener('lxd:motion', (event) => {
+      if ((event as CustomEvent<{ paused: boolean }>).detail?.paused) stop();
+      else play();
+    });
+  }
+</script>
+
+<style>
+  .reel {
+    --reel-w: 48cqw;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  /* The screen is its own size, so the overlays scale with the phone */
+  .reel-screen {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    color: #fff;
+  }
+
+  .reel-shot {
+    position: absolute;
+    inset: 0;
+    background: #2a1a10;
+  }
+
+  .reel-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Without JavaScript the poster is a picture over the video, which never plays */
+  .reel-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Darker at the top and foot, where the overlays sit, so the white type reads on any clip */
+  .reel-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.42),
+      rgb(0 0 0 / 0) 24%,
+      rgb(0 0 0 / 0) 52%,
+      rgb(0 0 0 / 0.72) 84%,
+      rgb(0 0 0 / 0.8)
+    );
+  }
+
+  .reel-bars,
+  .reel-play,
+  .reel-foot {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .reel-bars {
+    top: 13cqw;
+    left: 6cqw;
+    right: 6cqw;
+    display: flex;
+    gap: 1.6cqw;
+  }
+
+  .reel-bars i {
+    position: relative;
+    flex: 1;
+    height: max(2px, 0.9cqw);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.36);
+  }
+
+  /* The first bar fills as the clip plays (the script sets its scale) */
+  .reel-bars b {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .reel-play {
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 22cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(1 1 1 / 0.42);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    transform: translate(-50%, -50%);
+    transition: opacity var(--mid) var(--ease-out);
+  }
+
+  /* While the clip plays, and once it has played, the badge steps aside */
+  .reel.is-playing .reel-play,
+  .reel.is-done .reel-play {
+    opacity: 0;
+  }
+
+  .reel-play :global(svg) {
+    width: 10cqw;
+    height: 10cqw;
+    margin-left: 1.2cqw;
+    fill: currentColor;
+  }
+
+  .reel-foot {
+    left: 6cqw;
+    right: 6cqw;
+    bottom: 11cqw;
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+    /* With the phone, but never too small to read on a phone's screen */
+    font-size: max(5.4cqw, 0.6875rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .reel-avatar {
+    flex: none;
+    width: 9cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.28);
+    box-shadow: 0 0 0 0.6cqw #fff;
+  }
+
+  /* As the plate scrolls past: the phone settles and the picture eases back, once */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reel {
+        view-timeline-name: --reel;
+      }
+
+      .reel-phone {
+        animation: reel-rise linear both;
+        animation-timeline: --reel;
+        animation-range: entry 0% cover 40%;
+      }
+
+      .reel-shot {
+        animation: reel-zoom linear both;
+        animation-timeline: --reel;
+        animation-range: cover 0% cover 100%;
+      }
+
+      @keyframes reel-rise {
+        from {
+          transform: translateY(10%);
+        }
+      }
+
+      @keyframes reel-zoom {
+        from {
+          transform: scale(1.16);
+        }
+
+        to {
+          transform: scale(1);
+        }
+      }
+    }
+  }
+</style>

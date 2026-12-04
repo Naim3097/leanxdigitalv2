@@ -1,0 +1,108 @@
+---
+// A browser window drawn in CSS around a page: a screenshot of a site we built, or a mock page. The address bar
+// shows `url` (a short label such as "tropicorfoods.com"). The view clips its content to the rounded corners.
+interface Props {
+  url?: string;
+  class?: string;
+  /** Dark window chrome, for frames on dark sections. */
+  dark?: boolean;
+  style?: string;
+}
+const { url = '', class: className, dark = false, style } = Astro.props;
+---
+
+<div class:list={['browser', { 'browser-dark': dark }, className]} style={style}>
+  <div class="browser-bar" aria-hidden="true">
+    <span class="browser-dots"><i></i><i></i><i></i></span>
+    {url && <span class="browser-url">{url}</span>}
+  </div>
+  <div class="browser-view"><slot /></div>
+</div>
+
+<style>
+  .browser {
+    --chrome: #eef0f3;
+    --chrome-line: rgb(0 0 0 / 0.08);
+    --chrome-text: #5c6370;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 2.5rem 4rem -2rem rgb(0 0 0 / 0.35),
+      0 1rem 1.5rem -1rem rgb(0 0 0 / 0.18);
+  }
+
+  .browser-dark {
+    --chrome: #1b1e23;
+    --chrome-line: rgb(255 255 255 / 0.08);
+    --chrome-text: #a3a9b4;
+    background: #0e1013;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 2.5rem 4rem -2rem rgb(0 0 0 / 0.6);
+  }
+
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.25rem;
+    padding-inline: 0.875rem;
+    border-bottom: 1px solid var(--chrome-line);
+    background: var(--chrome);
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .browser-dots i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--chrome-line);
+    box-shadow: inset 0 0 0 1px var(--chrome-line);
+  }
+
+  .browser-url {
+    flex: 1;
+    max-width: 22rem;
+    margin-inline: auto;
+    padding: 0.2rem 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    color: var(--chrome-text);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-dark .browser-url {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .browser-view {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .browser-view > :global(img),
+  .browser-view > :global(picture img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media print {
+    .browser {
+      box-shadow: none;
+      border: 1px solid #000;
+    }
+  }
+</style>

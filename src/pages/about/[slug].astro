@@ -2,14 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Facts from '../../components/Facts.astro';
-import Icon, { type IconName } from '../../components/Icon.astro';
+import type { IconName } from '../../components/Icon.astro';
 import Label from '../../components/Label.astro';
 import DraftNote from '../../components/DraftNote.astro';
 import ImageSlot from '../../components/ImageSlot.astro';
 import { site, pageTitle } from '../../data/site';
 import { people, hasProfilePage, profileReady, type Person } from '../../data/services';
-import { updatedFor } from '../../data/pages';
 import { webPage, breadcrumbs, person, personId } from '../../lib/schema';
+import { showDrafts } from '../../lib/drafts';
 
 // One page per strategist: Google's profile page markup is for a page about a single person.
 // Built for production only once the profile has a real photo and a LinkedIn link.
@@ -22,25 +22,41 @@ const path = `/about/${m.slug}/`;
 const ready = profileReady(m);
 const title = pageTitle(`${m.fullName}: ${m.focus}`);
 const description = `${m.fullName}, ${m.role} at ${site.name}. ${m.bio}`;
-const updated = updatedFor('/about/');
+const updated = m.updated;
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['About', '/about/'],
   [m.name, path],
 ];
 const linkedin = m.sameAs?.find((u) => u.includes('linkedin.com'));
-// Stand-in for the headshot until one is supplied: the icon of the person's focus.
+// The label's icon says what the person works on
 const focusIcon: IconName = /creative|meta/i.test(m.focus)
   ? 'pen'
   : /google|seo|search/i.test(m.focus)
     ? 'target'
     : 'users';
+// The head already gives the name, role and focus, so the profile card keeps only what it adds
 const facts: [string, string][] = [
-  ['Name', m.fullName],
-  ['Role', m.role],
-  ['Focus', m.focus],
+  ['Full name', m.fullName],
   ['Company', site.name],
 ];
+// Their profiles elsewhere, each named by its platform
+const platforms: Record<string, string> = {
+  'instagram.com': 'Instagram',
+  'linkedin.com': 'LinkedIn',
+  'facebook.com': 'Facebook',
+  'tiktok.com': 'TikTok',
+  'youtube.com': 'YouTube',
+  'threads.net': 'Threads',
+  'behance.net': 'Behance',
+  'x.com': 'X',
+};
+const platform = (u: string) => {
+  const host = new URL(u).hostname.replace(/^www\./, '');
+  const key = Object.keys(platforms).find((k) => host === k || host.endsWith(`.${k}`));
+  return key ? platforms[key] : host;
+};
+const links = m.sameAs ?? [];
 
 const schema = [
   webPage({
@@ -61,19 +77,9 @@ const schema = [
 <Base title={title} description={description} schema={schema} noindex={!ready}>
   <article>
     <header class="page-head">
-      <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="container">
         <Breadcrumbs items={crumbs} />
-        {
-          m.photo ? (
-            <img class="head-face" src={m.photo} alt="" width="160" height="160" />
-          ) : (
-            <span class="head-face head-mono" aria-hidden="true">
-              <Icon name={focusIcon} />
-            </span>
-          )
-        }
-        <Label icon="target">{m.focus}</Label>
+        <Label icon={focusIcon}>{m.focus}</Label>
         <h1>{m.name}</h1>
         <p class="lede">{m.role}.</p>
       </div>
@@ -98,14 +104,14 @@ const schema = [
       <div class="container">
         <section class="duo" aria-labelledby="bio-title">
           <h2 id="bio-title" data-split>Background</h2>
-          <div class="duo-text bio">
+          <div class="duo-text">
             <p>{m.bio}</p>
           </div>
         </section>
 
         <section class="duo" aria-labelledby="areas-title" data-rise>
           <h2 id="areas-title" data-split>Areas of work</h2>
-          <ul class="pill-list areas">{m.knowsAbout.map((k) => <li>{k}</li>)}</ul>
+          <ul class="areas" role="list">{m.knowsAbout.map((k) => <li>{k}</li>)}</ul>
         </section>
 
         {
@@ -126,67 +132,44 @@ const schema = [
       </div>
     </div>
 
+    {/* The profile on a white band, set like the sections above: the title on the left; on the right the one place
+       for the headshot (a quiet placeholder in previews until the real photo exists), then what the head doesn't say */}
     <div class="section section-white profile-sec">
-      <div class="container">
-        <aside class="profile-card" aria-labelledby="facts-title" data-rise>
-          <div class="profile-photo">
-            {
-              m.photo ? (
-                <img src={m.photo} alt={m.fullName} width="800" height="800" />
-              ) : (
-                <ImageSlot label={`Headshot of ${m.fullName}`} ratio="1 / 1" />
-              )
-            }
-          </div>
-          <div class="profile-info">
-            <h2 id="facts-title">Profile</h2>
-            <Facts facts={facts} />
-            {
-              m.sameAs && m.sameAs.length > 0 && (
-                <div class="actions">
-                  {m.sameAs.map((u) => (
-                    <a class="btn btn-secondary btn-sm" href={u} rel="me noopener">
-                      {new URL(u).hostname.replace('www.', '')}
+      <aside class="container duo" aria-labelledby="facts-title">
+        <h2 id="facts-title" data-split>Profile</h2>
+        <div class="profile-info" data-rise>
+          {
+            (m.photo || showDrafts) && (
+              <div class="profile-photo">
+                {m.photo ? (
+                  <img src={m.photo} alt={m.fullName} width="800" height="800" />
+                ) : (
+                  <ImageSlot label={`Headshot of ${m.fullName}`} ratio="1 / 1" />
+                )}
+              </div>
+            )
+          }
+          <Facts facts={facts} variant="bento" />
+          {
+            links.length > 0 && (
+              <ul class="profile-links" role="list">
+                {links.map((u) => (
+                  <li>
+                    <a class="link-arrow" href={u} rel="me noopener">
+                      {platform(u)}
                     </a>
-                  ))}
-                </div>
-              )
-            }
-          </div>
-        </aside>
-      </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </aside>
     </div>
   </article>
 </Base>
 
 <style>
-  /* Page head: the headshot once supplied, a monogram until then */
-  .head-face {
-    width: 5.5rem;
-    height: 5.5rem;
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 4px var(--paper),
-      var(--shadow-chip);
-  }
-
-  img.head-face {
-    object-fit: cover;
-  }
-
-  .head-mono {
-    display: grid;
-    place-items: center;
-    background: linear-gradient(140deg, var(--card-1), var(--card-2) 55%, var(--card-3));
-    color: var(--paper);
-  }
-
-  .head-mono :global(svg) {
-    width: 2.25rem;
-    height: 2.25rem;
-    stroke-width: 1.4;
-  }
-
   .profile-draft {
     padding-top: 2.5rem;
   }
@@ -199,41 +182,37 @@ const schema = [
     margin-top: 1rem;
   }
 
-  /* The bio is the page's main text: one step larger and darker than other explainers */
-  .bio p {
-    font-size: var(--fs-lead);
-    line-height: 1.4;
-    color: var(--text);
+  /* Areas of work as a run of words divided by thin dots, the way About sets the industries */
+  .areas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: 0.375rem;
   }
 
   .areas li {
-    padding: 0.625rem 1.125rem;
-    border-color: var(--line-soft);
-    box-shadow: var(--shadow-chip);
     color: var(--ink);
+    font-size: var(--fs-large);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
   }
 
-  .duo-text a {
-    color: var(--ink);
-    text-decoration-thickness: 1.5px;
+  .areas li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin-inline: 0.75rem;
+    border-radius: 50%;
+    background: var(--text-3);
+    vertical-align: middle;
   }
 
-  /* Profile: photo and the facts side by side, in one card */
-  .profile-card {
+  /* Profile: the headshot first, then the facts in the standard bento, then the links */
+  .profile-info {
     display: grid;
-    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
-    max-width: 64rem;
-    margin-inline: auto;
-    padding: clamp(1rem, 0.5rem + 1.5vw, 1.5rem);
-    border-radius: var(--radius-xl);
-    background: var(--page);
-  }
-
-  @media (min-width: 48rem) {
-    .profile-card {
-      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-      align-items: center;
-    }
+    gap: 1.5rem;
   }
 
   .profile-photo {
@@ -242,6 +221,7 @@ const schema = [
   }
 
   .profile-photo img {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
@@ -253,31 +233,15 @@ const schema = [
     border-radius: var(--radius-l);
   }
 
-  .profile-info {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(0.5rem, 0.25rem + 1vw, 1.5rem) clamp(0.5rem, 0.25rem + 1vw, 1.5rem) clamp(0.75rem, 0.5rem + 1vw, 1.5rem) 0;
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
   }
 
-  @media (max-width: 47.99rem) {
-    .profile-info {
-      padding: 0 0.5rem 0.75rem;
+  @media print {
+    .profile-photo :global(.image-slot) {
+      display: none;
     }
-  }
-
-  .profile-info h2 {
-    font-size: var(--fs-h3);
-  }
-
-  /* Narrow screens: each term sits above its value */
-  @media (max-width: 35.99rem) {
-    .profile-info :global(.facts div) {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-
-  .profile-info .actions {
-    margin-top: 0.25rem;
   }
 </style>

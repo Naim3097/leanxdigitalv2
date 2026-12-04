@@ -3,7 +3,8 @@ import { site, fullAddress, absoluteUrl } from '../data/site';
 import { products } from '../data/products';
 import { services, people } from '../data/services';
 import { liveCaseStudies } from '../data/work';
-import { countWord, listOf } from '../lib/text';
+import { liveClients } from '../data/clients';
+import { countWord, lcFirst, listOf } from '../lib/text';
 import { hasPublicFile } from '../lib/files';
 
 // llms.txt (https://llmstxt.org): a plain-text summary for AI tools.
@@ -44,11 +45,18 @@ export const GET: APIRoute = () => {
       ...s.facts.map(([k, v]) => `  - ${k}: ${v}`),
       ...(s.automated ? [`  - Automated in ${products[0].name}: ${s.automated.text}`] : []),
     ]),
-    ...(liveCaseStudies.length > 0
+    ...(liveCaseStudies.length + liveClients.length > 0
       ? [
           '',
           '## Client work',
           '',
+          // Lower-case the industry to read as part of the line, but keep a leading acronym such as "IT"
+          ...liveClients.map(
+            (c) =>
+              `- [${c.client}](${absoluteUrl(`/work/#${c.slug}`)}) (${
+                /^[A-Z]{2}/.test(c.industry) ? c.industry : lcFirst(c.industry)
+              }): ${c.work.join(', ')}`,
+          ),
           ...liveCaseStudies.map((c) => `- [${c.client}](${absoluteUrl(`/work/${c.slug}/`)}): ${c.summary}`),
         ]
       : []),

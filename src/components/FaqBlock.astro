@@ -3,7 +3,7 @@
 // the accordion on the right.
 import Faq from './Faq.astro';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
+import { whatsappFor } from '../data/site';
 
 interface Props {
   faqs: readonly (readonly [string, string])[];
@@ -15,7 +15,7 @@ interface Props {
   /** Background of the section. */
   tone?: 'alt' | 'page' | 'white';
 }
-const { faqs, title, id = 'faq-title', note, whatsapp = site.whatsapp, openFirst = false, tone = 'alt' } = Astro.props;
+const { faqs, title, id = 'faq-title', note, whatsapp = whatsappFor(Astro.url.pathname), openFirst = false, tone = 'alt' } = Astro.props;
 ---
 
 <section class:list={['section', { 'section-alt': tone === 'alt', 'section-white': tone === 'white' }]} aria-labelledby={id}>
@@ -25,9 +25,9 @@ const { faqs, title, id = 'faq-title', note, whatsapp = site.whatsapp, openFirst
       {note && <p class="muted">{note}</p>}
       <slot name="note" />
       <a class="call-card" href={whatsapp}>
-        <span class="call-mark"><Icon name="chat" /></span>
+        <span class="call-mark"><Icon name="whatsapp" /></span>
         <span class="call-text">
-          <span class="eyebrow">WhatsApp <span class="nowrap">{site.phoneDisplay}</span></span>
+          <span class="eyebrow">WhatsApp</span>
           <strong>Ask us on WhatsApp</strong>
         </span>
       </a>
@@ -67,7 +67,7 @@ const { faqs, title, id = 'faq-title', note, whatsapp = site.whatsapp, openFirst
     letter-spacing: 0;
   }
 
-  /* The card is as wide as its text; the line underlines on hover */
+  /* The card is as wide as its text; the line softens on hover */
   .call-card {
     display: flex;
     align-items: center;
@@ -107,11 +107,10 @@ const { faqs, title, id = 'faq-title', note, whatsapp = site.whatsapp, openFirst
     font-size: var(--fs-large);
     font-weight: 500;
     color: var(--ink);
+    transition: opacity var(--fast);
   }
 
   .call-card:hover strong {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.2em;
+    opacity: 0.68;
   }
 </style>

@@ -1,0 +1,788 @@
+---
+// The SEO page's story, told as one search: a page climbing Google's unpaid results (what SEO is, rankings and
+// keywords), the audit behind the climb (what we check, what we fix first), then the traffic it brings, as
+// Search Console and GA4 show it. Dark, white, then the page colour, so "How it works" (white) follows.
+// Every include and section of the service appears word for word, beside the part of the story that shows it.
+// Mock-ups use a made-up "Your business"; anything with figures is marked as a sample on the mock itself.
+import { Picture } from 'astro:assets';
+import type { Service } from '../../data/services';
+import Label from '../Label.astro';
+import Icon, { type IconName } from '../Icon.astro';
+import DraftNote from '../DraftNote.astro';
+import SeoSerp from './SeoSerp.astro';
+import SeoAudit, { type Check } from './SeoAudit.astro';
+import SeoDash from './SeoDash.astro';
+import SeoLook from './SeoLook.astro';
+import { visibleClients } from '../../data/clients';
+import { workImage, hasWorkImage } from '../../lib/client-images';
+import { showDrafts } from '../../lib/drafts';
+import { countWord } from '../../lib/text';
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+
+// The service's explainer opens the story; any explainer added later follows it
+const [what, ...moreSections] = s.sections;
+
+// Each include by the part of the story that shows it. An include added later without a place of its own joins
+// the last section, so none is ever left out.
+const icons: Record<string, IconName> = {
+  Rankings: 'eye',
+  'Keyword research': 'search',
+  'On-page issues': 'layout',
+  'SEO strategy': 'route',
+  Traffic: 'users',
+  'Search Console and GA4': 'target',
+};
+const pick = (...names: string[]) => s.includes.filter(([n]) => names.includes(n));
+const searchLooks = pick('Rankings', 'Keyword research');
+const pageLooks = pick('On-page issues');
+const planLook = pick('SEO strategy')[0];
+const trafficLooks = [...pick('Traffic', 'Search Console and GA4'), ...s.includes.filter(([n]) => !(n in icons))];
+
+// Searches people in Malaysia type, in English and Bahasa Malaysia: examples for the picture, not data. They are
+// drawn from data-l attributes, so the page's text never carries a list of keywords and place names.
+const searches = ['audit firm petaling jaya', 'akauntan untuk sdn bhd', 'sst registration malaysia'];
+
+// What an audit looks at on every page, with the status it might give one example site
+const checks: Check[] = [
+  ['Page titles and descriptions', 'The words Google shows for each page.', 'Fix'],
+  ['Headings', 'One clear main heading on every page.', 'OK'],
+  ['Speed on phones', 'How fast each page opens on a phone.', 'Fix'],
+  ['Internal links', 'How your pages lead to each other.', 'Add'],
+  ['Image text and size', 'Alt text on each photo, and files small enough to load fast.', 'Fix'],
+  ['Structured data', 'Your business details, in a form Google can read.', 'Add'],
+  ['Google Business Profile', 'Your listing on Google Maps and in search.', 'OK'],
+];
+const checkWord = countWord(checks.length);
+const checkCount = checkWord.charAt(0).toUpperCase() + checkWord.slice(1);
+
+// The strategy, as a short road: what comes first, next and then
+const plan: [string, string, IconName][] = [
+  ['Fix first', 'What holds your main pages back, most important first.', 'pen'],
+  ['Build next', 'New pages for the searches you don’t show up for yet.', 'layers'],
+  ['Track', 'Your rankings and visitors, in Search Console and GA4.', 'chart'],
+];
+
+// Clients whose work included SEO, as white marks (previews only until each client agrees). Marks are sized by
+// area, as in the home page's client band, so a long wordmark and a compact one look equally heavy. Each links
+// to its chapter on the work page when it has one.
+const clientMarks = visibleClients
+  .filter((c) => c.services.includes(s.slug))
+  .map((c) => {
+    const markPath = c.logo.replace(/^logos\//, 'marks/');
+    const isMark = hasWorkImage(markPath);
+    const image = workImage(isMark ? markPath : c.logo);
+    const ratio = image.width / image.height;
+    const h = isMark ? Math.min(40, Math.max(18, Math.sqrt(2600 / ratio))) : 40;
+    const w = h * ratio;
+    const widths = [...new Set([w, w * 2].map((x) => Math.min(image.width, Math.round(x))))];
+    const chapter = c.samples.length > 0 || hasWorkImage(`sites/${c.slug}-desktop.jpg`);
+    return { c, image, isMark, h: Math.round(h), w: Math.round(w), widths, href: chapter ? `/work/#${c.slug}` : undefined };
+  });
+---
+
+<section class="section section-dark on-dark seo-what" data-surface="dark" aria-labelledby="seo-what-title">
+  <div class="container seo-what-grid">
+    <div class="seo-what-copy">
+      <Label icon="search">{s.category}</Label>
+      <h2 id="seo-what-title" data-split>{what ? what.title : s.includesTitle}</h2>
+      {what?.body.map((p) => <p class="seo-lede">{p}</p>)}
+      {
+        moreSections.map((m) => (
+          <div class="seo-more">
+            <h3>{m.title}</h3>
+            {m.body.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="seo-what-stage">
+      <SeoSerp />
+    </div>
+
+    <div class="seo-what-looks">
+      {what && <p class="eyebrow">{s.includesTitle}</p>}
+      <div class="seo-looks">
+        {
+          searchLooks.map(([name, text]) => (
+            <SeoLook name={name} text={text} icon={icons[name]} dark>
+              {name === 'Keyword research' && (
+                <ul class="seo-chips" aria-hidden="true">
+                  {searches.map((q) => (
+                    <li>
+                      <Icon name="search" />
+                      <span data-l={q} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SeoLook>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  {
+    clientMarks.length > 0 && (
+      <div class="container seo-work">
+        <Label icon="briefcase">SEO work for</Label>
+        <ul class="seo-work-list">
+          {clientMarks.map(({ c, image, isMark, h, w, widths, href }) => {
+            const Tag = href ? 'a' : 'span';
+            return (
+              <li>
+                <Tag class="seo-work-item" href={href}>
+                  <Picture
+                    src={image}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={widths}
+                    sizes={`${w}px`}
+                    class:list={['seo-work-mark', { 'is-tile': !isMark }]}
+                    style={`--w: ${w}px; --h: ${h}px`}
+                  />
+                  <span class="seo-work-name">{c.client}</span>
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+        {showDrafts && (
+          <div class="seo-work-note">
+            <DraftNote label="Draft: client work">
+              <p>
+                Client work shows in previews only until each client agrees. These are the clients whose work included
+                SEO (data/clients.ts); each links to its work on the Work page.
+              </p>
+            </DraftNote>
+          </div>
+        )}
+      </div>
+    )
+  }
+</section>
+
+<section class="section section-white seo-checks" aria-labelledby="seo-checks-title">
+  <div class="container">
+    <div class="intro">
+      <Label icon="check">{checkCount} checks</Label>
+      <h2 id="seo-checks-title" data-split>What we check on every page</h2>
+    </div>
+
+    <div class="seo-checks-grid">
+      <SeoAudit checks={checks} />
+      <div class="seo-checks-side">
+        {pageLooks.map(([name, text]) => <SeoLook name={name} text={text} icon={icons[name]} />)}
+        <figure class="seo-fix" data-rise>
+          <figcaption>Example: one page title, before and after</figcaption>
+          <div class="seo-fix-row">
+            <span class="seo-fix-when">Before<span class="visually-hidden">:</span></span>
+            <span class="seo-fix-result">
+              <span class="seo-fix-url" aria-hidden="true">yourbusiness.com.my</span>
+              <span class="seo-fix-title">Home</span>
+            </span>
+          </div>
+          <div class="seo-fix-row is-after">
+            <span class="seo-fix-when">After<span class="visually-hidden">:</span></span>
+            <span class="seo-fix-result">
+              <span class="seo-fix-url" aria-hidden="true">yourbusiness.com.my › accounting-firm-kl</span>
+              <span class="seo-fix-title">Accounting firm in Kuala Lumpur | Your business</span>
+            </span>
+          </div>
+        </figure>
+      </div>
+    </div>
+
+    {
+      planLook && (
+        <div class="seo-plan" data-rise>
+          <SeoLook name={planLook[0]} text={planLook[1]} icon={icons[planLook[0]]} />
+          <ol class="seo-steps">
+            {plan.map(([name, text, icon], i) => (
+              <li class="seo-step" style={`--i: ${i}`}>
+                <span class="seo-node" aria-hidden="true">
+                  <Icon name={icon} />
+                  <span class="seo-node-on">
+                    <Icon name={icon} />
+                  </span>
+                </span>
+                <p class="seo-step-name">{name}</p>
+                <p class="seo-step-text">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<section class="section seo-traffic" aria-labelledby="seo-traffic-title">
+  <div class="container seo-traffic-grid">
+    <div class="seo-traffic-head">
+      <Label icon="chart">Tracking</Label>
+      <h2 id="seo-traffic-title" data-split>Traffic you can see</h2>
+    </div>
+
+    <div class="seo-traffic-dash">
+      <SeoDash />
+      {
+        showDrafts && (
+          <DraftNote label="Draft: sample figures">
+            <p>
+              The traffic report here and the audit above are samples, marked as such on each card. Replace them with a
+              real, anonymised report from a client’s Search Console and GA4 once the client agrees.
+            </p>
+          </DraftNote>
+        )
+      }
+    </div>
+
+    <div class="seo-traffic-looks">
+      {trafficLooks.map(([name, text]) => <SeoLook name={name} text={text} icon={icons[name] ?? 'check'} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- A: what SEO is, beside a page climbing the results ---------- */
+  .seo-what-grid {
+    display: grid;
+    grid-template-areas:
+      'copy'
+      'stage'
+      'looks';
+    gap: clamp(2.5rem, 2rem + 3vw, 4rem);
+  }
+
+  .seo-what-copy {
+    display: grid;
+    grid-area: copy;
+    justify-items: start;
+    gap: 1.25rem;
+    max-width: 40rem;
+  }
+
+  .seo-lede {
+    color: var(--on-dark-2);
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+  }
+
+  .seo-more {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .seo-what-stage {
+    grid-area: stage;
+    min-width: 0;
+  }
+
+  .seo-what-looks {
+    display: grid;
+    grid-area: looks;
+    gap: 1.75rem;
+  }
+
+  .seo-looks {
+    display: grid;
+    gap: 2.5rem 2rem;
+  }
+
+  /* Keyword research: three searches as Google draws its related searches */
+  .seo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .seo-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    color: var(--on-dark);
+    font-size: var(--fs-small);
+    line-height: 1.2;
+  }
+
+  .seo-chips :global(svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--on-dark-3);
+  }
+
+  @media (min-width: 48rem) {
+    .seo-looks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Laptops and up: the words on the left, centred against the window on the right */
+  @media (min-width: 64rem) {
+    .seo-what-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas:
+        '. stage'
+        'copy stage'
+        'looks stage'
+        '. stage';
+      gap: 0 clamp(3rem, 1rem + 4vw, 6rem);
+    }
+
+    .seo-what-stage {
+      align-self: center;
+    }
+
+    .seo-what-looks {
+      margin-top: 3rem;
+    }
+
+    .seo-looks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* The clients whose work included SEO, as white marks */
+  .seo-work {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(4rem, 3rem + 4vw, 7rem);
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  /* Spaced so today's five marks keep to one line from 768 px */
+  .seo-work-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2rem clamp(1.5rem, 0.5rem + 3vw, 4rem);
+  }
+
+  .seo-work-item {
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-xs);
+    color: var(--on-dark-2);
+    text-decoration: none;
+    transition: color var(--fast);
+  }
+
+  .seo-work-item :global(.seo-work-mark) {
+    display: block;
+    width: var(--w);
+    height: var(--h);
+    opacity: 0.8;
+    transition: opacity var(--fast);
+  }
+
+  .seo-work-item :global(.seo-work-mark.is-tile) {
+    border-radius: 0.5rem;
+  }
+
+  .seo-work-name {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  a.seo-work-item:hover {
+    color: var(--on-dark);
+  }
+
+  a.seo-work-item:hover :global(.seo-work-mark) {
+    opacity: 1;
+  }
+
+  a.seo-work-item:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .seo-work-note {
+    max-width: 44rem;
+  }
+
+  @media (min-width: 64rem) {
+    .seo-work {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .seo-work-note {
+      grid-column: 2;
+    }
+  }
+
+  /* ---------- B: the audit, one fix, and the order of the work ---------- */
+  .seo-checks-grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  .seo-checks-side {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .seo-checks-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .seo-checks-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(3rem, 1rem + 4vw, 6rem);
+    }
+  }
+
+  /* One fix from the audit, as the result would read in Google before and after */
+  .seo-fix {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem);
+    border-radius: var(--radius-m);
+    background: var(--page);
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+
+  .seo-fix figcaption {
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  .seo-fix-row {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-s);
+    background: var(--paper);
+  }
+
+  .seo-fix-when {
+    justify-self: start;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    background: var(--page-alt);
+    color: var(--text-2);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .is-after .seo-fix-when {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .seo-fix-result {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .seo-fix-url {
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .seo-fix-title {
+    color: #2546c4;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* The strategy: a line of three steps on a page-coloured panel (a column on phones) */
+  .seo-plan {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(3rem, 2rem + 4vw, 6rem);
+    padding: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+    border-radius: var(--radius-l);
+    background: var(--page);
+  }
+
+  .seo-steps {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .seo-step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-left: 4rem;
+  }
+
+  .seo-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+  }
+
+  .seo-node-on {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .seo-node :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* The line to the next step: a hairline, filled in ink */
+  .seo-step:not(:last-child)::before,
+  .seo-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 2.75rem;
+    bottom: -1.75rem;
+    left: calc(1.375rem - 0.5px);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .seo-step:not(:last-child)::after {
+    background: var(--ink);
+    transform-origin: top;
+  }
+
+  .seo-step-name {
+    padding-top: 0.5rem;
+    color: var(--ink);
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+  }
+
+  .seo-step-text {
+    max-width: 22rem;
+    margin: 0;
+    color: var(--text-2);
+  }
+
+  @media (min-width: 48rem) {
+    .seo-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .seo-step {
+      padding-top: 4rem;
+      padding-left: 0;
+    }
+
+    .seo-step-name {
+      padding-top: 0;
+    }
+
+    .seo-step:not(:last-child)::before,
+    .seo-step:not(:last-child)::after {
+      top: calc(1.375rem - 0.5px);
+      right: -1.5rem;
+      bottom: auto;
+      left: 2.75rem;
+      width: auto;
+      height: 1px;
+    }
+
+    .seo-step:not(:last-child)::after {
+      transform-origin: left;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .seo-plan {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: center;
+      gap: clamp(3rem, 1rem + 4vw, 6rem);
+    }
+  }
+
+  /* ---------- C: the traffic, as the reports show it ---------- */
+  .seo-traffic-grid {
+    display: grid;
+    grid-template-areas:
+      'head'
+      'dash'
+      'looks';
+    gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  .seo-traffic-head {
+    display: grid;
+    grid-area: head;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .seo-traffic-dash {
+    display: grid;
+    grid-area: dash;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .seo-traffic-looks {
+    display: grid;
+    grid-area: looks;
+    gap: 2.5rem 2rem;
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .seo-traffic-looks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Laptops and up: the report on the left, the words centred against it on the right */
+  @media (min-width: 64rem) {
+    .seo-traffic-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas:
+        'dash .'
+        'dash head'
+        'dash looks'
+        'dash .';
+      gap: 0 clamp(3rem, 1rem + 4vw, 6rem);
+    }
+
+    .seo-traffic-dash {
+      align-self: center;
+    }
+
+    .seo-traffic-looks {
+      margin-top: 3rem;
+    }
+  }
+
+  /* ---------- Motion: the road fills in as it crosses the screen ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .seo-steps {
+        view-timeline: --seo-plan block;
+      }
+
+      /* Step by step, finished by the time the road is a little below the middle of the screen, so a road
+         stopped at in the middle is complete (the timeline leaves out the navigation pill's band at the bottom) */
+      .seo-node-on {
+        animation: seo-node linear both;
+        animation-timeline: --seo-plan;
+        animation-range: cover calc(8% + 12% * var(--i)) cover calc(11% + 12% * var(--i));
+      }
+
+      .seo-step:not(:last-child)::after {
+        animation: seo-fill-y linear both;
+        animation-timeline: --seo-plan;
+        animation-range: cover calc(11% + 12% * var(--i)) cover calc(20% + 12% * var(--i));
+      }
+
+      @media (min-width: 48rem) {
+        .seo-step:not(:last-child)::after {
+          animation-name: seo-fill-x;
+        }
+      }
+
+      @keyframes seo-node {
+        from {
+          opacity: 0;
+          transform: scale(0.7);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes seo-fill-y {
+        from {
+          transform: scaleY(0);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes seo-fill-x {
+        from {
+          transform: scaleX(0);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+    }
+  }
+
+  /* Printed: the words only. The clients keep their names, without their logos. */
+  @media print {
+    .seo-chips,
+    .seo-work-item :global(.seo-work-mark),
+    .seo-node,
+    .seo-step::before,
+    .seo-step::after {
+      display: none;
+    }
+
+    .seo-work-list {
+      gap: 0.5rem 1.5rem;
+    }
+
+    .seo-step {
+      padding: 0;
+    }
+  }
+</style>

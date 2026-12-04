@@ -11,6 +11,31 @@
       "permanent": true
     },
     {
+      "source": "/favicon-512.png",
+      "destination": "/icon-512.png",
+      "permanent": true
+    },
+    {
+      "source": "/favicon-192.png",
+      "destination": "/icon-192.png",
+      "permanent": true
+    },
+    {
+      "source": "/favicon-32.png",
+      "destination": "/favicon.ico",
+      "permanent": true
+    },
+    {
+      "source": "/favicon-16.png",
+      "destination": "/favicon.ico",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/services/google-ads/",
       "destination": "/services/paid-advertising/",
       "permanent": true

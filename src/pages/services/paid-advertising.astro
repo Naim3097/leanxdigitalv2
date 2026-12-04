@@ -1,0 +1,14 @@
+---
+// Paid advertising: the shared service page with this service's own story. A route of its own, so the page carries
+// only this story's styles ([slug].astro serves the services without a story).
+import ServicePage from '../../components/services/ServicePage.astro';
+import AdsShowcase from '../../components/services/AdsShowcase.astro';
+import { getService } from '../../data/services';
+
+const service = getService('paid-advertising');
+if (!service) throw new Error('No service "paid-advertising" in data/services.ts');
+---
+
+<ServicePage service={service}>
+  <AdsShowcase service={service} />
+</ServicePage>

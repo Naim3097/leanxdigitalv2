@@ -1,0 +1,323 @@
+---
+// An ads report, drawn: four headline numbers, then leads week by week, split between Google Ads and Meta ads. It
+// names no reporting schedule (the service promises none). Every figure is a sample and the sheet says so on its face.
+// It is our sheet, so it keeps the site's type: Neue Montreal at 400 and 500 only. The words and numbers come from data-l attributes, so
+// none of them becomes part of the page's text, and the parent hides the sheet from screen readers. It lays itself
+// out by its own width (container queries): two numbers a row in a narrow column, four in a wide one.
+import Icon, { type IconName } from '../Icon.astro';
+
+interface Props {
+  kpis: { label: string; value: string; icon: IconName }[];
+  /** Leads per week: [from Google Ads, from Meta ads] */
+  weeks: [number, number][];
+}
+const { kpis, weeks } = Astro.props;
+const most = Math.max(...weeks.map(([g, m]) => g + m));
+---
+
+<div class="rep-box">
+  <div class="rep">
+    <div class="rep-head">
+      <span class="rep-logo"><Icon name="store" /></span>
+      <span class="rep-who">
+        <span class="rep-name" data-l="Your business"></span>
+        <span class="rep-sub" data-l="Ads report"></span>
+      </span>
+      <span class="rep-sample sample-tag" data-l="Sample figures"></span>
+    </div>
+
+    <div class="rep-kpis">
+      {
+        kpis.map((k) => (
+          <div class="rep-kpi">
+            <span class="rep-k">
+              <Icon name={k.icon} />
+              <span data-l={k.label} />
+            </span>
+            <span class="rep-v" data-l={k.value} />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="rep-chart">
+      <div class="rep-chart-head">
+        <span class="rep-chart-title" data-l="Leads by week"></span>
+        <span class="rep-legend">
+          <span class="rep-key"><i class="g"></i><span data-l="Google Ads"></span></span>
+          <span class="rep-key"><i class="m"></i><span data-l="Meta ads"></span></span>
+        </span>
+      </div>
+      <div class="rep-plot">
+        {
+          weeks.map(([g, m], i) => (
+            <div class="rep-col" style={`--i: ${i}`}>
+              <span class="rep-track">
+                <span class="rep-n" data-l={String(g + m)} />
+                <span class="rep-bar" style={`--t: ${((g + m) / most).toFixed(3)}`}>
+                  <i class="m" style={`flex: ${m}`} />
+                  <i class="g" style={`flex: ${g}`} />
+                </span>
+              </span>
+              <span class="rep-w" data-l={`Week ${i + 1}`} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rep-box {
+    container-type: inline-size;
+  }
+
+  /* Small words never go under 9.5 px (--small), so the sheet still reads on a phone */
+  .rep {
+    --small: 0.59375rem;
+    display: grid;
+    gap: 1.25em;
+    padding: 1.5em;
+    border-radius: var(--radius-m);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13px;
+    font-size: clamp(0.71875rem, 0.42rem + 1.27cqi, 0.9375rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-align: left;
+    box-shadow: 0 2.5rem 5rem -2rem rgb(0 0 0 / 0.6);
+  }
+
+  .rep-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+  }
+
+  .rep-logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 0.7em;
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .rep-logo :global(svg) {
+    width: 1.3em;
+    height: 1.3em;
+  }
+
+  .rep-who {
+    display: grid;
+    gap: 0.1em;
+    min-width: 0;
+  }
+
+  .rep-name {
+    font-size: 1.05em;
+    font-weight: 500;
+  }
+
+  .rep-sub {
+    color: #5b6068;
+    font-size: 0.85em;
+  }
+
+  /* The sample mark, on the sheet itself (global.css, .sample-tag) */
+  .rep-sample {
+    margin-left: auto;
+  }
+
+  .rep-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6em;
+  }
+
+  @container (min-width: 38rem) {
+    .rep-kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .rep-kpi {
+    display: grid;
+    gap: 0.55em;
+    padding: 0.95em 1em 1em;
+    border-radius: 0.85em;
+    background: #f4f5f7;
+  }
+
+  .rep-k {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    color: #4f545c;
+    font-size: 0.85em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .rep-k :global(svg) {
+    flex: none;
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  .rep-v {
+    font-size: 1.85em;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rep-chart {
+    display: grid;
+    gap: 1em;
+    padding: 1.1em 1.15em 0.9em;
+    border: 1px solid #eceef1;
+    border-radius: 0.85em;
+  }
+
+  .rep-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1em;
+  }
+
+  .rep-chart-title {
+    font-size: 0.92em;
+    font-weight: 500;
+  }
+
+  .rep-legend {
+    display: flex;
+    gap: 1em;
+    color: #4f545c;
+    font-size: max(0.8em, var(--small));
+  }
+
+  .rep-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .rep-key i {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 0.2em;
+  }
+
+  .g {
+    background: var(--spectrum-2);
+  }
+
+  .m {
+    background: var(--spectrum-3);
+  }
+
+  /* Bars on a light grid that runs on from week to week; the tallest week sets the scale */
+  .rep-plot {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rep-col {
+    display: grid;
+    justify-items: center;
+    gap: 0.4em;
+  }
+
+  .rep-n {
+    font-size: max(0.82em, var(--small));
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Each week's value sits on its bar */
+  .rep-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35em;
+    width: 100%;
+    height: 9em;
+    border-bottom: 1px solid #dfe2e6;
+    background: repeating-linear-gradient(to bottom, #eef0f3 0 1px, transparent 1px 25%);
+  }
+
+  .rep-bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: min(58%, 3.6em);
+    height: calc(var(--t) * 7.4em);
+    overflow: hidden;
+    border-radius: 0.45em 0.45em 0.15em 0.15em;
+  }
+
+  .rep-bar i + i {
+    border-top: 2px solid #fff;
+  }
+
+  .rep-w {
+    color: #5b6068;
+    font-size: max(0.78em, var(--small));
+    white-space: nowrap;
+  }
+
+  /* The bars grow from the baseline, week after week, as the chart comes up the screen. The timeline is the chart's
+     own, not the sheet's, so every bar grows in view: they start once the whole chart is on screen and are done
+     while it is still in the lower part of it. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rep-plot {
+        view-timeline-name: --ads-report;
+      }
+
+      .rep-bar {
+        transform-origin: 50% 100%;
+        animation: ads-rep-bar linear both;
+        animation-timeline: --ads-report;
+        animation-range: contain calc(3% * var(--i)) contain calc(10% + 3% * var(--i));
+      }
+
+      .rep-n {
+        animation: ads-rep-n linear both;
+        animation-timeline: --ads-report;
+        animation-range: contain calc(7% + 3% * var(--i)) contain calc(12% + 3% * var(--i));
+      }
+
+      @keyframes ads-rep-bar {
+        from {
+          transform: scaleY(0.04);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes ads-rep-n {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+    }
+  }
+</style>

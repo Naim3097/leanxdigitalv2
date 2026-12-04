@@ -1,0 +1,832 @@
+---
+// Creative agency: the studio wall. An index of what the team makes, beside a large plate for each piece that shows
+// it rather than describes it: real client work in previews, and on the live site, until the clients agree to appear
+// (data/clients.ts), each plate's stock photo, or for landing pages this website, the team's own build. Retouching
+// closes the wall as a dark band to try, then the client work follows, one post per client.
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import type { Service } from '../../data/services';
+import { visibleClients, type ClientWork } from '../../data/clients';
+import { site } from '../../data/site';
+import { visuals, makeVisual, type VisualKey } from '../../data/visuals';
+import { workImage, hasWorkImage } from '../../lib/client-images';
+import { visualImage } from '../../lib/visual-images';
+import { listOf } from '../../lib/text';
+import { showDrafts } from '../../lib/drafts';
+import Visual from '../Visual.astro';
+import DraftNote from '../DraftNote.astro';
+import CreativePosters from './CreativePosters.astro';
+import CreativeReel from './CreativeReel.astro';
+import CreativeFeed from './CreativeFeed.astro';
+import CreativeBoard from './CreativeBoard.astro';
+import CreativeSite from './CreativeSite.astro';
+import CreativeCompare from './CreativeCompare.astro';
+import ownDesktop from '../../assets/own-site/home-desktop.jpg';
+import ownPhone from '../../assets/own-site/home-phone.jpg';
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+
+/* ---------- The client work on the plates ---------- */
+
+// First choices, as files in src/assets/work/ or client slugs. A piece whose client is not cleared to appear is
+// skipped: the plate takes the next cleared client's work, and with none it shows its stock photo.
+const picks = {
+  posters: ['tropicor-foods/2.jpg', 'payright/4.jpg', 'one-x-transmission/1.jpg'],
+  feed: ['byki', 'payright'],
+  board: {
+    payright: ['payright/2.jpg', 'payright/5.jpg'],
+    'tropicor-foods': ['tropicor-foods/4.jpg', 'tropicor-foods/1.jpg'],
+    byki: ['byki/4.jpg', 'byki/3.jpg'],
+  } as Record<string, string[]>,
+  site: ['tropicor-foods', 'aceteam', 'one-x-transmission'],
+  recent: [
+    'tropicor-foods/1.jpg',
+    'aceteam/5.jpg',
+    'enfrasys/3.jpg',
+    'payright/6.jpg',
+    'one-x-transmission/4.jpg',
+    'byki/2.jpg',
+  ],
+};
+
+type Post = { client: ClientWork; file: string; alt: string; img: ImageMetadata };
+const clients = visibleClients.filter((c) => c.services.includes(s.slug));
+const posts: Post[] = clients.flatMap((c) =>
+  c.samples
+    .filter((p) => hasWorkImage(p.file))
+    .map((p) => ({ client: c, file: p.file, alt: p.alt, img: workImage(p.file) })),
+);
+const byFile = new Map(posts.map((p) => [p.file, p]));
+const found = (files: string[]) => files.map((f) => byFile.get(f)).filter((p): p is Post => Boolean(p));
+const postsOf = (c: ClientWork) => posts.filter((p) => p.client === c);
+// The clients named first, then the rest in their usual order
+const inOrder = (slugs: string[]) => [
+  ...slugs.map((slug) => clients.find((c) => c.slug === slug)).filter((c): c is ClientWork => Boolean(c)),
+  ...clients.filter((c) => !slugs.includes(c.slug)),
+];
+const unique = <T,>(list: T[]) => list.filter((x, i) => list.indexOf(x) === i);
+
+// Ad posters: three, from different clients where there are enough
+const posters = (() => {
+  const list = found(picks.posters);
+  for (const p of posts) if (list.length < 3 && !list.some((q) => q.client === p.client)) list.push(p);
+  for (const p of posts) if (list.length < 3 && !list.includes(p)) list.push(p);
+  return list.length === 3 ? list : [];
+})();
+
+// Social media content: one client's feed of six
+const feedClient = inOrder(picks.feed).find((c) => postsOf(c).length >= 6 && hasWorkImage(c.logo));
+const feed = feedClient ? postsOf(feedClient).slice(0, 6) : [];
+
+// Brand identity: a client we made one for, other than the feed's, with its logo and two posts
+const boardClient = inOrder(Object.keys(picks.board))
+  .filter((c) => c.work.includes('Brand identity') && hasWorkImage(c.logo) && postsOf(c).length >= 2)
+  .sort((a, b) => Number(a === feedClient) - Number(b === feedClient))[0];
+const board = boardClient
+  ? unique([
+      ...found(picks.board[boardClient.slug] ?? []),
+      ...postsOf(boardClient).filter((p) => !posters.includes(p)),
+      ...postsOf(boardClient),
+    ]).slice(0, 2)
+  : [];
+
+// Landing pages: a live site we built, on a computer and on a phone. Until a client's site is cleared, this website,
+// the team's own build, as on the Web development page (src/assets/own-site/). Its page is light, so the phone's
+// status bar is too.
+const siteClient = inOrder(picks.site).find(
+  (c) => Boolean(c.sites?.length) && hasWorkImage(`sites/${c.slug}-desktop.jpg`),
+);
+const shot = siteClient
+  ? {
+      url: siteClient.sites![0].label,
+      name: siteClient.client,
+      credit: `${siteClient.sites![0].label}, for ${siteClient.client}`,
+      desktop: workImage(`sites/${siteClient.slug}-desktop.jpg`),
+      phone: hasWorkImage(`sites/${siteClient.slug}-phone.jpg`)
+        ? workImage(`sites/${siteClient.slug}-phone.jpg`)
+        : undefined,
+      screen: 'dark' as const,
+    }
+  : {
+      url: new URL(site.url).hostname.replace(/^www\./, ''),
+      name: site.name,
+      credit: 'This website, built by our team',
+      desktop: ownDesktop,
+      phone: ownPhone,
+      screen: 'light' as const,
+    };
+
+// Recent work: one post per client, four or six of them (fewer would leave the row half empty), an even number so
+// the rows on phones end full
+const recent = (() => {
+  const shown = new Set([...posters, ...feed, ...board]);
+  const list: Post[] = [];
+  const add = (p?: Post) => {
+    if (p && list.length < 6 && !list.some((q) => q.client === p.client)) list.push(p);
+  };
+  found(picks.recent).forEach(add);
+  for (const c of clients) add(postsOf(c).find((p) => !shown.has(p)) ?? postsOf(c)[0]);
+  return list.length >= 4 ? list.slice(0, list.length - (list.length % 2)) : [];
+})();
+// How wide a recent post is drawn: six in a row from 64 rem (three on tablets), or four (two on tablets); two on phones
+const recentSizes =
+  recent.length === 4
+    ? '(min-width: 91.25rem) 21rem, (min-width: 64rem) 23vw, 45vw'
+    : '(min-width: 91.25rem) 14rem, (min-width: 64rem) 15vw, (min-width: 48rem) 30vw, 45vw';
+
+const shownClients = unique([...posters, ...feed, ...board, ...recent].map((p) => p.client).concat(siteClient ? [siteClient] : []));
+const drafts = showDrafts && shownClients.some((c) => c.draft);
+
+/* ---------- The plates: every item of `includes`, its name and text as they are ---------- */
+
+type Kind = 'posters' | 'reel' | 'feed' | 'board' | 'site' | 'compare' | 'photo';
+interface Plate {
+  id: string;
+  num: string;
+  name: string;
+  text: string;
+  kind: Kind;
+  /** Wide plates have their words below; tall ones beside, on alternate sides. */
+  shape: 'wide' | 'tall';
+  side?: 'left' | 'right';
+  visual?: VisualKey;
+  /** Whose work the plate shows: a client's (previews, or clients cleared to appear), or this website. */
+  credit?: string;
+}
+
+const names = (list: Post[]) => listOf(unique(list.map((p) => p.client.client)));
+const plates: Plate[] = s.includes.map(([name, text], i): Plate => {
+  const visual = makeVisual(name);
+  const base = {
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    num: String(i + 1).padStart(2, '0'),
+    name,
+    text,
+    visual,
+  };
+  switch (visual) {
+    // The credit says posters, not ads: not every client shown ran them as paid ads (Payright's work lists none)
+    case 'make-ad-posters':
+      return posters.length
+        ? { ...base, kind: 'posters', shape: 'wide', credit: `Posters for ${names(posters)}` }
+        : { ...base, kind: 'photo', shape: 'tall' };
+    case 'make-short-form-video':
+      return { ...base, kind: 'reel', shape: 'tall' };
+    case 'make-social-media-content':
+      return feedClient
+        ? { ...base, kind: 'feed', shape: 'tall', credit: `Posts for ${feedClient.client}` }
+        : { ...base, kind: 'photo', shape: 'tall' };
+    case 'make-brand-identity':
+      return boardClient && board.length === 2
+        ? { ...base, kind: 'board', shape: 'wide', credit: `Brand identity for ${boardClient.client}` }
+        : { ...base, kind: 'photo', shape: 'wide' };
+    case 'make-landing-pages':
+      return { ...base, kind: 'site', shape: 'wide', credit: shot.credit };
+    case 'make-photography-and-retouching':
+      return { ...base, kind: 'compare', shape: 'wide' };
+    default:
+      return { ...base, kind: 'photo', shape: 'wide' };
+  }
+});
+
+// Retouching, when it comes last, closes the wall as a full-width dark band (and the section ends dark, before the
+// white steps). Tall plates take turns: picture left, then right.
+const band = plates.at(-1)?.kind === 'compare' ? plates.at(-1) : undefined;
+const wall = band ? plates.slice(0, -1) : plates;
+let talls = 0;
+for (const p of wall) if (p.shape === 'tall') p.side = talls++ % 2 ? 'right' : 'left';
+
+// How wide a stage is drawn, for its photo's sizes: from 64 rem the plates column is about 71% of the window (68 rem
+// at most), below that the container (95% of the window on tablets, 92% on phones). A tall stage takes 58% of that
+// from 48 rem and the whole width on phones. A photo wider than its stage is drawn at the stage's height.
+const stageSizes = (p: Plate) => {
+  const img = visualImage(visuals[p.visual!].file);
+  const ratio = img.width / img.height;
+  const tall = p.shape === 'tall';
+  const f = Math.max(1, ratio / (tall ? 4 / 5 : 16 / 10));
+  const fPhone = Math.max(1, ratio / (tall ? 4 / 5 : 4 / 3));
+  const k = tall ? 0.58 : 1;
+  const r = Math.ceil;
+  return `(min-width: 95rem) ${r(68 * k * f)}rem, (min-width: 64rem) ${r(71 * k * f)}vw, (min-width: 48rem) ${r(95 * k * f)}vw, ${r(92 * fPhone)}vw`;
+};
+const compareSizes = '(min-width: 95rem) 68rem, (min-width: 64rem) 71vw, 95vw';
+---
+
+<section class:list={['section', 'section-white', 'wall', { 'has-band': band }]} aria-labelledby="make-title">
+  <div class="container wall-grid">
+    <h2 id="make-title" class="wall-title" data-split>{s.includesTitle}</h2>
+    <div class="wall-intro">
+      <p class="wall-lede">Made in English or Bahasa Malaysia, to match your brand.</p>
+      {
+        drafts && (
+          <DraftNote label="Draft: client work">
+            <p>
+              The posters, feed, brand board, website and recent work here are real client work from your portfolio.
+              They show in previews only. On the live site each plate shows its stock photo until a client agrees
+              and is set to <code>draft: false</code> in src/data/clients.ts; the Landing pages plate shows this
+              website instead, as the Web development page does. Recent work appears once four clients are cleared.
+              The video plate waits for a real vertical clip (brand asset WK-02).
+            </p>
+          </DraftNote>
+        )
+      }
+    </div>
+
+    <nav class="wall-index" aria-labelledby="make-title" data-wall-index>
+      <ol>
+        {
+          plates.map((p) => (
+            <li>
+              <a href={`#${p.id}`}>
+                <span class="idx-num">{p.num}</span>
+                <span class="idx-name">{p.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="wall-plates">
+      {
+        wall.map((p) => (
+          <div class:list={['plate', `plate-${p.shape}`, p.side && `plate-${p.side}`, `plate-${p.kind}`]} id={p.id}>
+            <div class="plate-caption">
+              <span class="plate-num" aria-hidden="true">
+                {p.num}
+              </span>
+              <h3>{p.name}</h3>
+              <p class="plate-text">{p.text}</p>
+              {p.credit && <p class="plate-credit">{p.credit}</p>}
+            </div>
+            {(p.kind !== 'photo' || p.visual) && (
+              <div
+                class:list={['stage', `stage-${p.kind}`]}
+                data-surface={p.kind === 'reel' ? 'dark' : undefined}
+                aria-hidden={p.kind === 'photo' || p.kind === 'reel' ? 'true' : undefined}
+              >
+                {p.kind === 'posters' && <CreativePosters posts={posters} />}
+                {p.kind === 'reel' && <CreativeReel />}
+                {p.kind === 'feed' && feedClient && (
+                  <CreativeFeed
+                    name={feedClient.client}
+                    industry={feedClient.industry}
+                    logo={workImage(feedClient.logo)}
+                    posts={feed}
+                  />
+                )}
+                {p.kind === 'board' && boardClient && (
+                  <CreativeBoard
+                    name={boardClient.client}
+                    industry={boardClient.industry}
+                    logo={workImage(boardClient.logo)}
+                    posts={board}
+                  />
+                )}
+                {p.kind === 'site' && (
+                  <CreativeSite
+                    url={shot.url}
+                    name={shot.name}
+                    desktop={shot.desktop}
+                    phone={shot.phone}
+                    screen={shot.screen}
+                  />
+                )}
+                {p.kind === 'compare' && <CreativeCompare sizes={compareSizes} />}
+                {p.kind === 'photo' && p.visual && (
+                  <Visual name={p.visual} widths={[480, 640, 800, 960, 1280, 1600, 2000]} sizes={stageSizes(p)} />
+                )}
+              </div>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    band && (
+      <div class="band section-dark" data-surface="dark" id={band.id}>
+        <div class="container band-grid">
+          <div class="plate-caption band-caption">
+            <span class="plate-num" aria-hidden="true">
+              {band.num}
+            </span>
+            <h3>{band.name}</h3>
+            <p class="plate-text">{band.text}</p>
+          </div>
+          <div class="stage band-stage">
+            <CreativeCompare sizes={compareSizes} />
+          </div>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+{
+  recent.length > 0 && (
+    <section class="section recent" aria-labelledby="recent-title">
+      <div class="container">
+        <div class="recent-head">
+          <h2 id="recent-title" data-split>
+            Recent work for clients
+          </h2>
+          <a class="link-arrow recent-all" href="/work/">
+            See all client work
+          </a>
+        </div>
+        <ul
+          class="recent-row"
+          style={`--cols: ${recent.length}; --cols-t: ${recent.length % 3 === 0 ? 3 : 2}`}
+        >
+          {recent.map((p) => (
+            <li data-rise>
+              <a class="recent-item" href={`/work/#${p.client.slug}`}>
+                <span class="recent-pic">
+                  <Picture
+                    src={p.img}
+                    alt={p.alt}
+                    formats={['avif', 'webp']}
+                    widths={[240, 360, 480, 640]}
+                    sizes={recentSizes}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
+                </span>
+                <span class="recent-name">{p.client.client}</span>
+                <span class="recent-meta">{p.client.industry}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // The index marks the plate in view: the last one whose top has passed the middle of the screen. The observer
+  // fires as a plate, or the section itself, crosses that line in either direction, so jumps are caught too.
+  // Without this script the index is a plain list of links.
+  const index = document.querySelector<HTMLElement>('[data-wall-index]');
+  if (index && 'IntersectionObserver' in window) {
+    const links = Array.from(index.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const plates = links.map((a) => document.getElementById(a.hash.slice(1)));
+    const update = () => {
+      let current = -1;
+      plates.forEach((p, i) => {
+        if (p && p.getBoundingClientRect().top <= innerHeight / 2) current = i;
+      });
+      links.forEach((a, i) => {
+        a.classList.toggle('is-active', i === current);
+        if (i === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const io = new IntersectionObserver(update, { rootMargin: '-50% 0px -50% 0px' });
+    [index.closest('section'), ...plates].forEach((el) => el && io.observe(el));
+  }
+</script>
+
+<style>
+  /* ---------- The wall: the title and index on the left, a plate for each piece on the right ---------- */
+  .wall {
+    --idx: clamp(13.5rem, 20vw, 19rem);
+    --wall-gap: clamp(2.5rem, 5vw, 6rem);
+  }
+
+  /* The dark band closes the section */
+  .wall.has-band {
+    padding-bottom: 0;
+  }
+
+  .wall-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+
+  .wall-intro {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 36rem;
+  }
+
+  .wall-lede {
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+
+  /* Phones and tablets scroll straight through the plates */
+  .wall-index {
+    display: none;
+  }
+
+  .wall-plates {
+    display: grid;
+    row-gap: clamp(4.5rem, 3rem + 5vw, 9rem);
+    margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  }
+
+  /* Laptops and up: the title across the top, then the index beside the intro and the plates. The index stays in
+     view while the plates pass. */
+  @media (min-width: 64rem) {
+    .wall-grid {
+      grid-template-columns: var(--idx) minmax(0, 1fr);
+      grid-template-areas:
+        'title title'
+        'index intro'
+        'index plates';
+      column-gap: var(--wall-gap);
+      row-gap: 0;
+    }
+
+    .wall-title {
+      grid-area: title;
+      margin-bottom: clamp(2.5rem, 1.5rem + 2.5vw, 4.5rem);
+    }
+
+    .wall-intro {
+      grid-area: intro;
+    }
+
+    .wall-index {
+      display: block;
+      grid-area: index;
+      align-self: start;
+      position: sticky;
+      top: clamp(2rem, 50vh - 11rem, 14rem);
+    }
+
+    .wall-plates {
+      grid-area: plates;
+    }
+  }
+
+  /* ---------- Index: numbered links; the plate in view is in ink and underlined ---------- */
+  .wall-index ol {
+    border-top: 1px solid var(--line);
+  }
+
+  .wall-index li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wall-index a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    min-height: 2.75rem;
+    padding-block: 0.8rem;
+    color: var(--ink);
+    font-size: var(--fs-large);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .idx-num {
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+
+  .wall-index:has(.is-active) a:not(.is-active) {
+    color: var(--text-3);
+  }
+
+  .wall-index a:not(.is-active):hover {
+    color: var(--ink);
+  }
+
+  .wall-index .is-active .idx-num {
+    color: var(--ink);
+  }
+
+  .wall-index a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .wall-index .is-active::after {
+    transform: none;
+  }
+
+  /* ---------- Plates: a stage that shows the piece, the words under it (wide) or beside it (tall) ---------- */
+  .plate {
+    display: grid;
+    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+    scroll-margin-top: 2rem;
+  }
+
+  /* The stage is a size for what sits on it (cqw). It clips with clip-path, not overflow, so the scroll-linked
+     motion inside follows the page rather than the stage. A soft light falls on it from above. The words come first
+     in the markup, so a screen reader meets each heading before its pictures; the stage is drawn first. */
+  .stage {
+    order: -1;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-xl);
+    background: radial-gradient(120% 85% at 50% 0%, #fff, var(--page-alt) 72%);
+    clip-path: inset(0 round var(--radius-xl));
+  }
+
+  .stage-reel {
+    background:
+      radial-gradient(52% 44% at 50% 46%, rgb(96 112 150 / 0.42), transparent 75%),
+      linear-gradient(180deg, #171a20, #08090b);
+  }
+
+  .stage > :global(picture) {
+    display: contents;
+  }
+
+  /* The feed's phone runs off the foot of a square stage, so its posts fill what shows of the screen */
+  .stage-feed {
+    aspect-ratio: 1;
+  }
+
+  @media (max-width: 47.99rem) {
+    .stage-posters,
+    .stage-site {
+      aspect-ratio: 1;
+    }
+
+    .plate-wide.plate-photo .stage {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .plate-wide .stage {
+      aspect-ratio: 16 / 10;
+    }
+
+    .plate-tall {
+      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+      grid-template-areas: 'stage caption';
+      align-items: end;
+      column-gap: clamp(1.5rem, 0.5rem + 3vw, 4rem);
+    }
+
+    .plate-right {
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      grid-template-areas: 'caption stage';
+    }
+
+    .plate-tall .stage {
+      grid-area: stage;
+    }
+
+    .plate-tall .plate-caption {
+      grid-area: caption;
+    }
+  }
+
+  /* ---------- Captions: number, name and text; whose work it is, in small type ---------- */
+  .plate-caption {
+    display: grid;
+    grid-template-areas:
+      'num'
+      'name'
+      'text'
+      'credit';
+    align-content: start;
+    row-gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .plate-num {
+    grid-area: num;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+
+  .plate-caption h3 {
+    grid-area: name;
+    font-size: var(--fs-h3);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .plate-text {
+    grid-area: text;
+    max-width: 30rem;
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+
+  .plate-credit {
+    grid-area: credit;
+    margin-top: 0.375rem;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  /* Wide plates: the name and its text side by side, the credit above the text */
+  @media (min-width: 48rem) {
+    .plate-wide .plate-caption {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      grid-template-areas:
+        'num credit'
+        'name text';
+      column-gap: 2rem;
+      row-gap: 1rem;
+    }
+
+    .plate-wide .plate-credit {
+      margin-top: 0;
+    }
+
+    .plate-wide .plate-text {
+      padding-top: 0.25rem;
+    }
+  }
+
+  /* ---------- Retouching: a dark band across the page, laid out like the wall above it ---------- */
+  .band {
+    margin-top: clamp(4.5rem, 3rem + 5vw, 9rem);
+    padding-block: var(--section-s);
+  }
+
+  .band-grid {
+    display: grid;
+    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+
+  .band-stage {
+    background: var(--dark-2);
+  }
+
+  @media (min-width: 48rem) {
+    .band-stage {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .band-grid {
+      grid-template-columns: var(--idx) minmax(0, 1fr);
+      grid-template-areas: 'caption stage';
+      align-items: end;
+      column-gap: var(--wall-gap);
+    }
+
+    .band-stage {
+      grid-area: stage;
+    }
+
+    .band-caption {
+      grid-area: caption;
+    }
+  }
+
+  .band .plate-caption {
+    border-top-color: rgb(255 255 255 / 0.16);
+  }
+
+  .band .plate-num {
+    color: var(--on-dark-3);
+  }
+
+  .band .plate-text {
+    color: var(--on-dark-2);
+  }
+
+  /* ---------- Recent work: one post per client, each opening its chapter on /work/ ---------- */
+  .recent-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+  }
+
+  .recent-all {
+    min-height: 2.75rem;
+  }
+
+  .recent-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  @media (min-width: 48rem) {
+    .recent-row {
+      grid-template-columns: repeat(var(--cols-t), minmax(0, 1fr));
+      column-gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .recent-row {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+
+  .recent-item {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .recent-pic {
+    display: block;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: var(--page-alt);
+    box-shadow: var(--shadow-card);
+  }
+
+  .recent-pic :global(picture) {
+    display: contents;
+  }
+
+  .recent-pic :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .recent-name {
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .recent-meta {
+    font-size: var(--fs-caption);
+    color: var(--text-3);
+  }
+
+  .recent-item:hover .recent-name {
+    opacity: 0.68;
+  }
+
+  /* ---------- Motion ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .wall-index a::after {
+      transition: transform var(--mid) var(--ease-out);
+    }
+
+    .recent-name {
+      transition: opacity var(--fast);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .recent-pic :global(img) {
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .recent-item:hover .recent-pic :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  /* ---------- Print: the words, without the pictures ---------- */
+  @media print {
+    .stage,
+    .wall-index,
+    .recent-pic {
+      display: none;
+    }
+
+    .plate-tall {
+      display: block;
+    }
+
+    .band {
+      margin-top: 2rem;
+      padding-block: 0;
+    }
+
+    .band .plate-caption {
+      border-top-color: var(--line);
+    }
+  }
+</style>

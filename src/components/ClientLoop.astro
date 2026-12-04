@@ -1,0 +1,493 @@
+---
+// Clients on the home page, in place of the industries list: their logos as white marks drifting across a dark
+// band in a seamless loop, the same language as the "Works with" strip in the Nexova opening. Pointing at a logo,
+// tapping it or reaching it with the keyboard shows the client's name and industry under it, and holds the loop.
+// Still (reduced motion, print, or while a keyboard is moving through it): one centred block of logos.
+//
+// The white marks are made from the supplied logos by scripts/client-marks.mjs (src/assets/work/marks/); a client
+// without one shows its logo tile instead. The second copy of the logos exists only for the loop and is hidden from
+// screen readers and the keyboard. The page decides whether the band shows at all (enough clients cleared to
+// appear, data/clients.ts); one button under it leads to the work.
+//
+// With `index` (the work page): the same marks on the same dark band, standing still in a grid with every name and
+// industry showing, each a link to that client's work further down the page (`linked` lists the clients that
+// have a section to link to).
+import { Picture } from 'astro:assets';
+import type { ClientWork } from '../data/clients';
+import { workImage, hasWorkImage } from '../lib/client-images';
+
+interface Props {
+  clients: ClientWork[];
+  index?: boolean;
+  linked?: string[];
+  title?: string;
+  lede?: string;
+}
+const {
+  clients,
+  index = false,
+  linked = [],
+  title = 'Our clients',
+  lede = 'Businesses across Malaysia our team has worked with. Point at a logo, or tap it, to see who it is.',
+} = Astro.props;
+
+// Marks are sized by area, not by height, so a long wordmark and a compact monogram look equally heavy
+const AREA = 4400;
+const items = clients.map((c) => {
+  const markPath = c.logo.replace(/^logos\//, 'marks/');
+  const isMark = hasWorkImage(markPath);
+  const image = workImage(isMark ? markPath : c.logo);
+  const ratio = image.width / image.height;
+  const h = isMark ? Math.min(56, Math.max(22, Math.sqrt(AREA / ratio))) : 48;
+  const w = h * ratio;
+  const widths = [...new Set([w, w * 2, w * 3].map((x) => Math.min(image.width, Math.round(x))))];
+  return { c, image, isMark, h: Math.round(h), w: Math.round(w), widths };
+});
+
+// The index never leaves a mark alone on its last row. Tablets and laptops take as many to a row as fit (four, or
+// five on laptops), evened out over the rows; phones take two, and an odd last mark joins the two before it.
+const n = items.length;
+const perRow = (most: number) => {
+  const even = Math.ceil(n / Math.ceil(n / most));
+  for (let k = even; k >= 2; k--) if (n <= k || n % k !== 1) return k;
+  return even;
+};
+const lastThree = n >= 3 && n % 2 === 1;
+---
+
+<section
+  class:list={['section section-dark clients', { 'clients-index': index }]}
+  data-surface="dark"
+  aria-labelledby="clients-title"
+>
+  <div class="container">
+    <slot />
+    <div class="intro">
+      <h2 id="clients-title" data-split>{title}</h2>
+      <p>{lede}</p>
+    </div>
+  </div>
+  {
+    index ? (
+      <div class="loop is-index">
+        <ul class="loop-set" role="list" style={`--cols-m: ${perRow(4)}; --cols-l: ${perRow(5)}`}>
+          {items.map(({ c, image, isMark, h, w, widths }, k) => {
+            const Tag = linked.includes(c.slug) ? 'a' : 'span';
+            return (
+              <li class:list={{ 'is-third': lastThree && k >= n - 3 }}>
+                <Tag class="loop-item" href={Tag === 'a' ? `#${c.slug}` : undefined}>
+                  <Picture
+                    src={image}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={widths}
+                    sizes={`${w}px`}
+                    loading="lazy"
+                    decoding="async"
+                    class:list={['loop-mark', { 'is-tile': !isMark }]}
+                    style={`--w: ${w}px; --h: ${h}px`}
+                  />
+                  <span class="loop-caption">
+                    <span class="loop-name">{c.client}</span>
+                    <span class="loop-industry">{c.industry}</span>
+                  </span>
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ) : (
+  <div class="loop" data-client-loop>
+    <div class="loop-track">
+      {
+        [0, 1].map((copy) => (
+          <ul class="loop-set" role="list" aria-hidden={copy ? 'true' : undefined} inert={copy ? true : undefined}>
+            {items.map(({ c, image, isMark, h, w, widths }) => (
+              <li>
+                <button
+                  type="button"
+                  class="loop-item"
+                  aria-label={c.client}
+                  aria-describedby={copy ? undefined : `client-${c.slug}`}
+                >
+                  <Picture
+                    src={image}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={widths}
+                    sizes={`${w}px`}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class:list={['loop-mark', { 'is-tile': !isMark }]}
+                    style={`--w: ${w}px; --h: ${h}px`}
+                  />
+                  <span class="loop-caption">
+                    <span class="loop-name">{c.client}</span>
+                    <span class="loop-industry" id={copy ? undefined : `client-${c.slug}`}>
+                      {c.industry}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+    )
+  }
+  {
+    !index && (
+      <div class="container clients-more">
+        <a class="btn btn-secondary btn-sm" href="/work/">
+          See their work
+        </a>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  // A tap or click shows that client's name and industry and holds the loop; a second tap, a tap anywhere else,
+  // Escape or the keyboard moving on out of the band lets it go. The buttons become toggles here, so without the
+  // script none claims to be one.
+  const loop = document.querySelector<HTMLElement>('[data-client-loop]');
+  if (loop) {
+    const items = [...loop.querySelectorAll<HTMLButtonElement>('.loop-item')];
+    for (const item of items) item.setAttribute('aria-pressed', 'false');
+    const release = () => {
+      for (const item of items) item.setAttribute('aria-pressed', 'false');
+      loop.classList.remove('is-held');
+    };
+    for (const item of items) {
+      item.addEventListener('click', () => {
+        const hold = item.getAttribute('aria-pressed') !== 'true';
+        release();
+        item.setAttribute('aria-pressed', String(hold));
+        loop.classList.toggle('is-held', hold);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!loop.contains(e.target as Node)) release();
+    });
+    loop.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') release();
+    });
+    loop.addEventListener('focusout', (e) => {
+      if (!loop.contains(e.relatedTarget as Node | null)) release();
+    });
+  }
+</script>
+
+<style>
+  /* The owner's draft note (previews only) keeps its distance from the heading */
+  .clients :global(.draft-note) {
+    margin-bottom: clamp(2.5rem, 2rem + 3vw, 4rem);
+  }
+
+  .loop {
+    /* Space between logos: 40 px on phones, 88 px from about 1440 px wide */
+    --gap: clamp(2.5rem, 1.6rem + 3.4vw, 5.5rem);
+    margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  }
+
+  /* Still: one centred block, with room under each row for a name and an industry */
+  .loop-track {
+    display: flex;
+    justify-content: center;
+  }
+
+  .loop-set {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    row-gap: 3.5rem;
+    max-width: min(100% - var(--gutter) * 2, 64rem);
+    padding-bottom: 3.5rem;
+  }
+
+  .loop-set + .loop-set {
+    display: none;
+  }
+
+  .loop-set > li {
+    flex: none;
+    padding-inline: calc(var(--gap) / 2);
+  }
+
+  .loop-item {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 3.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--on-dark);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Each mark at its own area-matched size (the component works it out), a little smaller on phones */
+  .loop-item :global(.loop-mark) {
+    display: block;
+    width: calc(var(--w) * var(--k, 1));
+    height: calc(var(--h) * var(--k, 1));
+    opacity: 0.74;
+    transition: opacity 0.3s var(--ease-out);
+  }
+
+  .loop-item :global(.loop-mark.is-tile) {
+    border-radius: 0.625rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .loop {
+      --k: 0.82;
+    }
+  }
+
+  .loop-caption {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.125rem;
+    width: max-content;
+    max-width: 15rem;
+    margin-top: 0.625rem;
+    line-height: 1.3;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 0.375rem);
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .loop-name {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--on-dark);
+  }
+
+  .loop-industry {
+    font-size: var(--fs-caption);
+    color: var(--on-dark-3);
+  }
+
+  /* Shown: by a tap or click, by keyboard focus, or (with a mouse) by pointing */
+  .loop-item[aria-pressed='true'] :global(.loop-mark),
+  .loop-item:focus-visible :global(.loop-mark) {
+    opacity: 1;
+  }
+
+  .loop-item[aria-pressed='true'] .loop-caption,
+  .loop-item:focus-visible .loop-caption {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (hover: hover) {
+    .loop-item:hover :global(.loop-mark) {
+      opacity: 1;
+    }
+
+    .loop-item:hover .loop-caption {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .clients-more {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  /* The index (work page): a still grid, every name and industry showing under its mark, each mark a way down
+     to that client's work. Rows hold the number the component works out (--cols-m, --cols-l), so no mark is left
+     alone on the last one: two on phones, where an odd last mark joins the two before it (.is-third). */
+  .is-index {
+    display: flex;
+    justify-content: center;
+  }
+
+  .is-index .loop-set {
+    align-items: start;
+    row-gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+    width: calc(100% - var(--gutter) * 2);
+    max-width: none;
+    padding-bottom: 0;
+  }
+
+  .is-index .loop-set > li {
+    display: flex;
+    justify-content: center;
+    width: 50%;
+    padding-inline: 0.5rem;
+  }
+
+  .is-index .loop-set > li.is-third {
+    width: calc(100% / 3);
+  }
+
+  /* Each place in a row is at most 13rem wide */
+  @media (min-width: 48rem) {
+    .is-index .loop-set {
+      width: min(100% - var(--gutter) * 2, var(--cols-m) * 13rem);
+    }
+
+    .is-index .loop-set > li,
+    .is-index .loop-set > li.is-third {
+      width: calc(100% / var(--cols-m));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .is-index .loop-set {
+      width: min(100% - var(--gutter) * 2, var(--cols-l) * 13rem);
+    }
+
+    .is-index .loop-set > li,
+    .is-index .loop-set > li.is-third {
+      width: calc(100% / var(--cols-l));
+    }
+  }
+
+  /* The marks in a row share one centre line (each in a box as tall as the tallest mark), so their names line up
+     under them. A mark may reach into the padding around it, never past its place in the row (2rem: the item's
+     and the place's padding), and stays centred when it does. */
+  .is-index .loop-item > :global(picture) {
+    display: grid;
+    place-items: center;
+    height: calc(3.5rem * var(--k, 1));
+  }
+
+  /* (The picture's sources would take rows of that grid) */
+  .is-index .loop-item > :global(picture > source) {
+    display: none;
+  }
+
+  .is-index .loop-item :global(.loop-mark) {
+    max-width: calc(100% + 2rem);
+    height: auto;
+  }
+
+  .is-index .loop-item {
+    height: auto;
+    gap: 0.875rem;
+    align-content: start;
+    padding: 0.5rem;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+  }
+
+  /* (More specific than the loop's hover and focus rules, which would shift the caption) */
+  .loop.is-index .loop-item .loop-caption {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    margin-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+
+  .is-index a.loop-item :global(.loop-mark) {
+    opacity: 0.86;
+  }
+
+  .is-index span.loop-item {
+    cursor: default;
+  }
+
+  /* A client without work to show: dimmer than the links, as the band's marks rest, so thin marks still read */
+  .is-index span.loop-item :global(.loop-mark) {
+    opacity: 0.74;
+  }
+
+  .is-index a.loop-item:focus-visible {
+    outline: 2px solid var(--on-dark);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .is-index a.loop-item:hover :global(.loop-mark) {
+      opacity: 1;
+    }
+
+    .is-index a.loop-item:hover .loop-name {
+      opacity: 0.8;
+    }
+  }
+
+  /* Moving: one long row drifting left in a band with faded edges, held while a logo is pointed at or tapped.
+     The two copies are identical and the track moves by exactly one, so the loop has no visible join. When the
+     keyboard moves into it, it stands still in the centred block, so the focused logo is always in view. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .loop:not(.is-index, :has(:focus-visible)) {
+      overflow: hidden;
+      padding-bottom: 3.5rem;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .loop:not(.is-index, :has(:focus-visible)) .loop-track {
+      justify-content: flex-start;
+      width: max-content;
+      animation: client-loop 64s linear infinite;
+    }
+
+    .loop:not(.is-index, :has(:focus-visible)) .loop-set {
+      flex-wrap: nowrap;
+      max-width: none;
+      padding-bottom: 0;
+    }
+
+    .loop:not(.is-index, :has(:focus-visible)) .loop-set + .loop-set {
+      display: flex;
+    }
+
+    .loop.is-held .loop-track {
+      animation-play-state: paused;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .loop:hover .loop-track {
+        animation-play-state: paused;
+      }
+    }
+
+    @keyframes client-loop {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+  }
+
+  /* Printed: the logos and every name with its industry (the pressed and focused captions too, which the rules
+     above would otherwise shift) */
+  @media print {
+    .loop-caption,
+    .loop-item[aria-pressed='true'] .loop-caption,
+    .loop-item:focus-visible .loop-caption {
+      position: static;
+      opacity: 1;
+      transform: none;
+      margin-top: 0.5rem;
+    }
+
+    .loop-item {
+      height: auto;
+      gap: 0.25rem;
+    }
+  }
+</style>

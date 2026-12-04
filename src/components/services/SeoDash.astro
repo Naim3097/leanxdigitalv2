@@ -1,0 +1,566 @@
+---
+// The traffic report in "Traffic you can see": clicks from Google each month and the pages that get them (from
+// Search Console), and where visitors come from (from GA4). Every figure is a sample and the card says so; the
+// page shows a draft note asking for a real, anonymised report in its place once a client agrees. Decorative.
+// Its words and figures are drawn from data-l attributes, as on the other sample reports, so no sample figure
+// becomes part of the page's text for search engines or AI answers to quote.
+// Colours: the three sources pass the palette checks (dataviz validator, adjacent pairs, on white).
+
+const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const monthNames = ['June', 'July', 'August', 'September', 'October', 'November'];
+const clicks = [320, 410, 530, 690, 880, 1140];
+const pages: [string, number][] = [
+  ['/accounting-firm-kl/', 620],
+  ['/services/tax/', 270],
+  ['/blog/sst-guide/', 150],
+];
+const sources: [string, number, string][] = [
+  ['Organic', 58, 'organic'],
+  ['Ads', 27, 'ads'],
+  ['Direct', 15, 'direct'],
+];
+
+const fmt = (n: number) => n.toLocaleString('en-MY');
+const now = clicks[clicks.length - 1];
+const before = clicks[clicks.length - 2];
+const change = Math.round((now / before - 1) * 100);
+
+// The chart: one point per month at the middle of its column, on a 0 to 1,200 scale, drawn as a smooth line
+// (each curve's handles follow the slope through the neighbouring points)
+const W = 600;
+const H = 200;
+const top = 1200;
+const ticks = [1200, 600, 0];
+const pts = clicks.map((v, i) => [((i + 0.5) / clicks.length) * W, H * (1 - v / top)]);
+const slope = (i: number) => {
+  const a = pts[Math.max(0, i - 1)];
+  const b = pts[Math.min(pts.length - 1, i + 1)];
+  return (b[1] - a[1]) / (b[0] - a[0]);
+};
+const r = (n: number) => Math.round(n * 10) / 10;
+let line = `M${r(pts[0][0])} ${r(pts[0][1])}`;
+for (let i = 0; i < pts.length - 1; i++) {
+  const [x0, y0] = pts[i];
+  const [x1, y1] = pts[i + 1];
+  const dx = (x1 - x0) / 3;
+  line += ` C${r(x0 + dx)} ${r(y0 + slope(i) * dx)} ${r(x1 - dx)} ${r(y1 - slope(i + 1) * dx)} ${r(x1)} ${r(y1)}`;
+}
+const last = pts[pts.length - 1];
+const area = `${line} L${r(last[0])} ${H} L${r(pts[0][0])} ${H} Z`;
+---
+
+<div class="dash" aria-hidden="true" data-rise>
+  <div class="dash-head">
+    <span class="dash-name">
+      <b data-l="Search performance"></b>
+      <span data-l={`yourbusiness.com.my · ${monthNames[0]} to ${monthNames[monthNames.length - 1]}`}></span>
+    </span>
+    <span class="sample-tag" data-l="Sample figures"></span>
+  </div>
+
+  <div class="dash-main">
+    <div class="dash-sub">
+      <span class="dash-label" data-l={`Clicks from Google, ${monthNames[monthNames.length - 1]}`}></span>
+      <span class="dash-src"><span data-l="Search Console"></span></span>
+    </div>
+    <div class="dash-kpi">
+      <span class="dash-value" data-l={fmt(now)}></span>
+      <span class="dash-delta" data-l={`+${change}% on ${monthNames[monthNames.length - 2]}`}></span>
+    </div>
+    <div class="plot">
+      <div class="plot-box">
+        {
+          ticks.map((t) => (
+            <span class="plot-tick" style={`top: ${(1 - t / top) * 100}%`}>
+              <span data-l={fmt(t)} />
+            </span>
+          ))
+        }
+        <div class="plot-clip">
+          <div class="plot-window">
+            <div class="plot-inner">
+              <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="seo-dash-wash" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3a5df0" stop-opacity="0.16"></stop>
+                    <stop offset="1" stop-color="#3a5df0" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <path class="plot-wash" d={area}></path>
+                <path class="plot-line" d={line}></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <span class="plot-dot" style={`left: ${(last[0] / W) * 100}%; top: ${(last[1] / H) * 100}%`}></span>
+      </div>
+      <ol class="plot-months">
+        {months.map((m, i) => <li class:list={{ 'is-now': i === months.length - 1 }} data-l={m} />)}
+      </ol>
+    </div>
+  </div>
+
+  <div class="dash-pair">
+    <div class="dash-cell">
+      <div class="dash-sub">
+        <span class="dash-label" data-l="Top pages"></span>
+        <span class="dash-src"><span data-l="Search Console"></span></span>
+      </div>
+      <ol class="dash-rows">
+        {
+          pages.map(([path, n]) => (
+            <li>
+              <span class="dash-path" data-l={path} />
+              <span class="dash-num" data-l={fmt(n)} />
+              <span class="dash-bar" style={`width: ${(n / pages[0][1]) * 100}%`} />
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="dash-cell">
+      <div class="dash-sub">
+        <span class="dash-label" data-l="Visitors by source"></span>
+        <span class="dash-src"><span data-l="GA4"></span></span>
+      </div>
+      <div class="dash-seg">
+        {sources.map(([, pct, key], i) => <span class={`seg seg-${key}`} style={`flex-grow: ${pct}; --i: ${i}`} />)}
+      </div>
+      <ul class="dash-legend">
+        {
+          sources.map(([name, pct, key]) => (
+            <li>
+              <i class={`sw seg-${key}`} />
+              <span class="dash-path" data-l={name} />
+              <span class="dash-num" data-l={`${pct}%`} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dash {
+    --c-organic: #3a5df0;
+    --c-ads: #d9622b;
+    --c-direct: #16a27a;
+    container-type: inline-size;
+    border-radius: var(--radius-l);
+    background: var(--paper);
+    box-shadow:
+      0 0 0 1px var(--line-soft),
+      var(--shadow-card);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+
+  .dash-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1.125rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dash-name {
+    display: grid;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .dash-name b {
+    font-weight: 500;
+  }
+
+  .dash-name span {
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+  }
+
+  .dash-main {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dash-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .dash-label {
+    color: var(--text-2);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  /* Which tool a figure comes from */
+  .dash-src {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-2);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .dash-src::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--text-3);
+  }
+
+  .dash-kpi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.875rem;
+    margin-top: 0.5rem;
+  }
+
+  .dash-value {
+    font-size: 2.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .dash-delta {
+    color: #1f6b33;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  /* ---------- The line chart ---------- */
+  .plot {
+    margin-top: 1.5rem;
+  }
+
+  .plot-box {
+    position: relative;
+    height: 8.5rem;
+  }
+
+  /* Hairline gridlines with their values just above them, at the left */
+  .plot-tick {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .plot-tick span {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0;
+    color: var(--text-3);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plot-clip,
+  .plot-window,
+  .plot-inner {
+    position: absolute;
+    inset: 0;
+  }
+
+  .plot-clip,
+  .plot-window {
+    overflow: hidden;
+  }
+
+  .plot-inner svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .plot-wash {
+    fill: url(#seo-dash-wash);
+  }
+
+  .plot-line {
+    fill: none;
+    stroke: var(--c-organic);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* This month: a dot with a ring of the card's white */
+  .plot-dot {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: -0.375rem 0 0 -0.375rem;
+    border-radius: 50%;
+    background: var(--c-organic);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .plot-months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-top: 0.5rem;
+    color: var(--text-3);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .plot-months .is-now {
+    color: var(--ink);
+  }
+
+  /* ---------- Top pages and sources ---------- */
+  .dash-pair {
+    display: grid;
+  }
+
+  .dash-cell {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .dash-cell + .dash-cell {
+    border-top: 1px solid var(--line);
+  }
+
+  .dash-rows {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .dash-rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.375rem 1rem;
+  }
+
+  .dash-path {
+    overflow: hidden;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dash-num {
+    color: var(--text-2);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dash-bar {
+    grid-column: 1 / -1;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--c-organic);
+    transform-origin: left;
+  }
+
+  /* One whole split into its parts, a 2 px gap of white between them; the shares are in the legend below */
+  .dash-seg {
+    display: flex;
+    gap: 2px;
+  }
+
+  .seg {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 0.875rem;
+  }
+
+  .seg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: var(--seg);
+    transform-origin: left;
+  }
+
+  .seg-organic {
+    --seg: var(--c-organic);
+  }
+
+  .seg-ads {
+    --seg: var(--c-ads);
+  }
+
+  .seg-direct {
+    --seg: var(--c-direct);
+  }
+
+  /* The legend as rows, on the same rhythm as the top pages beside it */
+  .dash-legend {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .dash-legend li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .sw {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 3px;
+    background: var(--seg);
+  }
+
+  /* Wider cards: more room, a taller chart, and the two small panels side by side */
+  @container (min-width: 30rem) {
+    .dash-head,
+    .dash-cell {
+      padding-inline: 1.5rem;
+    }
+
+    .dash-main {
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+
+    .dash-value {
+      font-size: 3.25rem;
+    }
+
+    .plot-box {
+      height: 10rem;
+    }
+  }
+
+  @container (min-width: 36rem) {
+    .dash-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-cell + .dash-cell {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .plot-box {
+      height: 11rem;
+    }
+  }
+
+  /* ---------- Motion: the line draws in from the left as the card rises, then the bars fill ----------
+     The line is revealed by a window sliding right while its contents slide back the same distance, so the
+     line itself stands still: transforms only. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .dash-main {
+        view-timeline: --seo-dash block;
+      }
+
+      /* The bars fill as their own panel rises clear of the navigation pill (each panel has its own timeline, as
+         they stack on phones), so a panel in full view is always complete */
+      .dash-cell {
+        view-timeline: --seo-cell block;
+      }
+
+      .plot-window {
+        animation: seo-window linear both;
+        animation-timeline: --seo-dash;
+        animation-range: cover 18% cover 52%;
+      }
+
+      .plot-inner {
+        animation: seo-window-back linear both;
+        animation-timeline: --seo-dash;
+        animation-range: cover 18% cover 52%;
+      }
+
+      .plot-dot {
+        animation: seo-pop linear both;
+        animation-timeline: --seo-dash;
+        animation-range: cover 50% cover 55%;
+      }
+
+      .dash-bar {
+        animation: seo-grow cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-timeline: --seo-cell;
+        animation-range: entry 25% entry 90%;
+      }
+
+      .seg::before {
+        animation: seo-grow cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-timeline: --seo-cell;
+        animation-range: entry calc(38% + 6% * var(--i)) entry calc(50% + 6% * var(--i));
+      }
+
+      @keyframes seo-window {
+        from {
+          transform: translateX(-100%);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes seo-window-back {
+        from {
+          transform: translateX(100%);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes seo-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes seo-grow {
+        from {
+          transform: scaleX(0);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+    }
+  }
+
+  @media print {
+    .dash {
+      display: none;
+    }
+  }
+</style>

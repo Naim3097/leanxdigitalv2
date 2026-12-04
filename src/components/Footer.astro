@@ -1,205 +1,394 @@
 ---
+// The close of every page, in one block: the invitation to get in touch, then the links, then the small print.
+// One dark section with one picture at most: a photo (data/visuals.ts, `footer-city`) behind the invitation, toned
+// down so it sits back, fading into the dark where the links begin. Without the photo the block is type only.
+// Pages that are themselves the way in (Contact, Privacy) pass `cta={false}` and get the links alone. A page with a
+// next step of its own (the guide) passes `invitation`, and the same block says it in the page's words.
+// The invitation keeps the class `cta-section`: analytics names clicks in it "closing band" (scripts/site.ts).
 import Wordmark from './Wordmark.astro';
 import Icon from './Icon.astro';
-import { site, fullAddress } from '../data/site';
+import type { IconName } from './Icon.astro';
+import Visual from './Visual.astro';
+import { site, fullAddress, whatsappFor } from '../data/site';
 import { products } from '../data/products';
 import { services } from '../data/services';
+import { visuals, type VisualKey } from '../data/visuals';
 import { hasPublicFile } from '../lib/files';
 import { visibleCaseStudies } from '../data/work';
+import { visibleClients } from '../data/clients';
+import { showDrafts } from '../lib/drafts';
+
+/** A button in the invitation. The first is the main one; an icon only where it says something (WhatsApp, mail). */
+export interface InvitationAction {
+  label: string;
+  href: string;
+  icon?: IconName;
+}
+
+/** The invitation in a page's own words. Anything left out keeps the usual words and buttons. */
+export interface Invitation {
+  title?: string;
+  text?: string;
+  actions?: InvitationAction[];
+}
 
 interface Props {
   /** WhatsApp link pre-filled for the page's topic. */
   whatsapp?: string;
+  /** The invitation to get in touch above the links. */
+  cta?: boolean;
+  /** The invitation in the page's own words, for a page with a next step of its own (the guide). */
+  invitation?: Invitation;
+  /** The page ends on a dark section (the home page): no rounded top, the same black, the photo rising out of it. */
+  join?: boolean;
 }
-const { whatsapp = site.whatsapp } = Astro.props;
+const { whatsapp = whatsappFor(Astro.url.pathname), cta = true, invitation, join = false } = Astro.props;
+const title = invitation?.title ?? 'Tell us what you sell and what isn’t working.';
+const text =
+  invitation?.text ??
+  'WhatsApp us your business name and a link to your website or shop. We reply in English or Bahasa Malaysia, whichever is easier for you.';
+const actions: InvitationAction[] = invitation?.actions ?? [
+  { label: 'WhatsApp us', href: whatsapp, icon: 'whatsapp' },
+  { label: 'Email us', href: `mailto:${site.email}`, icon: 'mail' },
+];
+const photo = ('footer-city' in visuals ? 'footer-city' : undefined) as VisualKey | undefined;
 const year = new Date().getFullYear();
 const showPdf = hasPublicFile(site.companyProfilePdf);
+// The privacy notice is a draft until src/pages/privacy/index.astro exists. The link appears from then on.
+const hasPrivacy = showDrafts || Object.keys(import.meta.glob('../pages/privacy/index.astro')).length > 0;
 const company = site.legalName || site.name;
-const reg = site.registrationNumber ? ` (${site.registrationNumber})` : '';
-const copyright = `© ${year} ${company}${reg}. Kuala Lumpur, Malaysia.`;
+// The SSM number has brackets of its own, so it gets its own sentence, not a second pair around it
+const reg = site.registrationNumber ? ` Registration no. ${site.registrationNumber}.` : '';
+const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg} Kuala Lumpur, Malaysia.`;
 ---
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <a class="brand footer-logo" href="/" aria-label={`${site.name} home`}>
-          <Wordmark />
-        </a>
-        <p class="footer-tagline">{site.tagline}</p>
-        <div class="footer-contact">
-          <div>
-            <p class="eyebrow">Email</p>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+<footer
+  class:list={[
+    'footer section-dark on-dark',
+    { 'has-cta': cta, 'has-photo': cta && photo, 'has-own-invitation': cta && invitation, 'is-joined': join },
+  ]}
+  data-surface="dark"
+>
+  {
+    cta && (
+      <section class="cta-section footer-cta" aria-labelledby="cta-title">
+        {photo && (
+          <div class="footer-photo" aria-hidden="true">
+            <Visual
+              name={photo}
+              widths={[640, 960, 1280, 1600, 2000, 2400]}
+              sizes="(max-width: 47.99rem) 180vw, 100vw"
+              quality={45}
+            />
           </div>
-          <div>
-            <p class="eyebrow">Phone and WhatsApp</p>
-            <a class="nowrap" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+        )}
+        <div class="container footer-cta-inner">
+          <h2 id="cta-title" data-split>
+            {title}
+          </h2>
+          <div class="footer-cta-side">
+            <p>{text}</p>
+            <div class="actions">
+              {actions.map((a, i) => (
+                <a class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']} href={a.href} data-magnetic>
+                  {a.icon && <Icon name={a.icon} />}
+                  {a.label}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-        {
-          showPdf && (
-            <a class="btn btn-primary btn-sm footer-pdf" href={site.companyProfilePdf}>
-              <Icon name="download" />
-              Company profile (PDF)
-            </a>
-          )
-        }
-      </div>
+      </section>
+    )
+  }
 
-      <div class="footer-cols">
-        <nav aria-labelledby="footer-products">
-          <h2 id="footer-products">Product</h2>
-          <ul>
-            {
-              products.map((p) => (
-                <li>
-                  <a href={`/products/${p.slug}/`} data-roll>
-                    {p.name}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-
-        <nav aria-labelledby="footer-services">
-          <h2 id="footer-services">Services</h2>
-          <ul>
-            {
-              services.map((s) => (
-                <li>
-                  <a href={`/services/${s.slug}/`} data-roll>
-                    {s.name}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-
-        <nav aria-labelledby="footer-company">
-          <h2 id="footer-company">Company</h2>
-          <ul>
-            <li><a href="/about/" data-roll>About</a></li>
-            {visibleCaseStudies.length > 0 && <li><a href="/work/" data-roll>Work</a></li>}
-            <li><a href="/contact/" data-roll>Contact</a></li>
-            {
-              showPdf && (
-                <li>
-                  <a href={site.companyProfilePdf}>Company profile (PDF)</a>
-                </li>
-              )
-            }
-          </ul>
-        </nav>
-
-        <div>
-          <h2>Contact</h2>
-          <ul>
-            <li><a href={whatsapp}>WhatsApp <span class="nowrap">{site.phoneDisplay}</span></a></li>
-            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li><a href={site.social.instagram} rel="me" data-roll>Instagram</a></li>
-            <li><a href={site.social.facebook} rel="me" data-roll>Facebook</a></li>
-            {
-              site.social.linkedin && (
-                <li>
-                  <a href={site.social.linkedin} rel="me" data-roll>
-                    LinkedIn
-                  </a>
-                </li>
-              )
-            }
-          </ul>
-        </div>
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <a class="brand footer-logo" href="/" aria-label={`${site.name} home`}>
+        <Wordmark />
+      </a>
+      <p class="footer-tagline">{site.tagline}</p>
+      <div class="footer-office">
+        <p class="footer-label">Office</p>
+        <address>{fullAddress}</address>
       </div>
     </div>
 
-    <div class="footer-office">
-      <span class="icon-tile"><Icon name="pin" /></span>
-      <div>
-        <p class="eyebrow">Our office</p>
-        <address>{fullAddress}</address>
+    <div class="footer-cols">
+      <nav aria-labelledby="footer-products">
+        <p class="footer-label" id="footer-products">Product</p>
+        <ul>
+          {
+            products.map((p) => (
+              <li>
+                <a href={`/products/${p.slug}/`} data-roll>
+                  {p.name}
+                </a>
+              </li>
+            ))
+          }
+          {
+            products.map(
+              (p) =>
+                p.website && (
+                  <li>
+                    <a href={p.website.url} rel="noopener" data-roll>
+                      {p.website.label}
+                    </a>
+                  </li>
+                ),
+            )
+          }
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-services">
+        <p class="footer-label" id="footer-services">Services</p>
+        <ul>
+          {
+            services.map((s) => (
+              <li>
+                <a href={`/services/${s.slug}/`} data-roll>
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-company">
+        <p class="footer-label" id="footer-company">Company</p>
+        <ul>
+          <li><a href="/about/" data-roll>About</a></li>
+          {visibleCaseStudies.length + visibleClients.length > 0 && <li><a href="/work/" data-roll>Work</a></li>}
+          <li><a href="/contact/" data-roll>Contact</a></li>
+          {hasPrivacy && <li><a href="/privacy/" data-roll>Privacy</a></li>}
+          {
+            showPdf && (
+              <li>
+                <a href={site.companyProfilePdf}>Company profile (PDF)</a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+
+      <div role="group" aria-labelledby="footer-contact">
+        <p class="footer-label" id="footer-contact">Contact</p>
+        <ul>
+          <li><a href={whatsapp} data-roll>WhatsApp</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.social.instagram} rel="me" data-roll>Instagram</a></li>
+          <li><a href={site.social.facebook} rel="me" data-roll>Facebook</a></li>
+          {
+            site.social.linkedin && (
+              <li>
+                <a href={site.social.linkedin} rel="me" data-roll>
+                  LinkedIn
+                </a>
+              </li>
+            )
+          }
+        </ul>
       </div>
     </div>
   </div>
 
-  <div class="footer-base" data-surface="dark">
-    <div class="container">
-      <p>{copyright}</p>
-      <button class="motion-toggle" type="button" hidden>Pause animations</button>
-      <p>{site.name}</p>
-    </div>
+  <div class="container footer-base">
+    <p>{copyright}</p>
+    <button class="motion-toggle" type="button" hidden>Pause animations</button>
   </div>
 </footer>
 
 <style>
   .footer {
-    background: var(--paper);
+    --ink-deep: #07080a;
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--ink-deep);
     font-size: var(--fs-small);
   }
 
-  .footer > .container {
-    padding-block: clamp(4rem, 3rem + 4vw, 6.5rem) clamp(2.5rem, 2rem + 2vw, 4rem);
+  /* ---------- The invitation ---------- */
+  .footer-cta {
+    position: relative;
+    padding-block: clamp(5rem, 3rem + 7vw, 10rem) clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
   }
 
-  .footer-top {
+  /* The photo sits in its own clipped layer (the heading stays outside any overflow container, so its
+     scroll-linked reveal keeps following the page). Toned down and fading into the dark before the links. */
+  .footer-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .footer-cta {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .footer-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--ink-deep) 0%, rgb(7 8 10 / 0.72) 45%, rgb(7 8 10 / 0.5) 100%),
+      linear-gradient(to right, rgb(7 8 10 / 0.5), rgb(7 8 10 / 0) 70%);
+  }
+
+  /* Phones: the words fill the width, so the photo is a band above them (as on the home page's Two ways cards)
+     and the skyline never sits behind a line of text */
+  @media (max-width: 47.99rem) {
+    .has-photo .footer-cta {
+      padding-top: clamp(13rem, 46vw, 16rem);
+    }
+
+    .footer-photo {
+      bottom: auto;
+      height: clamp(17rem, 58vw, 20rem);
+      -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+      mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    }
+
+    .footer-photo::after {
+      background: linear-gradient(to top, var(--ink-deep) 0%, rgb(7 8 10 / 0.35) 60%, rgb(7 8 10 / 0.3) 100%);
+    }
+  }
+
+  /* Joined to a dark section above (the home page ends on one): the footer takes its black and drops the rounded
+     top, so there is no seam of page colour at the corners, and the skyline rises out of the dark instead of
+     starting at an edge. The invitation starts a little closer, since the section above has its own space. */
+  .footer.is-joined {
+    --ink-deep: var(--dark);
+    border-radius: 0;
+  }
+
+  .is-joined .footer-cta {
+    border-radius: 0;
+    padding-top: clamp(3.5rem, 2rem + 5vw, 7.5rem);
+  }
+
+  .is-joined .footer-photo {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 58%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 58%, transparent);
+  }
+
+  @media (max-width: 47.99rem) {
+    .is-joined.has-photo .footer-cta {
+      padding-top: clamp(11rem, 40vw, 14rem);
+    }
+
+    .is-joined .footer-photo {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 50%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 50%, transparent);
+    }
+  }
+
+  .footer-cta-inner {
+    display: grid;
+    gap: clamp(1.75rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .footer-cta h2 {
+    max-width: 15ch;
+    font-size: var(--fs-h1);
+    color: var(--on-dark);
+  }
+
+  .footer-cta-side {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 30rem;
+  }
+
+  .footer-cta-side p {
+    font-size: var(--fs-large);
+    color: var(--on-dark-2);
+  }
+
+  @media (min-width: 64rem) {
+    .footer-cta-inner {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 4rem;
+    }
+
+    /* A page's own invitation is at least as tall as the usual one (three lines of heading), so the photo is
+       framed the same on every page */
+    .has-own-invitation .footer-cta-inner {
+      min-height: calc(3 * 1.2 * var(--fs-h1));
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .footer-cta .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .footer-cta .actions .btn {
+      white-space: normal;
+    }
+  }
+
+  /* ---------- The links ---------- */
+  .footer-main {
     display: grid;
     gap: 3rem;
+    padding-block: clamp(3.5rem, 2.5rem + 3vw, 5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem);
   }
 
-  /* The brand block sits beside the link columns only once there is room for both */
-  @media (min-width: 90rem) {
-    .footer-top {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  .has-cta .footer-main {
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .footer:not(.has-cta) .footer-main {
+    padding-top: clamp(4.5rem, 3rem + 5vw, 7.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .footer-main {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
       gap: 4rem;
     }
   }
 
   .footer-brand {
     display: grid;
+    align-content: start;
     justify-items: start;
-    gap: 1.75rem;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    color: var(--on-dark);
   }
 
   .footer-logo :global(.wordmark) {
     height: 2rem;
   }
 
-  @media (min-width: 48rem) {
-    .footer-logo :global(.wordmark) {
-      height: 2.5rem;
-    }
-  }
-
   .footer-tagline {
-    max-width: 14ch;
-    font-size: var(--fs-h2);
+    font-size: var(--fs-large);
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--ink);
+    color: var(--on-dark);
   }
 
-  .footer-contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem 2.5rem;
+  .footer-office {
+    margin-top: 0.75rem;
   }
 
-  .footer-contact .eyebrow {
-    margin-bottom: 0.25rem;
-  }
-
-  .footer-contact a {
-    display: inline-block;
-    padding-block: 0.3rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .footer-contact a:hover {
-    text-decoration: underline;
+  .footer-office address {
+    max-width: 22rem;
+    font-style: normal;
+    line-height: 1.55;
+    color: var(--on-dark-2);
   }
 
   .footer-cols {
@@ -213,7 +402,7 @@ const copyright = `© ${year} ${company}${reg}. Kuala Lumpur, Malaysia.`;
     grid-column: 1 / -1;
   }
 
-  /* The contact column is as wide as its longest entry, so the number and the email stay whole */
+  /* The contact column is as wide as its longest entry, so the email stays whole */
   @media (min-width: 48rem) {
     .footer-cols {
       grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
@@ -224,71 +413,43 @@ const copyright = `© ${year} ${company}${reg}. Kuala Lumpur, Malaysia.`;
     }
   }
 
-  /* Beside the brand block each column takes its longest link's width, so no service name wraps, and the
-     columns are spread evenly. With enlarged text they narrow (names wrap) rather than overflow. */
-  @media (min-width: 90rem) {
-    .footer-cols {
-      grid-template-columns: repeat(3, auto) max-content;
-      justify-content: space-between;
-    }
-  }
-
-  .footer h2 {
-    margin-bottom: 1rem;
+  /* Column labels are plain text, not headings: each link group is a labelled region instead, so the
+     page's heading outline holds only its content */
+  .footer-label {
+    margin-bottom: 0.875rem;
     font-size: var(--fs-label);
     font-weight: 500;
+    line-height: 1.2;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-3);
+    color: var(--on-dark-3);
   }
 
   .footer-cols a {
     display: inline-block;
-    padding-block: 0.375rem;
+    padding-block: 0.3rem;
     font-weight: 500;
-    letter-spacing: 0;
-    color: var(--text-subtle);
-    text-decoration: none;
+    color: var(--on-dark-2);
     transition: color var(--fast);
   }
 
   .footer-cols a:hover {
-    color: var(--text-3);
+    color: var(--on-dark);
   }
 
-  .footer-office {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
-    padding: 1.25rem 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-  }
-
-  .footer-office address {
-    margin-top: 0.25rem;
-    font-style: normal;
-    color: var(--text-2);
-  }
-
+  /* ---------- The small print. The bottom padding keeps it clear of the nav pill at every width ---------- */
   .footer-base {
-    background: var(--dark);
-    color: var(--on-dark-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.5rem calc(1.5rem + 5.5rem);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--on-dark-3);
     font-size: var(--fs-caption);
     font-weight: 500;
     line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  /* The bottom padding keeps the copyright clear of the nav pill at every width */
-  .footer-base .container {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-block: 1.5rem calc(1.5rem + 5.5rem);
   }
 
   .footer-base p {
@@ -297,16 +458,17 @@ const copyright = `© ${year} ${company}${reg}. Kuala Lumpur, Malaysia.`;
 
   /* Stops everything that moves on its own, site-wide (scripts/site.ts) */
   .motion-toggle {
-    min-height: 1.75rem;
-    padding: 0.25rem 0;
-    border: 0;
+    min-height: 2rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
     background: none;
-    color: inherit;
+    color: var(--on-dark-2);
     font: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
     cursor: pointer;
+    transition:
+      color var(--fast),
+      border-color var(--fast);
   }
 
   .motion-toggle[hidden] {
@@ -314,6 +476,20 @@ const copyright = `© ${year} ${company}${reg}. Kuala Lumpur, Malaysia.`;
   }
 
   .motion-toggle:hover {
+    border-color: rgb(255 255 255 / 0.45);
     color: var(--on-dark);
+  }
+
+  /* Printed: plain words on white, no photo */
+  @media print {
+    .footer,
+    .footer-cta {
+      border-radius: 0;
+      background: none;
+    }
+
+    .footer-photo {
+      display: none;
+    }
   }
 </style>

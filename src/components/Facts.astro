@@ -3,8 +3,14 @@
 // so search engines and AI tools read the same term/value pairs. In the bento, long values take two
 // columns, and the last cells of any row that would end short widen so the grid never has holes
 // (three or four columns on wide screens, two on tablets).
+// A fact can carry a link as a third item (`{ href, icon?, rel? }`): its value becomes that link, with the icon
+// before it (the WhatsApp glyph for a WhatsApp link, for example).
+import Icon, { type IconName } from './Icon.astro';
+
+type FactLink = { href: string; icon?: IconName; rel?: string };
+type Fact = readonly [string, string] | readonly [string, string, FactLink];
 interface Props {
-  facts: readonly (readonly [string, string])[];
+  facts: readonly Fact[];
   variant?: 'ledger' | 'bento';
   /** Columns of the bento on wide screens. */
   columns?: 3 | 4;
@@ -48,11 +54,36 @@ const s2 = fill(2, facts.map(() => 1));
 
 <dl class:list={['facts', { 'facts-bento': bento }]} style={bento && columns !== 4 ? `--cols: ${columns}` : undefined}>
   {
-    facts.map(([term, value], i) => (
-      <div class:list={{ wide: wide[i] }} style={bento ? `--s4: ${s4[i]}; --s2: ${s2[i]}` : undefined}>
-        <dt>{term}</dt>
-        <dd>{parts(value).map((p, k) => (k % 2 ? <span class="nowrap">{p}</span> : p))}</dd>
-      </div>
-    ))
+    facts.map((fact, i) => {
+      const [term, value] = fact;
+      const link = fact.length === 3 ? fact[2] : undefined;
+      const text = parts(value).map((p, k) => (k % 2 ? <span class="nowrap">{p}</span> : p));
+      return (
+        <div class:list={{ wide: wide[i] }} style={bento ? `--s4: ${s4[i]}; --s2: ${s2[i]}` : undefined}>
+          <dt>{term}</dt>
+          <dd>
+            {link ? (
+              <a href={link.href} rel={link.rel}>
+                {link.icon && <Icon name={link.icon} class="fact-icon" />}
+                {text}
+              </a>
+            ) : (
+              text
+            )}
+          </dd>
+        </div>
+      );
+    })
   }
 </dl>
+
+<style>
+  /* Inline before the words (the global svg rule would put it on a line of its own) */
+  dd a :global(.fact-icon) {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.35em;
+    vertical-align: -0.15em;
+  }
+</style>

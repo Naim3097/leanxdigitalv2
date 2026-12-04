@@ -5,11 +5,14 @@ import neueMontreal500 from '../assets/fonts/neue-montreal-500.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Cta from '../components/Cta.astro';
-import { site, absoluteUrl } from '../data/site';
+import type { Invitation } from '../components/Footer.astro';
+import { site, absoluteUrl, pageRef, whatsappFor } from '../data/site';
 import { organization, website } from '../lib/schema';
 import { showDrafts } from '../lib/drafts';
 import { isPreview } from '../lib/deploy';
+import { showAssetMap, pageAssetMap, scriptJson } from '../lib/asset-map';
+// The brand asset map's overlay, inlined only when the map is on (previews and dev); never in production
+import assetMapScript from '../scripts/asset-map.js?raw';
 
 interface Props {
   title: string;
@@ -19,6 +22,10 @@ interface Props {
   schema?: Record<string, unknown>[];
   noindex?: boolean;
   cta?: boolean;
+  /** The footer's invitation in this page's own words: its title, text and buttons (Footer.astro). */
+  invitation?: Invitation;
+  /** The page ends on a dark section: the footer joins it (square top, the same black, its photo rising out of it). */
+  footerJoin?: boolean;
   /** WhatsApp link for this page's call to action and footer, pre-filled for the page's topic. */
   whatsapp?: string;
 }
@@ -31,7 +38,9 @@ const {
   schema = [],
   noindex = false,
   cta = true,
-  whatsapp = site.whatsapp,
+  invitation,
+  footerJoin = false,
+  whatsapp = whatsappFor(Astro.url.pathname),
 } = Astro.props;
 
 const canonical = absoluteUrl(Astro.url.pathname);
@@ -43,7 +52,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en-MY">
+<html lang="en-MY" data-ref={pageRef(Astro.url.pathname)} data-wa={site.phone.replace('+', '')}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -93,15 +102,19 @@ const jsonLd = {
     <meta name="geo.position" content={`${site.geo.lat};${site.geo.lng}`} />
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {/* Meta checks the home page for this code to keep the domain verified in Meta Business */}
+    {
+      site.metaDomainVerification && Astro.url.pathname === '/' && (
+        <meta name="facebook-domain-verification" content={site.metaDomainVerification} />
+      )
+    }
+    {/* Google Analytics, on the public domain only: a preview or the vercel.app address loads and sends nothing */}
     {
       site.ga4Id && (
-        <>
-          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}`} />
-          <script
-            is:inline
-            set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',${JSON.stringify(site.ga4Id)});`}
-          />
-        </>
+        <script
+          is:inline
+          set:html={`if(location.hostname===${JSON.stringify(new URL(site.url).hostname)}){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',${JSON.stringify(site.ga4Id)});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${JSON.stringify(site.ga4Id)});document.head.appendChild(s)}`}
+        />
       )
     }
   </head>
@@ -118,10 +131,22 @@ const jsonLd = {
     <main id="main">
       <slot />
     </main>
-    {cta && <Cta whatsapp={whatsapp} />}
-    <Footer whatsapp={whatsapp} />
+    <Footer whatsapp={whatsapp} cta={cta} invitation={invitation} join={footerJoin} />
     <script>
       import '../scripts/site.ts';
     </script>
+    {
+      showAssetMap && (
+        <>
+          <script
+            is:inline
+            type="application/json"
+            id="asset-map-data"
+            set:html={scriptJson(pageAssetMap(Astro.url.pathname, Astro.response.status === 404))}
+          />
+          <script is:inline set:html={assetMapScript} />
+        </>
+      )
+    }
   </body>
 </html>

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Label from '../components/Label.astro';
-import { site } from '../data/site';
+import Icon from '../components/Icon.astro';
+import { site, whatsappFor } from '../data/site';
 ---
 
 <Base
@@ -9,29 +9,31 @@ import { site } from '../data/site';
   description="This page does not exist on the Lean X Digital website."
   noindex
 >
-  <section class="page-head notfound">
-    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
-    <span class="big" aria-hidden="true">404</span>
+  <header class="page-head notfound">
     <div class="container">
-      <Label icon="search">404</Label>
+      <span class="big" aria-hidden="true">404</span>
       <h1>This page is out of stock.</h1>
       <p class="lede">
         Sorry, this page isn’t here. It may have moved when we rebuilt the site.
       </p>
       <div class="actions">
         <a class="btn btn-primary" href="/" data-magnetic>Home</a>
-        <a class="btn btn-secondary" href="/products/" data-magnetic>Products</a>
-        <a class="btn btn-secondary" href="/contact/" data-magnetic>Contact</a>
+        <a class="btn btn-secondary" href="/services/" data-magnetic>Services</a>
+        <a class="btn btn-secondary" href={whatsappFor(Astro.url.pathname)} data-magnetic>
+          <Icon name="whatsapp" />
+          WhatsApp us
+        </a>
       </div>
     </div>
-  </section>
+  </header>
 </Base>
 
 <style>
-  /* A centred hero like the page heads, tall enough to fill the first screen */
+  /* A centred head like the other pages', tall enough to fill the first screen. On phones the words start at the
+     top, so the buttons stay clear of the nav pill. */
   .notfound {
     display: grid;
-    align-items: center;
+    align-items: start;
     min-height: min(100vh, 56rem);
   }
 
@@ -41,27 +43,38 @@ import { site } from '../data/site';
     }
   }
 
-  .notfound h1 {
-    font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5rem);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+  /* From tablets up the words are centred in the space above the nav pill: the bottom padding is as tall as the
+     pill and its margin, so on short laptop screens the buttons stay clear of it */
+  @media (min-width: 48rem) {
+    .notfound {
+      align-items: center;
+      padding-bottom: 6.5rem;
+    }
   }
 
-  /* Oversized numerals behind the text, fading into the page */
+  /* One short line, so no 18ch cap: measured in the fallback font, the cap would wrap it while the web font
+     loads, and the buttons would jump */
+  .notfound h1 {
+    max-width: none;
+    font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5rem);
+  }
+
+  /* The numerals above the heading, in the flow, so they never sit under the text, the buttons or the nav pill.
+     Ink fading down into the page. They also scale with the window's height, so short laptop screens keep the
+     buttons in the first screen. */
   .big {
-    position: absolute;
-    left: 50%;
-    bottom: -0.16em;
-    font-size: clamp(11rem, 6rem + 26vw, 30rem);
+    display: block;
+    margin-bottom: -0.25rem;
+    /* Room for the tight tracking's last letter */
+    padding-right: 0.06em;
+    font-size: clamp(7rem, min(3rem + 16vw, 30vh), 17rem);
     font-weight: 500;
-    line-height: 1;
+    line-height: 0.8;
     letter-spacing: -0.06em;
-    white-space: nowrap;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.15) 75%, rgb(255 255 255 / 0));
+    background: linear-gradient(180deg, rgb(1 1 1 / 0.16), rgb(1 1 1 / 0.03) 90%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    transform: translateX(-50%);
     pointer-events: none;
     user-select: none;
   }
@@ -74,20 +87,45 @@ import { site } from '../data/site';
     @keyframes big-in {
       from {
         opacity: 0;
-        transform: translate(-50%, 0.12em);
+        transform: translateY(0.1em);
       }
     }
   }
 
-  /* Print would set the see-through numerals in solid black */
+  /* Shorter phones: smaller numerals and tighter spacing; under 700 px tall, no numerals. The three stacked
+     buttons keep clear of the nav pill. */
+  @media (max-width: 47.99rem) and (max-height: 47.5rem) {
+    .notfound .container {
+      gap: 1.25rem;
+    }
+
+    .big {
+      font-size: 5.5rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) and (max-height: 43.75rem) {
+    .big {
+      display: none;
+    }
+  }
+
+  /* Print and contrast themes would set the see-through numerals in solid black */
   @media (forced-colors: active), print {
     .big {
       display: none;
     }
   }
 
-  /* Short windows (landscape phones): start near the top with tighter spacing, so the three buttons clear
-     the nav pill */
+  /* Printed, the head is as tall as its words: no blank first page */
+  @media print {
+    .notfound {
+      min-height: 0;
+    }
+  }
+
+  /* Short windows (landscape phones): start near the top with tighter spacing and no numerals, so the three
+     buttons clear the nav pill */
   @media (max-height: 30rem) {
     .notfound {
       min-height: 0;
@@ -100,6 +138,10 @@ import { site } from '../data/site';
 
     .notfound h1 {
       font-size: min(2.5rem, 10vh);
+    }
+
+    .big {
+      display: none;
     }
   }
 </style>

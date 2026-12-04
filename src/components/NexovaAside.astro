@@ -1,0 +1,186 @@
+---
+// Nexova pointed to from another page, in one shape everywhere: a card with the words on the left and a photo in a
+// rounded 4:3 frame on the right (stacked on phones). The photo is the Nexova feature that fits the page
+// (data/visuals.ts: feature-content, feature-meta-ads, feature-seo, feature-inventory) or Nexova's own night picture.
+// The card is Nexova navy. A page that would end on it, just above the dark footer, takes tone="paper", the light
+// look of the home's path cards (paper, ink words), so the page ends in one dark block. Where the title is Nexova's
+// name alone, `logo` sets Nexova's own logo in its place (white on navy, blue on paper), and the button then says
+// what the visitor will find rather than the name again.
+import Label from './Label.astro';
+import Visual from './Visual.astro';
+import NexovaLogo from './NexovaLogo.astro';
+import Icon, { type IconName } from './Icon.astro';
+import type { VisualKey } from '../data/visuals';
+import { products } from '../data/products';
+
+interface Props {
+  /** The small line above the title. */
+  label?: string;
+  labelIcon?: IconName;
+  title: string;
+  /** h2 when the card is a section of its own, h3 inside one. */
+  titleTag?: 'h2' | 'h3';
+  titleId?: string;
+  text: string;
+  photo?: VisualKey;
+  /** The button; defaults to Nexova's page. `icon` goes before its words (the WhatsApp glyph for a WhatsApp link). */
+  href?: string;
+  cta?: string;
+  rel?: string;
+  icon?: IconName;
+  /** navy: the dark card. paper: the light card, for the last block before the footer. */
+  tone?: 'navy' | 'paper';
+  /** Nexova's logo as the title, where the title is the name alone (the logo's alt is the title's words). */
+  logo?: boolean;
+}
+const nexova = products[0];
+const {
+  label = 'Prefer it automated?',
+  labelIcon = 'spark',
+  title,
+  titleTag = 'h2',
+  titleId,
+  text,
+  photo = 'ways-nexova',
+  href = `/products/${nexova.slug}/`,
+  cta,
+  rel,
+  icon,
+  tone = 'navy',
+  logo = false,
+} = Astro.props;
+const Title = titleTag;
+const dark = tone === 'navy';
+// The button never repeats the name the title above it already says (the logo, or "Nexova auto SEO")
+const button = cta ?? (logo || title.includes(nexova.name) ? 'See how it works' : `See ${nexova.name}`);
+---
+
+<section
+  class:list={['nexova-aside', dark ? 'on-dark' : 'is-paper']}
+  data-surface={dark ? 'dark' : undefined}
+  aria-labelledby={titleId}
+  data-rise
+>
+  <div class="aside-copy">
+    <Label icon={labelIcon}>{label}</Label>
+    {
+      logo ? (
+        <Title id={titleId} class="aside-logo-title">
+          <NexovaLogo tone={dark ? 'white' : 'blue'} width={260} alt={title} class="aside-logo" />
+        </Title>
+      ) : (
+        <Title id={titleId} data-split={titleTag === 'h2' ? '' : undefined}>
+          {title}
+        </Title>
+      )
+    }
+    <p>{text}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={href} rel={rel} data-magnetic>
+        {icon && <Icon name={icon} />}
+        {button}
+      </a>
+      <slot name="actions" />
+    </div>
+  </div>
+  <div class="aside-photo" aria-hidden="true">
+    <Visual name={photo} widths={[400, 640, 900, 1200]} sizes="(min-width: 60rem) 34rem, 92vw" />
+  </div>
+</section>
+
+<style>
+  .nexova-aside {
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+    padding: clamp(1.5rem, 1rem + 3.5vw, 4.5rem);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(80% 90% at 100% 0%, rgb(40 70 140 / 0.45), transparent 70%),
+      linear-gradient(160deg, #0b1220, #05070d);
+    color: var(--on-dark);
+  }
+
+  /* Paper: the light cards of the home's path. Same shape, columns and photo; ink words, the ink button. */
+  .nexova-aside.is-paper {
+    background: var(--paper);
+    color: var(--text);
+  }
+
+  @media (min-width: 60rem) {
+    .nexova-aside {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+
+  .aside-copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .aside-copy :global(.label),
+  .aside-copy :global(.label .label-icon) {
+    color: var(--on-dark);
+  }
+
+  .aside-copy :is(h2, h3) {
+    color: var(--on-dark);
+    font-size: var(--fs-h2);
+  }
+
+  .aside-copy h3 {
+    font-size: var(--fs-h3);
+  }
+
+  /* Nexova's logo standing as the title, about as tall as a line of the title it replaces (as on the home page's
+     Two ways card) */
+  .aside-logo-title :global(.aside-logo) {
+    height: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+  }
+
+  .aside-copy p {
+    max-width: 34rem;
+    color: var(--on-dark-2);
+  }
+
+  .is-paper .aside-copy :global(.label) {
+    color: var(--text-2);
+  }
+
+  .is-paper .aside-copy :global(.label .label-icon),
+  .is-paper .aside-copy :is(h2, h3) {
+    color: var(--ink);
+  }
+
+  .is-paper .aside-copy p {
+    color: var(--text-2);
+  }
+
+  .aside-copy .actions {
+    margin-top: 0.5rem;
+  }
+
+  /* A step less round than the card, at every width (the card's radius shrinks on tablets and phones) */
+  .aside-photo {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: min(var(--radius-l), calc(var(--radius-xl) - 0.5rem));
+    background: #0e1524;
+  }
+
+  .is-paper .aside-photo {
+    background: var(--page-alt);
+  }
+
+  @media print {
+    .nexova-aside {
+      background: none;
+    }
+
+    .aside-photo {
+      display: none;
+    }
+  }
+</style>

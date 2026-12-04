@@ -1,0 +1,901 @@
+---
+// Paid advertising, shown rather than told, in three parts:
+// 1. The search and the scroll: a Google results page with the ad on top beside an Instagram feed with a sponsored
+//    post, each above what the platform is (the service's three explainers, word for word).
+// 2. From the ad to the sale: one ad's path in four stages, each a small drawn interface beside the include it stands
+//    for; the other includes follow as a short list. Every include appears, name and text word for word.
+// 3. What your ads bring in: a report drawn with sample figures, marked as samples on the sheet itself. The service
+//    promises to show what each campaign brings in (its last step), not a schedule, so the copy names no cadence.
+// The drawings (Ads*.astro) use neutral placeholders and keep their words out of the page's text. The one real piece
+// is the ad in the phone, a client's, shown in previews only until the client agrees (data/clients.ts).
+import { Picture } from 'astro:assets';
+import type { Service } from '../../data/services';
+import Label from '../Label.astro';
+import Icon, { type IconName } from '../Icon.astro';
+import Visual from '../Visual.astro';
+import DraftNote from '../DraftNote.astro';
+import PhoneFrame from '../mock/PhoneFrame.astro';
+import BrowserFrame from '../mock/BrowserFrame.astro';
+import AdsSerp from './AdsSerp.astro';
+import AdsFeedPost from './AdsFeedPost.astro';
+import AdsPathArt, { type AdsArtKind } from './AdsPathArt.astro';
+import AdsReport from './AdsReport.astro';
+import { visibleClients } from '../../data/clients';
+import { workImage, hasWorkImage } from '../../lib/client-images';
+import { showDrafts } from '../../lib/drafts';
+
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+
+// Which platform, then each platform. Any explainer added later is listed after them.
+const [choose, google, meta, ...moreSections] = s.sections;
+
+// Four includes are stages on one ad's path to a sale, in this order; the rest apply to every account. An include
+// with a new name falls into the list, so every one of them always shows.
+const stageOf: Record<string, { kind: AdsArtKind; ask: string }> = {
+  Targeting: { kind: 'targeting', ask: 'Who sees it' },
+  'Ad copy and creative': { kind: 'creative', ask: 'What it says' },
+  'Landing pages and funnel': { kind: 'landing', ask: 'Where it leads' },
+  'Analytics and tracking': { kind: 'tracking', ask: 'What gets counted' },
+};
+const stages = s.includes.filter(([name]) => stageOf[name]).map(([name, text]) => ({ name, text, ...stageOf[name] }));
+const others = s.includes.filter(([name]) => !stageOf[name]);
+const otherIcon: Record<string, IconName> = {
+  'Campaign setup': 'layers',
+  'Keyword research': 'search',
+  'Bidding and budget': 'tag',
+};
+
+// The ad in the phone: a real Meta ad from a client we run ads for, in previews only until the client agrees
+// (visibleClients is empty on the live site, where a square stand-in creative with no words takes its place).
+// First that is available wins. Add only pieces the client data calls an ad: the frame says "Sponsored" and the
+// caption "a Meta ad we made". One X Transmission's samples are listed as posts, so they wait for confirmation.
+const adPicks: [string, string][] = [['jv-auto-lube', 'jv-auto-lube/3.jpg']];
+const ad = adPicks
+  .map(([slug, file]) => {
+    const client = visibleClients.find((c) => c.slug === slug && c.services.includes(s.slug));
+    const sample = client?.samples.find((p) => p.file === file);
+    return client && sample && hasWorkImage(sample.file) ? { client, sample } : undefined;
+  })
+  .find((a) => a !== undefined);
+const Stage = ad ? 'figure' : 'div';
+// The phone's screen is 94% of its width (--ads-phone-w below)
+const adSizes = '(min-width: 80rem) 16.25rem, (min-width: 64rem) 14.5rem, (min-width: 48rem) 15rem, 14rem';
+
+// The report's figures are samples, marked "Sample figures" on the sheet. Replace them with a real, anonymised
+// report once a client agrees. Leads: 168 in all (89 from Google Ads, 79 from Meta ads), so RM 25 a lead.
+const kpis: { label: string; value: string; icon: IconName; means: string }[] = [
+  { label: 'Ad spend', value: 'RM 4,200', icon: 'card', means: 'What went to Google and Meta.' },
+  { label: 'Leads', value: '168', icon: 'users', means: 'Enquiries from your ads, by form or WhatsApp.' },
+  { label: 'Cost per lead', value: 'RM 25', icon: 'tag', means: 'Ad spend divided by leads.' },
+  { label: 'WhatsApp chats', value: '112', icon: 'whatsapp', means: 'Leads that started as a WhatsApp chat.' },
+];
+const weeks: [number, number][] = [
+  [19, 15],
+  [21, 18],
+  [23, 21],
+  [26, 25],
+];
+---
+
+<section class="section section-white ads-platforms" aria-labelledby="ads-platforms-title">
+  <div class="container">
+    {
+      choose && (
+        <div class="ads-head">
+          <div class="ads-head-title">
+            <Label icon="megaphone">The search and the scroll</Label>
+            <h2 id="ads-platforms-title" data-split>
+              {choose.title}
+            </h2>
+          </div>
+          <div class="ads-head-text">
+            {choose.body.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    <div class="ads-duo">
+      <div class="ads-platform">
+        <div class="ads-stage ads-stage-search" aria-hidden="true" data-rise>
+          <div class="ads-device ads-device-browser">
+            <BrowserFrame url="google.com">
+              <AdsSerp />
+            </BrowserFrame>
+          </div>
+        </div>
+        <div class="ads-platform-copy">
+          <Label icon="search">The search</Label>
+          {
+            google && (
+              <>
+                <h3>{google.title}</h3>
+                {google.body.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="ads-platform ads-platform-scroll">
+        <Stage class="ads-stage ads-stage-scroll" aria-hidden={ad ? undefined : 'true'} data-rise>
+          <div class="ads-device ads-device-phone">
+            <PhoneFrame style="--w: var(--ads-phone-w)">
+              <AdsFeedPost>
+                {
+                  ad ? (
+                    <Picture
+                      src={workImage(ad.sample.file)}
+                      alt={ad.sample.alt}
+                      formats={['avif', 'webp']}
+                      widths={[280, 420, 560]}
+                      sizes={adSizes}
+                    />
+                  ) : (
+                    <Visual name="ads-feed-creative" widths={[280, 420, 560]} sizes={adSizes} />
+                  )
+                }
+              </AdsFeedPost>
+            </PhoneFrame>
+          </div>
+          {ad && <figcaption class="ads-caption">In the phone: a Meta ad we made for {ad.client.client}.</figcaption>}
+        </Stage>
+        <div class="ads-platform-copy">
+          <Label icon="users">The scroll</Label>
+          {
+            meta && (
+              <>
+                <h3>{meta.title}</h3>
+                {meta.body.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </>
+            )
+          }
+          {
+            ad && showDrafts && (
+              <div class="ads-note">
+                <DraftNote>
+                  <p>
+                    The ad in the phone is {ad.client.client}’s. Client work shows in previews only until each client
+                    agrees; until then the live site shows a stock photo in its place.
+                  </p>
+                </DraftNote>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    {
+      moreSections.map((m) => (
+        <div class="ads-more">
+          <h3>{m.title}</h3>
+          {m.body.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<section class="section ads-route" aria-labelledby="ads-route-title">
+  <div class="container">
+    <div class="intro">
+      <Label icon="route">{s.includesTitle}</Label>
+      <h2 id="ads-route-title" data-split>From the ad to the sale</h2>
+      <p>Who sees the ad, what it says, where it leads and what gets counted.</p>
+    </div>
+
+    <ol class="ads-path">
+      {
+        stages.map((st, i) => (
+          <li class="ads-step" style={`--i: ${i}`}>
+            <div class="ads-step-art" aria-hidden="true">
+              <AdsPathArt kind={st.kind} />
+            </div>
+            <div class="ads-step-copy">
+              <p class="eyebrow">
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')} · </span>
+                {st.ask}
+              </p>
+              <h3>{st.name}</h3>
+              <p>{st.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      others.length > 0 && (
+        <div class="ads-also">
+          <h3>Also in every account</h3>
+          <ul>
+            {others.map(([name, text]) => (
+              <li>
+                <span class="icon-tile">
+                  <Icon name={otherIcon[name] ?? 'check'} />
+                </span>
+                <div>
+                  <p class="ads-also-name">{name}</p>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<section class="section section-dark ads-results" data-surface="dark" aria-labelledby="ads-results-title">
+  <div class="container ads-results-grid">
+    <div class="ads-results-copy">
+      <Label icon="chart">Reporting</Label>
+      <h2 id="ads-results-title" data-split>What your ads bring in</h2>
+      <p class="ads-results-lede">For each campaign, you see what comes back.</p>
+      <dl class="ads-measures">
+        {
+          kpis.map((k) => (
+            <div>
+              <dt>{k.label}</dt>
+              <dd>{k.means}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="ads-results-sheet" data-surface="light">
+      <div class="ads-sheet" aria-hidden="true" data-rise>
+        <AdsReport kpis={kpis} weeks={weeks} />
+      </div>
+      {
+        showDrafts && (
+          <DraftNote>
+            <p>
+              The figures in this report are samples. Replace them with a real report, anonymised, once a client
+              agrees.
+            </p>
+          </DraftNote>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ==========================================================================
+     1. The search and the scroll (white)
+     ========================================================================== */
+  .ads-head {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .ads-head-title {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .ads-head-text {
+    display: grid;
+    gap: 1rem;
+    max-width: var(--measure-2);
+    color: var(--text-2);
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+  }
+
+  .ads-head-text p + p,
+  .ads-platform-copy p + p,
+  .ads-step-copy p + p,
+  .ads-also p + p,
+  .ads-more p + p {
+    margin-top: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .ads-head {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: end;
+      column-gap: clamp(3rem, 8vw, 8rem);
+    }
+
+    .ads-head-text {
+      justify-self: end;
+    }
+  }
+
+  .ads-duo {
+    display: grid;
+    gap: clamp(3.5rem, 2.5rem + 4vw, 5rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .ads-platform {
+    display: grid;
+    align-content: start;
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    min-width: 0;
+  }
+
+  /* Tablets: the phone is narrow, so its words sit beside it */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .ads-platform-scroll {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(2rem, 4vw, 3rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .ads-duo {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      column-gap: clamp(1rem, 2vw, 2rem);
+    }
+
+    /* Both stages take the taller one's height, and the words under them start on one line */
+    @supports (grid-template-rows: subgrid) {
+      .ads-duo {
+        grid-template-rows: auto auto;
+        row-gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+      }
+
+      .ads-platform {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+      }
+    }
+  }
+
+  /* The stage: a neutral plate around each device, lit softly from above, as on the Creative wall
+     (CreativeShowcase.astro) */
+  .ads-stage {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1.25rem;
+    margin: 0;
+    padding: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: radial-gradient(120% 85% at 50% 0%, #fff, var(--page-alt) 72%);
+  }
+
+  .ads-device-browser {
+    width: 100%;
+    max-width: 40rem;
+  }
+
+  .ads-device-phone {
+    --ads-phone-w: 15rem;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .ads-device-phone {
+      --ads-phone-w: 16rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .ads-device-phone {
+      --ads-phone-w: 15.5rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .ads-device-phone {
+      --ads-phone-w: 17.25rem;
+    }
+  }
+
+  .ads-caption {
+    color: var(--text-2);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .ads-platform-copy {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.75rem;
+    max-width: 38rem;
+  }
+
+  .ads-platform-copy h3 {
+    margin-top: 0.25rem;
+  }
+
+  .ads-platform-copy p:not(.label) {
+    color: var(--text-2);
+  }
+
+  .ads-note {
+    justify-self: stretch;
+    margin-top: 0.75rem;
+  }
+
+  .ads-more {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 38rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .ads-more p {
+    color: var(--text-2);
+  }
+
+  /* ==========================================================================
+     2. From the ad to the sale (page colour)
+     ========================================================================== */
+  .ads-path {
+    --path-gap: 2.75rem;
+    --rail: 0.6rem;
+    --node-y: 1.6rem;
+    position: relative;
+    display: grid;
+    gap: var(--path-gap);
+    padding-left: 2.25rem;
+  }
+
+  .ads-step {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .ads-step-art {
+    position: relative;
+    max-width: 24rem;
+    aspect-ratio: 10 / 9;
+  }
+
+  .ads-step-copy {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.5rem;
+  }
+
+  .ads-step-copy .eyebrow {
+    margin-bottom: 0.25rem;
+  }
+
+  .ads-step-copy p:not(.eyebrow) {
+    color: var(--text-2);
+  }
+
+  /* Phones and tablets: the stages hang off a line on the left, a node at each */
+  .ads-step:not(:last-child)::before,
+  .ads-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: var(--node-y);
+    bottom: calc(-1 * (var(--path-gap) + var(--node-y)));
+    left: calc(var(--rail) - 2.25rem - 0.5px);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .ads-step:not(:last-child)::after {
+    background: linear-gradient(var(--spectrum-1), var(--spectrum-2));
+    transform-origin: 50% 0;
+  }
+
+  .ads-step-art::before,
+  .ads-step-art::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--node-y) - 0.4375rem);
+    left: calc(var(--rail) - 2.25rem - 0.4375rem);
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid #d7d9de;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .ads-step-art::after {
+    border: 0;
+    background: var(--ink);
+    transform: scale(0.43);
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .ads-step {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(1.5rem, 4vw, 2.5rem);
+    }
+  }
+
+  /* Laptops and up: the four stages in a row, each card linked to the next */
+  @media (min-width: 64rem) {
+    .ads-path {
+      --path-gap: clamp(1.75rem, 0.5rem + 2vw, 2.5rem);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--path-gap);
+      padding-left: 0;
+    }
+
+    @supports (grid-template-rows: subgrid) {
+      .ads-path {
+        grid-template-rows: auto auto;
+        row-gap: 1.75rem;
+      }
+
+      .ads-step {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+      }
+    }
+
+    .ads-step:not(:last-child)::before,
+    .ads-step:not(:last-child)::after {
+      content: none;
+    }
+
+    .ads-step-art {
+      max-width: none;
+    }
+
+    .ads-step-art::before,
+    .ads-step-art::after {
+      content: none;
+    }
+
+    .ads-step:not(:last-child) .ads-step-art::before,
+    .ads-step:not(:last-child) .ads-step-art::after {
+      content: '';
+      top: 50%;
+      left: 100%;
+      width: var(--path-gap);
+      height: 1px;
+      border: 0;
+      border-radius: 0;
+      background: rgb(1 1 1 / 0.16);
+      transform: none;
+    }
+
+    .ads-step:not(:last-child) .ads-step-art::after {
+      background: linear-gradient(90deg, var(--spectrum-1), var(--spectrum-2));
+      transform-origin: 0 50%;
+    }
+  }
+
+  /* The other includes, as one short list under the path */
+  .ads-also {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    padding-top: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .ads-also ul {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .ads-also li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .ads-also li > div {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 0.125rem;
+  }
+
+  .ads-also-name {
+    color: var(--ink);
+    font-size: var(--fs-large);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .ads-also li p:not(.ads-also-name) {
+    color: var(--text-2);
+  }
+
+  .ads-also .icon-tile {
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line-soft);
+  }
+
+  @media (min-width: 48rem) {
+    .ads-also ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .ads-also li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Wide screens: the title in its own column, each icon beside its name */
+  @media (min-width: 80rem) {
+    .ads-also {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .ads-also h3 {
+      padding-top: 0.6rem;
+    }
+
+    .ads-also li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  /* ==========================================================================
+     3. What your ads bring in (dark)
+     ========================================================================== */
+  .ads-results-grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .ads-results-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
+  }
+
+  .ads-results-copy {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .ads-results-lede {
+    max-width: var(--measure-1);
+    color: var(--on-dark-2);
+    font-size: var(--fs-large);
+    letter-spacing: 0;
+  }
+
+  .ads-measures {
+    width: 100%;
+    max-width: 34rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .ads-measures div {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--dark-line);
+  }
+
+  @media (min-width: 48rem) {
+    .ads-measures div {
+      grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+    }
+  }
+
+  /* Laptops: the words share the row with the sheet */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .ads-measures div {
+      grid-template-columns: minmax(0, 8.75rem) minmax(0, 1fr);
+    }
+  }
+
+  .ads-measures dt {
+    color: var(--on-dark);
+    font-weight: 500;
+  }
+
+  .ads-measures dd {
+    color: var(--on-dark-2);
+  }
+
+  /* The sheet, on the plain dark band. It lines up with the words above it, and beside them with the right edge,
+     like the stages and the path above. */
+  .ads-results-sheet {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 46rem;
+    justify-self: start;
+  }
+
+  @media (min-width: 64rem) {
+    .ads-results-sheet {
+      justify-self: end;
+    }
+  }
+
+  /* ==========================================================================
+     Motion: the finished page above, animated only where it is welcome
+     ========================================================================== */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* 1. The devices drift up a touch as their stage crosses the screen */
+      .ads-stage {
+        view-timeline-name: --ads-stage;
+      }
+
+      @media (min-width: 48rem) {
+        .ads-device {
+          animation: ads-drift linear both;
+          animation-timeline: --ads-stage;
+          animation-range: cover 0% cover 100%;
+        }
+      }
+
+      @keyframes ads-drift {
+        from {
+          transform: translateY(0.75rem);
+        }
+
+        to {
+          transform: translateY(-0.75rem);
+        }
+      }
+
+      /* 2. The path: stage by stage, each card's own detail after it (AdsPathArt.astro reads --ads-tl and the
+            range), and the line drawing on to the next */
+      .ads-step-art,
+      .ads-step-copy {
+        animation: ads-step-in linear both;
+      }
+
+      @keyframes ads-step-in {
+        from {
+          opacity: 0;
+          transform: translateY(2rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes ads-grow-y {
+        from {
+          transform: scaleY(0);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes ads-grow-x {
+        from {
+          transform: scaleX(0);
+        }
+
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes ads-node {
+        from {
+          transform: scale(0);
+        }
+
+        to {
+          transform: scale(0.43);
+        }
+      }
+
+      /* Phones and tablets: each stage plays as it comes up the screen, and the line fills down to the next */
+      @media (max-width: 63.99rem) {
+        .ads-step {
+          view-timeline-name: --ads-step;
+          --ads-tl: --ads-step;
+          --ads-r0: 16%;
+          --ads-r1: 34%;
+        }
+
+        .ads-step-art,
+        .ads-step-copy {
+          animation-timeline: --ads-step;
+          animation-range: cover 2% cover 20%;
+        }
+
+        .ads-step-copy {
+          animation-range: cover 6% cover 24%;
+        }
+
+        .ads-step-art::after {
+          animation: ads-node linear both;
+          animation-timeline: --ads-step;
+          animation-range: cover 14% cover 22%;
+        }
+
+        .ads-step:not(:last-child)::after {
+          animation: ads-grow-y linear both;
+          animation-timeline: --ads-step;
+          animation-range: cover 28% cover 64%;
+        }
+      }
+
+      /* Laptops and up: the row plays left to right on one timeline, the path's own */
+      @media (min-width: 64rem) {
+        .ads-path {
+          view-timeline-name: --ads-path;
+        }
+
+        .ads-step {
+          --ads-tl: --ads-path;
+          --ads-r0: calc(13% + 6% * var(--i));
+          --ads-r1: calc(25% + 6% * var(--i));
+        }
+
+        .ads-step-art,
+        .ads-step-copy {
+          animation-timeline: --ads-path;
+          animation-range: cover calc(5% + 6% * var(--i)) cover calc(18% + 6% * var(--i));
+        }
+
+        .ads-step-copy {
+          animation-range: cover calc(8% + 6% * var(--i)) cover calc(21% + 6% * var(--i));
+        }
+
+        .ads-step:not(:last-child) .ads-step-art::after {
+          animation: ads-grow-x linear both;
+          animation-timeline: --ads-path;
+          animation-range: cover calc(15% + 6% * var(--i)) cover calc(23% + 6% * var(--i));
+        }
+      }
+    }
+  }
+
+  @media print {
+    .ads-stage,
+    .ads-step-art,
+    .ads-results-sheet {
+      display: none;
+    }
+
+    /* With the drawings gone, the words take the full width */
+    .ads-platform-scroll,
+    .ads-step {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ads-path {
+      padding-left: 0;
+    }
+
+    /* The rail's lines (as specific as the rules that draw them) */
+    .ads-step:not(:last-child)::before,
+    .ads-step:not(:last-child)::after {
+      content: none;
+    }
+  }
+</style>

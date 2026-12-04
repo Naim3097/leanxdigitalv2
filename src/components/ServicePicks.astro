@@ -1,0 +1,173 @@
+---
+// Services as compact photo cards, for "other services" and short lists of services on inner pages. The same
+// photos as the full service cards on the home page and /services/ (data/visuals.ts), with the words at each
+// card's foot on a dark fade that belongs to the words (so it covers them however they wrap).
+import Visual from './Visual.astro';
+import { services } from '../data/services';
+import { serviceVisual, visuals, type VisualKey } from '../data/visuals';
+import { visualImage } from '../lib/visual-images';
+
+interface Props {
+  /** Leave this service out (the page's own). */
+  exclude?: string;
+  titleTag?: 'h2' | 'h3';
+}
+const { exclude, titleTag = 'h3' } = Astro.props;
+const Title = titleTag;
+const list = services.filter((s) => s.slug !== exclude);
+
+// The cards sit side by side from 48rem when there are three, from 45rem otherwise (the grid below).
+const row = list.length === 3 ? 48 : 45;
+// The photo covers its card, so it is drawn at the card's height (its min-height below) times the photo's own
+// width-to-height ratio, except where a stacked card is wider than that: then at the card's width.
+const photoSizes = (key: VisualKey) => {
+  const image = visualImage(visuals[key].file);
+  const r = (n: number) => +((n * image.width) / image.height).toFixed(1);
+  return [
+    `(min-width: 110rem) ${r(27)}rem`,
+    `(min-width: ${row}rem) calc(${r(16)}rem + ${r(10)}vw)`,
+    `(min-width: ${r(20) + 2}rem) calc(100vw - 2rem)`,
+    `${r(20)}rem`,
+  ].join(', ');
+};
+---
+
+<ul class:list={['picks', `picks-${list.length}`]} role="list">
+  {
+    list.map((s) => {
+      const photo = serviceVisual(s.slug);
+      return (
+        <li class="pick">
+          <a href={`/services/${s.slug}/`}>
+            {photo && (
+              <span class="pick-photo" aria-hidden="true">
+                <Visual name={photo} widths={[480, 640, 960, 1280]} sizes={photoSizes(photo)} quality={50} />
+              </span>
+            )}
+            <span class="pick-copy">
+              <span class="pick-cat">{s.category}</span>
+              <Title class="pick-name">{s.name}</Title>
+              <span class="pick-text">{s.summary}</span>
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .picks {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Four: two by two, then one row from 64rem. Three: one row from 48rem, never two and a stretched third; under
+     that, three columns are too narrow for the words, so the cards stay stacked as on phones. */
+  @media (min-width: 45rem) {
+    .picks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .picks-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .picks-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .picks-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .pick a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: end;
+    min-height: clamp(20rem, 16rem + 10vw, 27rem);
+    padding: 1.5rem 1.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, #15181d, #0b0d10);
+    color: var(--on-dark);
+  }
+
+  .pick-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .pick-copy {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* The fade starts 6 rem above the words and is full from the first line down */
+  .pick-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -6rem -1.25rem -1.5rem;
+    background: linear-gradient(to bottom, rgb(1 1 1 / 0), rgb(1 1 1 / 0.76) 6rem, rgb(1 1 1 / 0.9));
+    pointer-events: none;
+  }
+
+  .pick-cat {
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.84);
+  }
+
+  .pick-name {
+    color: var(--on-dark);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .pick-text {
+    max-width: 34ch;
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  .pick a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .pick-photo {
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .pick a:hover .pick-photo {
+      transform: scale(1.04);
+    }
+  }
+
+  @media print {
+    .pick-photo,
+    .pick-copy::before {
+      display: none;
+    }
+
+    .pick a {
+      min-height: 0;
+    }
+  }
+</style>

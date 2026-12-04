@@ -1,0 +1,668 @@
+---
+// One service's page, the same for every service. The service's own story (components/services/) comes in as the
+// slot: each service with a story has a route of its own (pages/services/seo.astro and the others) that imports only
+// that story, so a page carries only its own story's styles. pages/services/[slug].astro serves the rest.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Facts from '../Facts.astro';
+import FaqBlock from '../FaqBlock.astro';
+import RowList from '../RowList.astro';
+import Icon from '../Icon.astro';
+import Label from '../Label.astro';
+import Visual from '../Visual.astro';
+import DraftNote from '../DraftNote.astro';
+import ServicePicks from '../ServicePicks.astro';
+import NexovaAside from '../NexovaAside.astro';
+import { site, formatDate, pageTitle } from '../../data/site';
+import { whatsappUrl, type Service } from '../../data/services';
+import { products } from '../../data/products';
+import { serviceVisual, type VisualKey } from '../../data/visuals';
+import { webPage, breadcrumbs, serviceNodes, faqPage, serviceId } from '../../lib/schema';
+import { workRows } from '../../lib/rows';
+import { lcFirst, countWord } from '../../lib/text';
+import { showDrafts } from '../../lib/drafts';
+import { serviceIcons } from '../../lib/icons';
+import { visibleCaseStudies } from '../../data/work';
+import { priceReferences } from '../../data/review';
+
+interface Props {
+  service: Service;
+}
+
+const { service: s } = Astro.props;
+const path = `/services/${s.slug}/`;
+const title = pageTitle(s.seoTitle);
+const crumbs: [string, string][] = [
+  ['Home', '/'],
+  ['Services', '/services/'],
+  [s.name, path],
+];
+const nexova = products[0];
+const image = `/og/${s.slug}.png`;
+const related = visibleCaseStudies.filter((c) => c.services.includes(s.slug));
+const quote = related.find((c) => c.quote)?.quote;
+
+const schema = [
+  webPage({
+    path,
+    title,
+    description: s.metaDescription,
+    updated: s.updated,
+    hasBreadcrumb: true,
+    about: serviceId(s),
+    image,
+  }),
+  breadcrumbs(path, crumbs),
+  ...serviceNodes(s),
+  faqPage(path, s.faqs),
+];
+
+/* ---------- Presentation only: nothing below adds content ---------- */
+
+// The head is the same photo as this service's card on the home page and /services/, so the card a visitor
+// chose opens into its page. Each service then tells its own story (the slot), and the parts every service
+// shares (how it works, prices, the automated version, questions, key facts) follow in one style.
+const photo = serviceVisual(s.slug);
+
+// The audience line inks in word by word as it scrolls into view.
+const audienceWords = s.audience.split(' ');
+
+// "Four steps", counted from the data.
+const stepWord = countWord(s.steps.length);
+const stepCount = stepWord.charAt(0).toUpperCase() + stepWord.slice(1);
+
+// The Nexova feature that does this service's work on its own, with the same photo as its tab on the home page
+const autoVisual: Partial<Record<string, VisualKey>> = {
+  'creative-agency': 'feature-content',
+  'paid-advertising': 'feature-meta-ads',
+  seo: 'feature-seo',
+};
+const autoPhoto = autoVisual[s.slug];
+
+// Key facts as a bento grid (Facts.astro fills the last row).
+const facts: [string, string][] = [...s.facts, ['Run by', site.name]];
+const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
+---
+
+<Base
+  title={title}
+  description={s.metaDescription}
+  image={image}
+  imageAlt={`${s.name}, a service by ${site.name}`}
+  schema={schema}
+  whatsapp={whatsappUrl(s)}
+>
+  <article>
+    <header class="page-head service-head">
+      <div class="container service-crumbs">
+        <Breadcrumbs items={crumbs} />
+      </div>
+      <div class="container">
+        <div class="service-hero on-dark" data-surface="dark">
+          {/* On a phone held upright the photo is a band across the top 62% of the card (its height is set below),
+              about as tall as wide, so the 3:2 photo is drawn 1.5 times as wide as the band is tall. Under the fade
+              0.8 of that is enough, as for the site's other photos, so the file is asked for at 0.75 of the card's
+              height. */}
+          {
+            photo && (
+              <div class="service-hero-photo" aria-hidden="true">
+                <Visual
+                  name={photo}
+                  widths={[640, 960, 1280, 1600, 2000, 2400]}
+                  sizes="(max-width: 47.99rem) and (orientation: portrait) calc((100vh - 14.5rem) * 0.75), (min-width: 91.25rem) 88rem, 96vw"
+                  quality={50}
+                  loading="eager"
+                />
+              </div>
+            )
+          }
+          <div class="service-hero-copy">
+            <Label icon={serviceIcons[s.slug] ?? 'layers'} class="service-hero-label">Service · {s.category}</Label>
+            <h1>{s.name}</h1>
+            <p class="lede">{s.definition}</p>
+            <div class="actions head-actions">
+              <a class="btn btn-primary" href={whatsappUrl(s)} data-magnetic>
+                <Icon name="whatsapp" />
+                WhatsApp us
+              </a>
+              <a class="btn btn-secondary" href="#deliverables">
+                See what we deliver
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section-s for" aria-labelledby="for-title">
+      <div class="container for-inner">
+        <Label as="h2" id="for-title" icon="users">Who it’s for</Label>
+        <p class="for-text" style={`--n: ${audienceWords.length}`}>
+          {
+            audienceWords.map((w, i) => (
+              <>
+                <span class="w" style={`--i: ${i}`}>
+                  {w}
+                </span>{' '}
+              </>
+            ))
+          }
+        </p>
+      </div>
+    </section>
+
+    <div id="deliverables" class="deliverables">
+      {/* A service without a story of its own lists what it includes and explains, plainly, until it has one */}
+      <slot>
+        <section class="section" aria-labelledby="includes-title">
+          <div class="container duo">
+            <h2 id="includes-title" data-split>
+              {s.includesTitle}
+            </h2>
+            <Facts facts={s.includes} />
+          </div>
+        </section>
+        {
+          s.sections.map((sec, i) => (
+            <section class="section section-s" aria-labelledby={`explain-${i + 1}`}>
+              <div class="container duo">
+                <h2 id={`explain-${i + 1}`}>{sec.title}</h2>
+                <div>
+                  {sec.body.map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ))
+        }
+      </slot>
+    </div>
+
+    <section class="section section-white" aria-labelledby="steps-title">
+      <div class="container duo how">
+        <div class="how-head">
+          <Label icon="route">{stepCount} steps</Label>
+          <h2 id="steps-title" data-split>{s.stepsTitle}</h2>
+          <a class="btn btn-primary" href={whatsappUrl(s)} data-magnetic>
+            <Icon name="whatsapp" />
+            WhatsApp us
+          </a>
+        </div>
+        <ol class="process">
+          {
+            s.steps.map((step) => (
+              <li data-rise>
+                <p>{step}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    {
+      hasProof && (
+        <div class="section proof">
+          <div class="container">
+            {(s.pricing || showDrafts) && (
+              <section class="duo" aria-labelledby="price-title">
+                <h2 id="price-title" data-split>
+                  Prices
+                </h2>
+                <div class="price-block price-card" data-rise>
+                  <p class="eyebrow">Starting price</p>
+                  {s.pricing ? (
+                    <>
+                      <p class="price-figure">
+                        From {s.pricing.from} <small>a {s.pricing.per}</small>
+                      </p>
+                      <p class="price-asof">As of {s.pricing.asOf}</p>
+                      <p class="price-scope">We agree the exact scope and price with you before any work starts.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p class="price-figure">
+                        From <span class="placeholder">RM [amount]</span>{' '}
+                        <small>
+                          a <span class="placeholder">[month or project]</span>
+                        </small>
+                      </p>
+                      <p class="price-asof">
+                        As of <span class="placeholder">[month and year]</span>
+                      </p>
+                      <p class="price-scope">
+                        <span class="placeholder">[What the starting price covers.]</span>
+                      </p>
+                      <div class="proof-note">
+                        <DraftNote>
+                          <p>
+                            A starting price answers the first question most buyers ask, and gives search and AI answers
+                            a fact to quote. Your content guide asks for prices in RM with a date. If you publish one, the
+                            FAQ answer about cost changes too.
+                          </p>
+                          {priceReferences[s.slug] && (
+                            <p>
+                              For reference: {priceReferences[s.slug]} (competitors’ published prices, checked 4 November
+                              2026)
+                            </p>
+                          )}
+                        </DraftNote>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {related.length > 0 && (
+              <section class="duo" aria-labelledby="results-title">
+                <h2 id="results-title" data-split>
+                  Results for clients
+                </h2>
+                <div class="card proof-card results-card" data-rise>
+                  {related.some((c) => c.draft) && (
+                    <div class="results-note">
+                      <DraftNote>
+                        <p>
+                          Case studies tagged with this service appear here. The ones below are placeholders until you
+                          supply real results and the client agrees.
+                        </p>
+                      </DraftNote>
+                    </div>
+                  )}
+                  <RowList items={workRows(related)} />
+                  {quote && (
+                    <blockquote class="quote">
+                      <p>{quote.text}</p>
+                      <footer>
+                        {quote.name}, {quote.role}
+                      </footer>
+                    </blockquote>
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    {
+      s.automated && (
+        <div class="section section-s auto">
+          <div class="container">
+            <NexovaAside
+              title={`${nexova.name} ${s.automated.feature}`}
+              titleId="auto-title"
+              text={s.automated.text}
+              photo={autoPhoto}
+            />
+          </div>
+        </div>
+      )
+    }
+
+    <FaqBlock
+      faqs={s.faqs}
+      title={`Questions about ${lcFirst(s.name)}`}
+      id="faq-title"
+      whatsapp={whatsappUrl(s)}
+      openFirst
+    />
+
+    <aside class="section section-white key-facts" aria-labelledby="facts-title">
+      <div class="container">
+        <div class="intro">
+          <h2 id="facts-title" data-split>Key facts</h2>
+          <Label icon="clock">
+            Updated <time datetime={s.updated}>{formatDate(s.updated)}</time>
+          </Label>
+        </div>
+        <div class="facts-fill">
+          <Facts facts={facts} variant="bento" />
+        </div>
+      </div>
+    </aside>
+  </article>
+
+  <section class="section others" aria-labelledby="others-title">
+    <div class="container">
+      <div class="intro">
+        <h2 id="others-title" data-split>Other services</h2>
+        <p>
+          Also from {site.name}. Selling online? <a href={`/products/${nexova.slug}/`}>See {nexova.name}</a>.
+        </p>
+      </div>
+      <div class="others-picks">
+        <ServicePicks exclude={s.slug} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Head: the service's photo as a large card, the words at its foot ---------- */
+  .service-head {
+    padding: clamp(5.5rem, 4.5rem + 3vw, 7.5rem) 0 0;
+    background: var(--page);
+    text-align: left;
+  }
+
+  /* Block layout, at full width: the shared page head centres its items (justify-items), which Chrome now applies
+     to blocks too */
+  .service-head .container {
+    display: block;
+    justify-items: stretch;
+  }
+
+  .service-crumbs {
+    margin-bottom: 1rem;
+  }
+
+  .service-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: end;
+    min-height: clamp(34rem, 30rem + 14vw, 46rem);
+    padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, #15181d, #0b0d10);
+    color: var(--on-dark);
+  }
+
+  @media (min-height: 50rem) and (min-width: 48rem) {
+    .service-hero {
+      min-height: min(46rem, calc(100svh - 10rem));
+    }
+  }
+
+  /* Phones: the words take most of the card, so it grows to leave the photo a clear band above them, but only as
+     far as the screen allows: it never loads with a button under the nav pill */
+  @media (max-width: 47.99rem) {
+    .service-hero {
+      min-height: min(40rem, calc(100vh - 14.5rem));
+    }
+
+    @supports (min-height: 100svh) {
+      .service-hero {
+        min-height: min(40rem, calc(100svh - 14.5rem));
+      }
+
+      /* Previews: the draft bar above the page takes up to 4.25 rem of the screen */
+      :global(.has-draft-bar) .service-hero {
+        min-height: min(40rem, calc(100svh - 18.75rem));
+      }
+    }
+  }
+
+  /* Phones on their side are too short for the buttons above the nav pill: the card reaches just past the foot of
+     the screen, so the words start in the first screen and the buttons just below it */
+  @media (max-width: 47.99rem) and (max-height: 30rem) {
+    .service-hero,
+    :global(.has-draft-bar) .service-hero {
+      min-height: calc(100vh - 2.75rem);
+    }
+  }
+
+  .service-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* Phones held upright: the words fill the lower half of the card, so the photo is a band across its top, the
+     subject above the words, fading into the card's dark where they begin (as the footer's photo does on phones) */
+  @media (max-width: 47.99rem) and (orientation: portrait) {
+    .service-hero-photo {
+      inset: 0 0 auto;
+      height: 62%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+      mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    }
+  }
+
+  /* The left side, where the words sit, is a little darker from top to bottom */
+  .service-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(1 1 1 / 0.34), rgb(1 1 1 / 0) 65%);
+  }
+
+  .service-hero-copy {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    max-width: 44rem;
+  }
+
+  /* The fade belongs to the words: from 8 rem above the label, full from the first line down, and wider on the
+     left where the words are */
+  .service-hero-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8rem calc(-1 * clamp(1.5rem, 1rem + 3vw, 4rem)) calc(-1 * clamp(1.5rem, 1rem + 3vw, 4rem));
+    right: -50vw;
+    background: linear-gradient(to bottom, rgb(1 1 1 / 0), rgb(1 1 1 / 0.7) 8rem, rgb(1 1 1 / 0.84));
+    pointer-events: none;
+  }
+
+  .service-hero :global(.service-hero-label),
+  .service-hero :global(.service-hero-label .label-icon) {
+    color: var(--on-dark);
+  }
+
+  .service-hero h1 {
+    max-width: 16ch;
+    color: var(--on-dark);
+  }
+
+  .service-hero .lede {
+    max-width: 38rem;
+    color: rgb(255 255 255 / 0.88);
+    text-wrap: pretty;
+  }
+
+  .service-hero .actions {
+    justify-content: flex-start;
+    margin-top: 0.25rem;
+  }
+
+  /* Phones: "See what we deliver" is a text link under the button (the site's text link look, .link-arrow in
+     global.css), which keeps the card short enough to clear the nav pill */
+  @media (max-width: 30rem) {
+    .service-hero .head-actions .btn-secondary {
+      align-self: center;
+      min-height: 1.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      transition: opacity var(--fast);
+    }
+
+    .service-hero .head-actions .btn-secondary:hover {
+      background: none;
+      opacity: 0.68;
+    }
+  }
+
+  /* Short phones (up to 700 px tall): a little tighter, so the card still fits above the nav pill */
+  @media (max-width: 30rem) and (max-height: 43.75rem) {
+    .service-hero {
+      padding: 1.25rem;
+    }
+
+    .service-hero-copy {
+      gap: 1rem;
+    }
+
+    .service-hero .actions {
+      margin-top: 0;
+    }
+  }
+
+  /* ---------- Who it's for: the audience as a statement, inking in as it scrolls past ---------- */
+  .for {
+    background: var(--page);
+  }
+
+  .for-inner {
+    display: grid;
+    justify-items: start;
+    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+
+  .for-text {
+    max-width: 30ch;
+    color: var(--ink);
+    font-size: var(--fs-statement);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* ---------- How it works: sticky title and button, numbered steps ---------- */
+  .how-head {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .how-head .btn {
+    margin-top: 0.75rem;
+  }
+
+  .how .how-head h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .how .process li {
+    padding-bottom: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  }
+
+  .how .process li:last-child {
+    padding-bottom: 0;
+  }
+
+  .how .process p {
+    color: var(--ink);
+    font-size: var(--fs-large);
+  }
+
+  @media (min-width: 64rem) {
+    .how .process {
+      padding-top: 0.5rem;
+    }
+  }
+
+  /* ---------- Proof: a sticky title beside a card ---------- */
+  .proof .duo + .duo {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .proof-card {
+    gap: 1.25rem;
+  }
+
+  /* The price in the site's one price look (global.css, .price-block); its draft note sits a little below */
+  .proof-note {
+    justify-self: stretch;
+    margin-top: 0.75rem;
+  }
+
+  .proof-note,
+  .results-note {
+    align-self: stretch;
+  }
+
+  .results-card {
+    align-items: stretch;
+  }
+
+  /* Rows sit in a narrower column here: name above text, at every width */
+  .results-card :global(.rows a) {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-areas:
+      'num name'
+      'num text';
+    align-items: start;
+    column-gap: 1rem;
+    padding-block: 1.5rem;
+  }
+
+  .results-card :global(.rows .name) {
+    flex-direction: row;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .results-card .quote {
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+
+  /* ---------- What we deliver: the anchor lands below the top bar ---------- */
+  .deliverables {
+    scroll-margin-top: 4rem;
+  }
+
+  /* ---------- Other services: photo cards ---------- */
+  .others-picks {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  /* ---------- Motion ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* The page headline's spectrum sweep (global.css), in white on the photo */
+    .service-hero h1 {
+      background-image: linear-gradient(
+        100deg,
+        var(--on-dark) 0 40%,
+        var(--spectrum-1) 44%,
+        var(--spectrum-2) 48%,
+        var(--spectrum-3) 52%,
+        var(--spectrum-4) 56%,
+        var(--on-dark) 60% 100%
+      );
+    }
+
+    /* Words ink in as the statement crosses the screen */
+    @supports (animation-timeline: view()) {
+      .for-text {
+        view-timeline-name: --for;
+      }
+
+      .for-text .w {
+        opacity: 0.22;
+        animation: word-ink linear both;
+        animation-timeline: --for;
+        animation-range: cover calc(8% + 28% * var(--i) / var(--n)) cover calc(14% + 28% * var(--i) / var(--n));
+      }
+
+      @keyframes word-ink {
+        to {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  @media print {
+    .service-hero-photo,
+    .service-hero-copy::before {
+      display: none;
+    }
+
+    .service-hero,
+    :global(.has-draft-bar) .service-hero {
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,29 +1,102 @@
 ---
+import { Picture, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Label from '../../components/Label.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RowList from '../../components/RowList.astro';
 import DraftNote from '../../components/DraftNote.astro';
-import { pageTitle } from '../../data/site';
+import Icon from '../../components/Icon.astro';
+import ClientLoop from '../../components/ClientLoop.astro';
+import BrowserFrame from '../../components/mock/BrowserFrame.astro';
+import PhoneFrame from '../../components/mock/PhoneFrame.astro';
+import { pageTitle, whatsappFor } from '../../data/site';
 import { visibleCaseStudies, liveCaseStudies } from '../../data/work';
+import { visibleClients, liveClients, type ClientWork } from '../../data/clients';
+import { services } from '../../data/services';
+import { showDrafts } from '../../lib/drafts';
 import { webPage, breadcrumbs } from '../../lib/schema';
 import { workRows } from '../../lib/rows';
+import { workImage, hasWorkImage } from '../../lib/client-images';
 
-// /work/ is built only when there is a case study to show. In production that means one that is
-// no longer a draft, so the live site never shows an empty or placeholder page.
+// /work/ is built only when there is client work or a case study to show. In production that means a client
+// or a case study no longer marked draft, so the live site never shows an empty or placeholder page.
 export function getStaticPaths() {
-  return visibleCaseStudies.length > 0 ? [{ params: { page: undefined } }] : [];
+  return visibleClients.length + visibleCaseStudies.length > 0 ? [{ params: { page: undefined } }] : [];
 }
 
 const path = '/work/';
-const title = pageTitle('Client work and case studies');
+// The title names case studies only while there are some to show
+const title = pageTitle(visibleCaseStudies.length > 0 ? 'Client work and case studies' : 'Client work');
 const description =
-  'Case studies from Lean X Digital’s client work: what we did and what came of it, with numbers and dates. Each is published with the client’s permission.';
+  'What Lean X Digital’s team has done for clients across Malaysia: what each one needed and what we made, shown with their permission.';
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Work', path],
 ];
-const updated = visibleCaseStudies.map((c) => c.updated).sort().at(-1) ?? '';
+const live = liveClients.length + liveCaseStudies.length > 0;
+const updated = [...visibleClients, ...visibleCaseStudies].map((c) => c.updated).sort().at(-1) ?? '';
+const serviceName: Record<string, string> = Object.fromEntries(services.map((s) => [s.slug, s.name]));
+const draftClients = visibleClients.filter((c) => c.draft).length;
+
+/* ---------- Presentation only: nothing below adds content ---------- */
+
+// Each client with something to show gets a chapter: what they needed, what we delivered, then the work itself on
+// a panel in the client's own tone (data/clients.ts): their live site in a browser and on a phone, and their posts,
+// each opening full size. Clients with nothing to show yet are listed once, after the chapters.
+const site = (c: ClientWork) => {
+  const desktop = `sites/${c.slug}-desktop.jpg`;
+  const phone = `sites/${c.slug}-phone.jpg`;
+  return hasWorkImage(desktop) ? { desktop: workImage(desktop), phone: hasWorkImage(phone) ? workImage(phone) : undefined } : undefined;
+};
+const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+const chapters = await Promise.all(
+  visibleClients
+    .filter((c) => c.samples.length > 0 || site(c))
+    .map(async (c) => ({
+      c,
+      site: site(c),
+      posts: await Promise.all(
+        c.samples.map(async (s) => {
+          const img = workImage(s.file);
+          // The full-size copy the viewer opens
+          const full = await getImage({ src: img, width: Math.min(1080, img.width), format: 'webp', quality: 82 });
+          return { ...s, img, full: full.src };
+        }),
+      ),
+    })),
+);
+const others = visibleClients.filter((c) => !chapters.some((ch) => ch.c.slug === c.slug));
+const total = String(chapters.length).padStart(2, '0');
+
+// The filter offers the services that some chapter's work falls under, in the services' own order
+const filters = services.filter((s) => chapters.some((ch) => ch.c.services.includes(s.slug)));
+
+// The head's wall of work: real posts in six staggered columns (three on phones), a different client beside and
+// below each one. JV Auto Lube's and One X Transmission's posts print their workshop phone numbers, and Lean.x is
+// not yet confirmed as a client, so none of them is used here (all three still have their chapters).
+const wallLeaveOut = ['jv-auto-lube', 'one-x-transmission', 'lean-x'];
+const wallClients = chapters.filter((ch) => ch.posts.length > 0 && !wallLeaveOut.includes(ch.c.slug));
+const wall =
+  wallClients.length >= 3
+    ? Array.from({ length: 6 }, (_, k) =>
+        Array.from({ length: 3 }, (_, r) => {
+          const ch = wallClients[(k + r) % wallClients.length];
+          return ch.posts[(r + Math.floor(k / wallClients.length)) % ch.posts.length];
+        }),
+      )
+    : [];
+const clientCount = `${visibleClients.length} client${visibleClients.length === 1 ? '' : 's'} across Malaysia`;
+
+// Posts are drawn at their own shape; the size hints follow the grid, measured from 390 to 1440 px wide. A chapter
+// with three or more posts sets them three across, the first spanning two columns; one with one or two posts sets
+// them two across. Phones show a strip of 62vw cards, at most 16rem wide.
+const postSizes = (lead: boolean, count: number) =>
+  count < 3
+    ? '(min-width: 64rem) 25.5vw, (min-width: 48rem) 42.5vw, (min-width: 26rem) 16rem, 62vw'
+    : lead
+      ? '(min-width: 64rem) 34.5vw, (min-width: 48rem) 57vw, (min-width: 26rem) 16rem, 62vw'
+      : '(min-width: 64rem) 16.5vw, (min-width: 48rem) 28vw, (min-width: 26rem) 16rem, 62vw';
 
 const schema = [
   webPage({ path, title, description, updated, type: 'CollectionPage', hasBreadcrumb: true }),
@@ -31,45 +104,914 @@ const schema = [
 ];
 ---
 
-<Base title={title} description={description} schema={schema} noindex={liveCaseStudies.length === 0}>
-  <header class="page-head">
-    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
+<Base title={title} description={description} schema={schema} noindex={!live}>
+  <header class="page-head work-head">
     <div class="container">
       <Breadcrumbs items={crumbs} />
-      <Label icon="briefcase">Work</Label>
+      <Label icon="briefcase">{clientCount}</Label>
       <h1>Client work</h1>
       <p class="lede">
-        What we did for clients and what came of it, with numbers and dates. Each case study is published with the
-        client’s permission.
+        The work our team has done for clients across Malaysia: what each one needed, what we delivered, and the work
+        itself.
       </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={whatsappFor(path)} data-magnetic>
+          <Icon name="whatsapp" />
+          WhatsApp us
+        </a>
+        {chapters.length > 0 && (
+          <a class="btn btn-secondary" href="#by-client-title">
+            See the work
+          </a>
+        )}
+      </div>
     </div>
+    {
+      wall.length > 0 && (
+        <div class="container work-wall-wrap">
+          <div class="work-wall" aria-hidden="true">
+            {wall.map((col) => (
+              <div class="wall-col">
+                {col.map((p, r) => (
+                  <Picture
+                    src={p.img}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={[160, 240, 320, 480]}
+                    sizes="(min-width: 64rem) 14vw, (min-width: 48rem) 16vw, 31vw"
+                    loading={r === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="wall-post"
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
   </header>
 
-  <section class="section cases" aria-labelledby="list-title">
-    <div class="container">
-      <div class="intro">
-        <h2 id="list-title" data-split>Case studies</h2>
+  {
+    showDrafts && draftClients > 0 && (
+      <div class="container work-note">
+        <DraftNote label="Draft: client work from your portfolio">
+          <p>
+            These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026),
+            and the site pictures are screenshots of each client's live site, taken on 3 December 2026. Only client
+            work was taken: the portfolio's stock photos and everything else were left out. Before a client goes live:
+          </p>
+          <ul>
+            <li>
+              Confirm the client is happy to appear on leanxdigital.io, then set <code>draft: false</code> for them in
+              src/data/clients.ts
+            </li>
+            <li>Check the screenshot of their site still shows our work as it is today</li>
+            <li>Read the note under each client that has one</li>
+            <li>Send more client work when it is ready: it goes into the same list</li>
+          </ul>
+        </DraftNote>
       </div>
-      {
-        liveCaseStudies.length === 0 && (
-          <div class="cases-note">
-            <DraftNote label="Draft section">
-              <p>
-                This page goes live with the first real case study a client has approved. Until then it shows only in
-                previews such as staging, and so does the menu link to it.
-              </p>
-            </DraftNote>
+    )
+  }
+
+  {
+    visibleClients.length > 0 && (
+      <ClientLoop
+        clients={visibleClients}
+        index
+        linked={chapters.map((ch) => ch.c.slug)}
+        title="Who we have worked with"
+        lede="Choose a client to see what we made for them."
+      />
+    )
+  }
+
+  {
+    chapters.length > 0 && (
+      <section class="section work-list" aria-labelledby="by-client-title">
+        <div class="container work-intro">
+          <div class="intro">
+            <Label icon="layers">By client</Label>
+            <h2 id="by-client-title" data-split>
+              What we made
+            </h2>
+            <p>Each client’s brief, what we delivered, and the work itself. Open any post to see it full size.</p>
           </div>
-        )
-      }
-      <div class="cases-panel" data-rise>
-        <RowList items={workRows(visibleCaseStudies)} />
+          {filters.length > 1 && (
+            <div class="work-filter" role="group" aria-label="Show the work for one service" data-work-filter hidden>
+              <button type="button" class="chip" aria-pressed="true" data-filter="">
+                All work
+              </button>
+              {filters.map((s) => (
+                <button type="button" class="chip" aria-pressed="false" data-filter={s.slug}>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
+          {filters.length > 1 && <p class="visually-hidden" role="status" data-work-status />}
+        </div>
+
+        <div class="chapters">
+          {chapters.map(({ c, site, posts }, i) => (
+            <article
+              class="chapter"
+              id={c.slug}
+              aria-labelledby={`${c.slug}-name`}
+              data-services={c.services.join(' ')}
+              style={c.tone ? `--tone: ${c.tone}` : undefined}
+            >
+              <div class="container chapter-grid">
+                <div class="chapter-info">
+                  <p class="chapter-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')} / {total}
+                  </p>
+                  <h3 id={`${c.slug}-name`} class="chapter-name">
+                    {c.client}
+                  </h3>
+                  <p class="eyebrow chapter-industry">{c.industry}</p>
+                  <dl class="chapter-facts">
+                    <div>
+                      <dt>The brief</dt>
+                      <dd class="chapter-need">{c.need}</dd>
+                    </div>
+                    <div>
+                      <dt>What we delivered</dt>
+                      <dd>
+                        <ul class="chapter-work">
+                          {c.work.map((w) => (
+                            <li>{w}</li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p class="chapter-links">
+                    {c.services.map((s) => (
+                      <a class="chapter-service" href={`/services/${s}/`}>
+                        {serviceName[s] ?? s}
+                      </a>
+                    ))}
+                  </p>
+                  {c.sites && c.sites.length > 0 && (
+                    <p class="chapter-site">
+                      {c.sites.map((s) => (
+                        <a class="link-arrow" href={s.url} rel="noopener">
+                          Visit {domain(s.url)}
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                  {showDrafts && c.check && (
+                    <div class="chapter-check">
+                      <DraftNote label="Check before this client goes live">
+                        <p>{c.check}</p>
+                      </DraftNote>
+                    </div>
+                  )}
+                </div>
+
+                <div class="chapter-media">
+                  {site && (
+                    <div class="device-pair">
+                      <BrowserFrame url={c.sites?.[0] ? domain(c.sites[0].url) : ''} class="pair-browser" dark>
+                        <Picture
+                          src={site.desktop}
+                          alt={`The ${c.client} website we built, on a laptop screen`}
+                          formats={['avif', 'webp']}
+                          widths={[480, 720, 960, 1280, 1440]}
+                          sizes="(min-width: 64rem) 46rem, 90vw"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </BrowserFrame>
+                      {site.phone && (
+                        <div class="pair-phone">
+                          <PhoneFrame screen="dark" statusBar style="--w: clamp(6.5rem, 4rem + 9vw, 11rem)">
+                            <Picture
+                              src={site.phone}
+                              alt={`The ${c.client} website on a phone`}
+                              formats={['avif', 'webp']}
+                              widths={[200, 300, 400]}
+                              sizes="(min-width: 64rem) 10rem, 25vw"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </PhoneFrame>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {posts.length > 0 && (
+                    <ul class:list={['posts', `posts-${Math.min(posts.length, 6)}`]} aria-label={`Posts for ${c.client}`}>
+                      {posts.map((p, j) => (
+                        <li class:list={['post', { 'post-lead': j === 0 && posts.length >= 3 }]}>
+                          <button
+                            type="button"
+                            class="post-open"
+                            data-full={p.full}
+                            data-alt={p.alt}
+                            data-group={c.slug}
+                            aria-label={`Open full size: ${p.alt}`}
+                          >
+                            <Picture
+                              src={p.img}
+                              alt={p.alt}
+                              formats={['avif', 'webp']}
+                              widths={[240, 360, 480, 720, 960]}
+                              sizes={postSizes(j === 0, posts.length)}
+                              loading="lazy"
+                              decoding="async"
+                              draggable="false"
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {others.length > 0 && (
+          <div class="container also">
+            <p class="eyebrow">Also with</p>
+            <ul class="also-list">
+              {others.map((c) => (
+                <li>
+                  <strong>{c.client}</strong>
+                  <span>
+                    {c.industry}. {c.work.join(', ')}
+                  </span>
+                  {showDrafts && c.check && <span class="also-check">Draft note: {c.check}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  {
+    visibleCaseStudies.length > 0 && (
+      <section class="section section-white cases" aria-labelledby="list-title">
+        <div class="container">
+          <div class="intro">
+            <Label icon="chart">Results</Label>
+            <h2 id="list-title" data-split>
+              Case studies
+            </h2>
+            <p>What changed for a client, with the numbers and their dates.</p>
+          </div>
+          {liveCaseStudies.length === 0 && (
+            <div class="cases-note">
+              <DraftNote label="Draft section">
+                <p>
+                  Case studies with real figures go here as you document them. Each needs the client’s permission and
+                  numbers with their dates. Until the first one is ready, this section shows only in previews.
+                </p>
+              </DraftNote>
+            </div>
+          )}
+          <div class="cases-panel" data-rise>
+            <RowList items={workRows(visibleCaseStudies)} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <dialog class="viewer" aria-label="Client work, full size" aria-describedby="viewer-caption" data-viewer>
+    <div class="viewer-inner">
+      <img class="viewer-img" alt="" />
+      <p class="viewer-caption" id="viewer-caption" aria-live="polite"></p>
+      <div class="viewer-nav">
+        <button type="button" class="btn-round viewer-prev" aria-label="Previous post" data-viewer-prev>
+          <Icon name="chevron-left" />
+        </button>
+        <button type="button" class="btn-round viewer-next" aria-label="Next post" data-viewer-next>
+          <Icon name="chevron-right" />
+        </button>
       </div>
+      <button type="button" class="btn-round viewer-close" aria-label="Close" data-viewer-close>
+        <Icon name="close" />
+      </button>
     </div>
-  </section>
+  </dialog>
 </Base>
 
+<script>
+  // The filter: show one service's work (also from /work/?service=<slug>). Choosing a client in the index brings
+  // its chapter back if the filter had hidden it. Without the script, every chapter shows and the filter stays
+  // hidden.
+  const filter = document.querySelector<HTMLElement>('[data-work-filter]');
+  const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const chapters = [...document.querySelectorAll<HTMLElement>('.chapter')];
+  if (filter && chapters.length) {
+    const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const apply = (slug: string, write: boolean) => {
+      for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === slug));
+      for (const ch of chapters) ch.hidden = Boolean(slug) && !(ch.dataset.services ?? '').split(' ').includes(slug);
+      if (write) {
+        const url = new URL(location.href);
+        if (slug) url.searchParams.set('service', slug);
+        else url.searchParams.delete('service');
+        history.replaceState(null, '', url);
+        // Said aloud by screen readers: what the page shows now
+        const shown = chapters.filter((ch) => !ch.hidden).length;
+        const name = chips.find((chip) => chip.dataset.filter === slug)?.textContent?.trim();
+        if (status) {
+          status.textContent = slug
+            ? `Showing work for ${shown} of ${chapters.length} clients: ${name}`
+            : `Showing work for all ${chapters.length} clients`;
+        }
+      }
+    };
+    filter.hidden = false;
+    for (const chip of chips) chip.addEventListener('click', () => apply(chip.dataset.filter ?? '', true));
+    const asked = new URL(location.href).searchParams.get('service') ?? '';
+    if (chips.some((c) => c.dataset.filter === asked)) apply(asked, false);
+    const reveal = () => {
+      const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (target?.classList.contains('chapter') && target.hidden) {
+        apply('', true);
+        target.scrollIntoView();
+      }
+    };
+    window.addEventListener('hashchange', reveal);
+    reveal();
+  }
+
+  // The viewer: a post opens full size in a dialog; arrows step through that client's posts; Escape or the close
+  // button shuts it and focus returns to the post. The page holds still behind it: the lxd:modal event stops the
+  // momentum scrolling (site.ts) and the CSS below holds the page without it.
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  if (viewer && typeof viewer.showModal === 'function') {
+    const img = viewer.querySelector<HTMLImageElement>('.viewer-img')!;
+    const caption = viewer.querySelector<HTMLElement>('.viewer-caption')!;
+    let group: HTMLButtonElement[] = [];
+    let at = 0;
+    let opener: HTMLButtonElement | null = null;
+    const modal = (open: boolean) => document.dispatchEvent(new CustomEvent('lxd:modal', { detail: { open } }));
+    // The caption says what the post shows (it describes the dialog and is read out at each step), so the image
+    // keeps its empty alt and the words are not heard twice
+    const show = (i: number) => {
+      at = (i + group.length) % group.length;
+      const b = group[at];
+      img.src = b.dataset.full ?? '';
+      caption.textContent = `${b.dataset.alt ?? ''} (${at + 1} of ${group.length})`;
+    };
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element | null)?.closest<HTMLButtonElement>('.post-open');
+      if (!b) return;
+      opener = b;
+      group = [...document.querySelectorAll<HTMLButtonElement>(`.post-open[data-group="${b.dataset.group}"]`)];
+      show(group.indexOf(b));
+      viewer.showModal();
+      modal(true);
+    });
+    viewer.querySelector('[data-viewer-prev]')?.addEventListener('click', () => show(at - 1));
+    viewer.querySelector('[data-viewer-next]')?.addEventListener('click', () => show(at + 1));
+    viewer.querySelector('[data-viewer-close]')?.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    // A click on the dark area around the post closes it
+    const inner = viewer.querySelector('.viewer-inner');
+    viewer.addEventListener('click', (e) => {
+      if (e.target === viewer || e.target === inner) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      img.removeAttribute('src');
+      modal(false);
+      opener?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
 <style>
+  /* ---------- Head: the title, then a fan of real posts ---------- */
+  /* The head's wall: the frame of the other page heads' photo (HeadPhoto.astro: 21:9, 4:3 on phones, the largest
+     radius), filled with real posts in staggered columns on a dark ground, cropped by the frame. A plain block at
+     full width, whatever the page head's centring. */
+  .container.work-wall-wrap {
+    display: block;
+    justify-items: stretch;
+    margin-top: clamp(2rem, 1.5rem + 2.5vw, 4rem);
+  }
+
+  .work-wall {
+    --gap: clamp(0.5rem, 0.25rem + 0.8vw, 1rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gap);
+    aspect-ratio: 4 / 3;
+    padding-inline: var(--gap);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: #0e1014;
+  }
+
+  .wall-col {
+    display: grid;
+    gap: var(--gap);
+    margin-top: -20%;
+  }
+
+  /* Every other column sits half a post higher (a margin in % is of the column's width; a post is 1.25 widths) */
+  .wall-col:nth-child(even) {
+    margin-top: -62.5%;
+  }
+
+  .wall-col:nth-child(n + 4) {
+    display: none;
+  }
+
+  .work-wall :global(.wall-post) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+    background: #1a1d22;
+  }
+
+  @media (min-width: 48rem) {
+    .work-wall {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      aspect-ratio: 21 / 9;
+    }
+
+    .wall-col:nth-child(n + 4) {
+      display: grid;
+    }
+  }
+
+  /* As the head scrolls away, the columns drift a little, every other one the other way */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .work-wall {
+        view-timeline-name: --wall;
+      }
+
+      .wall-col {
+        animation: wall-drift linear both;
+        animation-timeline: --wall;
+        animation-range: cover 0% cover 100%;
+      }
+
+      .wall-col:nth-child(even) {
+        animation-name: wall-drift-back;
+      }
+
+      @keyframes wall-drift {
+        from {
+          transform: translateY(3%);
+        }
+
+        to {
+          transform: translateY(-3%);
+        }
+      }
+
+      @keyframes wall-drift-back {
+        from {
+          transform: translateY(-3%);
+        }
+
+        to {
+          transform: translateY(3%);
+        }
+      }
+    }
+  }
+
+  .work-note {
+    max-width: var(--measure-4);
+    margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+
+  /* The head's dark wall and the black client band never press together across a thin strip of page: a section's
+     gap of page colour between them (in previews the draft note stands there instead) */
+  .work-head + :global(.clients-index) {
+    margin-top: var(--section-s);
+  }
+
+  /* ---------- What we made: one chapter per client ---------- */
+  .work-intro {
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  }
+
+  .work-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .work-filter[hidden] {
+    display: none;
+  }
+
+  /* Phones: one row of chips you can swipe, instead of a tall stack */
+  @media (max-width: 47.99rem) {
+    .work-filter {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      width: calc(100% + var(--gutter) * 2);
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .work-filter::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: none;
+    }
+  }
+
+  .chip {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--fast),
+      color var(--fast),
+      border-color var(--fast);
+  }
+
+  .chip:hover {
+    border-color: rgb(1 1 1 / 0.3);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .chapters {
+    display: grid;
+    gap: clamp(3.5rem, 2.5rem + 4vw, 7rem);
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .chapter {
+    scroll-margin-top: 5rem;
+  }
+
+  .chapter[hidden] {
+    display: none;
+  }
+
+  .chapter-grid {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  /* Wide screens: the words stay in view beside the work while it scrolls past */
+  @media (min-width: 64rem) {
+    .chapter-grid {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      align-items: start;
+      gap: clamp(3rem, 1rem + 4vw, 5.5rem);
+    }
+
+    .chapter-info {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .chapter-info {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .chapter-num {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chapter-name {
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .chapter-industry {
+    margin-top: 0.25rem;
+  }
+
+  .chapter-facts {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1.25rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .chapter-facts dt {
+    margin-bottom: 0.375rem;
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .chapter-facts dd {
+    margin: 0;
+  }
+
+  .chapter-need {
+    max-width: 34ch;
+    color: var(--ink);
+    font-size: var(--fs-large);
+    line-height: 1.45;
+  }
+
+  .chapter-work {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text);
+  }
+
+  .chapter-work li {
+    position: relative;
+    padding-left: 1.125rem;
+  }
+
+  .chapter-work li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--tone, var(--ink));
+    box-shadow: 0 0 0 1px rgb(1 1 1 / 0.12);
+  }
+
+  /* Phones: what we delivered runs on as one short paragraph, so the work comes into view sooner */
+  @media (max-width: 47.99rem) {
+    .chapter-work {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0;
+      font-size: var(--fs-small);
+    }
+
+    .chapter-work li {
+      padding-left: 0;
+    }
+
+    .chapter-work li:not(:last-child)::after {
+      content: '·';
+      margin-inline: 0.5rem;
+      color: var(--text-3);
+    }
+
+    .chapter-work li::before {
+      display: none;
+    }
+
+    .chapter-facts {
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    .chapter-links {
+      margin-top: 0.75rem;
+    }
+  }
+
+  .chapter-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .chapter-service {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background: var(--page-alt);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    transition: background-color var(--fast);
+  }
+
+  .chapter-service:hover {
+    background: var(--line);
+  }
+
+  .chapter-site {
+    margin-top: 0.75rem;
+  }
+
+  .chapter-check {
+    margin-top: 1rem;
+    max-width: 30rem;
+  }
+
+  /* The work, on a panel in the client's own tone */
+  .chapter-media {
+    display: grid;
+    gap: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    padding: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(90% 60% at 50% 0%, rgb(255 255 255 / 0.08), transparent 70%),
+      var(--tone, var(--dark));
+  }
+
+  /* The live site in a browser, with the phone view over its lower corner */
+  .device-pair {
+    position: relative;
+    padding: 0 clamp(1.5rem, 1rem + 5vw, 5rem) clamp(1.5rem, 1rem + 3vw, 3.5rem) 0;
+  }
+
+  .pair-phone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  /* Posts: the first one large, the rest in a grid; every post at its own shape */
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.5rem, 0.25rem + 1vw, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .posts-1,
+  .posts-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .post-lead {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .post-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .post-open :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-s);
+    box-shadow: 0 1rem 2rem -1rem rgb(0 0 0 / 0.5);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .post-open:focus-visible {
+    outline: 2px solid var(--on-dark);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .post-open :global(img) {
+      transition: transform var(--mid) var(--ease-out);
+    }
+
+    .post-open:hover :global(img) {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* Phones: the posts become a strip you swipe, so a chapter stays about a screen long */
+  @media (max-width: 47.99rem) {
+    .chapter-media {
+      padding-inline: 0;
+      overflow: hidden;
+    }
+
+    .device-pair {
+      margin-inline: 1rem;
+    }
+
+    .posts {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.25rem 1rem 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1rem;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .posts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .post {
+      flex: none;
+      width: 62vw;
+      max-width: 16rem;
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Tablets: a little tighter */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .chapter-info {
+      max-width: 40rem;
+    }
+  }
+
+  .also {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .also-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .also-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .also-list strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .also-list span {
+    color: var(--text-2);
+  }
+
+  .also-check {
+    flex-basis: 100%;
+    font-size: var(--fs-caption);
+  }
+
+  @media (min-width: 48rem) {
+    .also {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  /* ---------- Case studies (drafts until real ones exist) ---------- */
   .cases-note {
     max-width: var(--measure-4);
     margin-inline: auto;
@@ -79,12 +1021,11 @@ const schema = [
     margin-top: 1.5rem;
   }
 
-  /* The list sits on one white panel, like a card holding its rows */
   .cases-panel {
+    margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
     padding: 0.5rem clamp(1.25rem, 0.5rem + 2.5vw, 3rem);
     border-radius: var(--radius-xl);
-    background: var(--paper);
-    box-shadow: var(--shadow-card);
+    background: var(--page);
   }
 
   .cases-panel :global(.rows) {
@@ -102,6 +1043,95 @@ const schema = [
   @media (max-width: 47.99rem) {
     .cases-panel {
       border-radius: var(--radius-m);
+    }
+  }
+
+  /* ---------- The viewer ---------- */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(1 1 1 / 0.97);
+    color: var(--on-dark);
+  }
+
+  /* The page holds still behind the open viewer (without momentum scrolling too, as with reduced motion), and the
+     scrollbar's kept place beside it takes the viewer's dark */
+  :global(html:has(dialog.viewer[open])) {
+    overflow: hidden;
+    background: rgb(1 1 1);
+  }
+
+  .viewer::backdrop {
+    background: rgb(1 1 1 / 0.6);
+  }
+
+  .viewer-inner {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    justify-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 4.5rem 1rem 1.5rem;
+  }
+
+  /* The post sits in the middle of the space above its caption, not at the top of it, so on phones it stays near
+     its caption and arrows */
+  .viewer-img {
+    align-self: center;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-s);
+  }
+
+  .viewer-caption {
+    max-width: 40rem;
+    font-size: var(--fs-small);
+    text-align: center;
+    color: var(--on-dark-2);
+  }
+
+  .viewer-nav {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .viewer-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .viewer :global(.btn-round) {
+    background: rgb(255 255 255 / 0.12);
+    color: var(--on-dark);
+  }
+
+  @media print {
+    .work-wall-wrap,
+    .work-filter,
+    .viewer,
+    .device-pair {
+      display: none !important;
+    }
+
+    .chapter-media {
+      padding: 0;
+      background: none;
+    }
+
+    .posts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .chapter-info {
+      position: static;
     }
   }
 </style>

@@ -5,26 +5,28 @@
 export const site = {
   name: 'Lean X Digital',
   alternateNames: ['leanx digital', 'LeanX Digital', 'lean.x digital'],
-  // Registered company name, e.g. 'Lean X Digital Sdn. Bhd.'
-  legalName: '' as string,
-  // SSM registration number, e.g. '202301012345 (1234567-X)'
-  registrationNumber: '' as string,
-  // Year the company started, e.g. '2023'
-  foundingDate: '' as string,
+  // Company record, from the SSM company profile dated 19 August 2026 (supplied by the owner).
+  // Registered company name
+  legalName: 'Leanx Digital Sdn. Bhd.' as string,
+  // SSM registration number
+  registrationNumber: '202301025430 (1519353-T)' as string,
+  // Year the company started: incorporated on 5 July 2023
+  foundingDate: '2023' as string,
 
   url: 'https://www.leanxdigital.io',
   locale: 'en-MY',
   ogLocale: 'en_MY',
   tagline: 'We turn traffic into sales.',
   description:
-    'Lean X Digital is a digital solutions company in Kuala Lumpur, Malaysia. It makes Nexova, a self-growing store website, and its team offers creative work, paid advertising, SEO, and website, CRM and app development to Malaysian businesses.',
+    'Lean X Digital is a business solutions tech company that specialises in turning traffic into sales. It is based in Kuala Lumpur, Malaysia, and makes Nexova, a self-growing store website. Its team does digital marketing for Malaysian businesses: creative work, paid advertising and SEO. The team also builds websites, CRM systems and apps.',
 
   email: 'sales@nexovadigital.com',
   phone: '+601133095095',
   phoneDisplay: '+60 11-3309 5095',
-  whatsapp:
-    'https://wa.me/601133095095?text=Hi%20Lean%20X%20Digital!%20I%E2%80%99d%20like%20to%20ask%20about%20working%20with%20you.%20Here%E2%80%99s%20my%20business%3A%20',
 
+  // The business address on the SSM company profile (19 August 2026), written the way the site has always
+  // written it. This is the one address to use everywhere: here, the Google Business Profiles, LinkedIn
+  // and Facebook. Unit 11, Level 21, Tower 2 is a different office and is not ours.
   address: {
     street: '8trium, M1-13A-08, Tower 1, Jalan Cempaka SD 12/5',
     area: 'Bandar Sri Damansara',
@@ -43,9 +45,15 @@ export const site = {
   openingHours: [] as { days: string[]; opens: string; closes: string }[],
   // Typical project price range for the structured data, e.g. 'RM 1,500 to RM 10,000'.
   priceRange: '' as string,
-  // Google Analytics 4 measurement ID, e.g. 'G-XXXXXXXXXX'. Pages load Google's tag only when this
-  // is set; until then the site ships no JavaScript.
-  ga4Id: '' as string,
+  // Google Analytics 4 measurement ID. This is the one the old site at www.leanxdigital.io already uses
+  // (read from its public HTML, November 2026). Google's tag loads only on the public domain
+  // (layouts/Base.astro), so previews and the vercel.app address send nothing, and counting carries on
+  // from the day the domain moves. Publish the privacy notice (src/pages/privacy/) with that move: its
+  // wording about analytics and cookies follows this setting. Empty means no analytics anywhere.
+  ga4Id: 'G-DQ8WYSRVC6' as string,
+  // Meta (Facebook) domain verification code, carried over from the old site's home page so the
+  // verification in Meta Business does not lapse when the domain moves. Printed on the home page only.
+  metaDomainVerification: '8ze6arn1yn3bbfbzr75axc66f7g34b' as string,
 
   // Public profiles of this company only. Do not list sister companies here.
   // Empty ones are left out everywhere.
@@ -108,6 +116,76 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).href;
 /** A WhatsApp link to the company number with a message ready to send. */
 export const whatsappLink = (text: string) =>
   `https://wa.me/${site.phone.replace('+', '')}?text=${encodeURIComponent(text)}`;
+
+/* ---------- Which page an enquiry came from ----------
+   A wa.me link carries a number and a message, and nothing else: no referrer reaches the chat. So every
+   pre-filled message to the company number names the page it was sent from with a short reference, for
+   example "(Ref: SEO)". The sender sees it and can delete it. A service asked about from another page
+   gets both, for example "(Ref: CONTACT-SEO)". Add a line here for every new page; a page that is not
+   listed falls back to the first whole words of its address (see pageRef). */
+const PAGE_REFS: Record<string, string> = {
+  '/': 'HOME',
+  '/about/': 'ABOUT',
+  '/contact/': 'CONTACT',
+  '/products/': 'PRODUCTS',
+  '/products/nexova/': 'NEXOVA',
+  '/services/': 'SERVICES',
+  '/services/creative-agency/': 'CREATIVE',
+  '/services/paid-advertising/': 'ADS',
+  '/services/seo/': 'SEO',
+  '/services/web-development/': 'WEB',
+  '/pricing/': 'PRICES',
+  '/sales-leak-audit/': 'AUDIT',
+  '/online-sellers/': 'SELLERS',
+  '/bandar-sri-damansara/': 'LOCAL',
+  '/guides/website-traffic-no-sales/': 'GUIDE',
+  '/work/': 'WORK',
+  '/work/online-seller-own-store/': 'CASE-STORE',
+  '/work/google-ads-enquiries/': 'CASE-GOOGLE',
+  '/about/izzad-iskandar/': 'TEAM-IZZAD',
+  '/about/muhammad-danisy/': 'TEAM-DANISY',
+  '/privacy/': 'PRIVACY',
+};
+
+// Case studies and team profiles are made from the data files, so a new one can go live without anyone
+// opening this file. An unlisted page in these sections still gets a clear reference: this word first.
+const SECTION_REFS: Record<string, string> = { work: 'CASE', about: 'TEAM' };
+
+export const pageRef = (path: string) => {
+  const clean = path.replace(/\.html$/, '');
+  const key = clean.endsWith('/') ? clean : `${clean}/`;
+  if (PAGE_REFS[key]) return PAGE_REFS[key];
+  // Not listed: whole words from the last part of the address, up to 16 characters. A word is only ever
+  // cut when it is longer than that by itself.
+  const parts = key.split('/').filter(Boolean);
+  const words = (parts.pop() ?? '')
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/)
+    .filter(Boolean);
+  let ref = (words[0] ?? 'SITE').slice(0, 16);
+  for (const w of words.slice(1)) {
+    if (ref.length + 1 + w.length > 16) break;
+    ref += `-${w}`;
+  }
+  // The section word goes in front of those 16 characters, so it never pushes a word out
+  const section = SECTION_REFS[parts[0] ?? ''];
+  return section ? `${section}-${ref}` : ref;
+};
+
+/** Puts the reference before the message's last sentence, which is the blank the sender fills in. */
+export const withRef = (text: string, ref: string) => {
+  const tag = `(Ref: ${ref}) `;
+  const body = text.trimEnd();
+  // The last sentence break of any kind: a full stop, a question mark or an exclamation mark
+  const i = Math.max(body.lastIndexOf('. '), body.lastIndexOf('! '), body.lastIndexOf('? '));
+  return i < 0 ? `${body} ${tag}` : `${text.slice(0, i + 2)}${tag}${text.slice(i + 2)}`;
+};
+
+const generalAsk = 'I’d like to ask about working with you. Here’s my business: ';
+
+/** The general WhatsApp link for a page: the usual message, marked with that page's reference. */
+export const whatsappFor = (path: string, ask: string = generalAsk) =>
+  whatsappLink(withRef(`Hi Lean X Digital! ${ask}`, pageRef(path)));
 
 /** "<title> | Lean X Digital", unless that runs past 65 characters, where Google cuts titles short. */
 export const pageTitle = (title: string) => {

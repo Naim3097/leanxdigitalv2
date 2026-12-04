@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "astro dev",
     "dev:clean": "node scripts/dev-clean.mjs",
+    "dev:assets": "node scripts/dev-assets.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "client-marks": "node scripts/client-marks.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "engines": {

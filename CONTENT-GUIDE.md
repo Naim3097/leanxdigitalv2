@@ -15,11 +15,31 @@ spend money, and check every fact.
 - [ ] Every fact, price, number and claim is true today, and someone at Lean X Digital can confirm it.
 - [ ] The first sentence says plainly what the thing is: "Discova is a website audit tool that …".
 - [ ] The page answers something a customer would actually ask. If it only exists to rank for a keyword, drop it.
-- [ ] Prices are in RM and carry a date ("RM 65, October 2026").
+- [ ] Prices are in RM and carry a date ("RM 65, October 2026"). In code, write an amount with `rm()` from
+      `src/data/products.ts`, which joins "RM" and the figure with a no-break space so they never split across lines.
 - [ ] Numbers come with their source, or are our own data and say so.
 - [ ] Headings are in sentence case and say what the section contains.
 - [ ] You read the page aloud once. Anything you wouldn't say to a client, rewrite.
 - [ ] The `updated` date in `src/data/` changed **only** if the content really changed.
+
+## How we describe the company
+
+Decided by the owner on 19 November 2026. Use the same words everywhere, on the site and off it.
+
+- **What we are:** Lean X Digital is "a business solutions tech company that specialises in turning
+  traffic into sales". Use these words wherever the company is defined. The short form is "business
+  solutions tech company".
+- **Never an agency.** Don't call the company a "digital marketing agency" or a "digital agency", in a
+  title, a description or a sentence. "Creative agency" is the name of one service and stays.
+- **"Digital marketing" names the work.** We still want to be found for those searches, so titles,
+  descriptions and the services pages can say "digital marketing". One answer on the home page says
+  plainly that we do the work of a digital marketing agency, and why we use another name.
+- **Names:** the brand is written Lean X Digital ("leanx digital" in the logo). The registered name is
+  Leanx Digital Sdn. Bhd. It appears only where a legal name belongs: the footer, the facts lists on the
+  home page and About, and the privacy notice. It is also in `llms.txt` and the structured data, which
+  are filled from `src/data/site.ts`.
+- **One address.** The SSM business address, exactly as written in `src/data/site.ts`. Profiles outside
+  the site (Google Business Profile, LinkedIn, Facebook) should match it word for word.
 
 ## Never do these
 
@@ -91,6 +111,11 @@ only cite a page they can find, so normal SEO comes first. Once they find the pa
 | Product pages (copy, facts, steps, FAQs, `updated` date) | `src/data/products.ts` |
 | Service pages (copy, facts, steps, FAQs, `updated` date) and the team on the About page | `src/data/services.ts` |
 | Dates for non-product pages | `src/data/pages.ts` |
+| Clients: their work, posts, live sites and tone (the work page, the home client loop, the service pages' client work); live-site screenshots go in `src/assets/work/sites/` | `src/data/clients.ts` |
+| Stand-in photos across the site, by spot (files in `src/assets/visuals/`) | `src/data/visuals.ts` |
+| Each service page's own story of what it delivers (its words are the service's `includes` and `sections`; mock screens, samples and examples are drawn here) | `src/components/services/` |
+| The stand-in clip on the Creative agency page (a stock pour until your own reel exists) | `src/assets/reel/` |
+| Nexova's logo, white (for dark and navy backgrounds) and blue (for light ones); replace a file under the same name to update it everywhere | `src/assets/brand/nexova-white.png`, `nexova-blue.png` |
 | Page layouts | `src/pages/` |
 
 The sitemap, llms.txt, JSON-LD and share images all come from these data files. Edit the data and every
@@ -99,7 +124,11 @@ output stays in sync.
 **To add a product:** add an entry to `products` in `src/data/products.ts`. Its page, share image,
 sitemap entry, llms.txt entry and links from the other pages are created automatically.
 
-**To add a service:** same, in `src/data/services.ts`.
+**To add a service:** same, in `src/data/services.ts`. Until it has a story of its own, its page (served by
+`src/pages/services/[slug].astro`) lists what it includes and explains plainly. A story is a component in
+`src/components/services/` plus a route file of its own beside `[slug].astro` (copy `seo.astro`, which passes the
+story into `ServicePage.astro`), with its slug added to the list in `[slug].astro`. Each page then carries only its
+own story's styles.
 
 **Positioning rules for this site:**
 - The site speaks as the company. Service pages say "our team" and use the company WhatsApp number.

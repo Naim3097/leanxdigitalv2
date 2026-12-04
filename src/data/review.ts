@@ -1,5 +1,9 @@
 // Reference notes for decisions the owner still has to make. They appear only inside draft notes
 // (lib/drafts.ts), never on the live site.
+import { products, priceLine } from './products';
+
+// Nexova's price as products.ts sets it (undefined once withdrawn), so the notes below follow the switch
+const nexovaPrice = products.find((p) => p.slug === 'nexova')?.price;
 
 // Competitors' own pricing pages, checked 4 November 2026 (strategy report, competitor notes).
 export const priceReferences: Record<string, string> = {
@@ -12,6 +16,12 @@ export const priceReferences: Record<string, string> = {
 
 // Draft pages, listed on /drafts/ in previews.
 export const draftPages: { path: string; name: string; needs: string }[] = [
+  {
+    path: '/brand-assets/',
+    name: 'Brand asset checklist and map',
+    needs:
+      'Your choice of colour direction, your answers to the open decisions, and the photos, files and permissions it lists.',
+  },
   {
     path: '/online-sellers/',
     name: 'Own store growth for online sellers',
@@ -32,17 +42,48 @@ export const draftPages: { path: string; name: string; needs: string }[] = [
   { path: '/work/', name: 'Client work and two case studies', needs: 'Real clients, figures with dates and written permission.' },
   { path: '/about/izzad-iskandar/', name: 'Profile: Izzad Iskandar', needs: 'A headshot and a LinkedIn link.' },
   { path: '/about/muhammad-danisy/', name: 'Profile: Muhammad Danisy', needs: 'A headshot and a LinkedIn link.' },
+  {
+    path: '/privacy/',
+    name: 'Privacy notice',
+    needs:
+      'Your adviser’s check against the PDPA, a contact person, what enquiries are used for, every tool that stores them, how long they are kept, the Google Analytics wording, and a Bahasa Malaysia version.',
+  },
 ];
 
 // Draft sections on pages that are already live, marked with a dashed box on each page.
 export const draftSections: { path: string; name: string; needs: string }[] = [
-  { path: '/', name: 'Home: proposed hero copy and title', needs: 'Your positioning and title decision.' },
+  { path: '/', name: 'Home: proposed hero copy', needs: 'Your decision on the proposed sub-headline.' },
+  {
+    path: '/',
+    name: 'Stand-in photos across the site',
+    needs:
+      'Your own photos for the photo spots (the brand asset checklist lists every one): the team photo first, the image for the Nexova opening, then the rest.',
+  },
+  {
+    path: '/',
+    name: 'Home: clients instead of industries',
+    needs: 'Each client’s agreement to appear. The wall replaces the industries once four are cleared.',
+  },
+  {
+    path: '/work/',
+    name: 'Work: client work and site screenshots',
+    needs:
+      'Each client’s agreement to appear, and a check that each site screenshot (taken 3 December 2026) still shows our work as it is today.',
+  },
+  {
+    path: '/services/paid-advertising/',
+    name: 'Service pages: client work and sample reports',
+    needs:
+      'Client work shows in previews only until each client agrees. The ads and SEO reports show sample figures until a real, anonymised report can go in their place.',
+  },
   { path: '/services/', name: 'Services: proposed new structure', needs: 'Your decision on renaming and splitting services.' },
   { path: '/products/', name: 'Products: merge proposal', needs: 'Your decision on keeping a separate products page.' },
   {
     path: '/products/nexova/',
-    name: 'Nexova: screenshot and prices',
-    needs: 'A real screenshot and confirmation of Nexova’s prices.',
+    name: nexovaPrice ? 'Nexova: screenshot and one price detail' : 'Nexova: screenshot',
+    needs: nexovaPrice
+      ? 'A real screenshot, and a yes that building and previewing a store is free.'
+      : 'A real screenshot.',
   },
   {
     path: '/services/paid-advertising/',
@@ -51,14 +92,19 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
   },
   {
     path: '/about/',
-    name: 'About: company details, headshots and group note',
-    needs: 'Registered name, SSM number, founding year, LinkedIn, photos and one line on how the companies relate.',
+    name: 'About: LinkedIn, headshots and group note',
+    needs: 'A LinkedIn company page, photos and one line on how the companies relate.',
   },
   { path: '/contact/', name: 'Contact: office hours', needs: 'Your office hours.' },
 ];
 
 // Open questions about a product page, by product slug.
-export const productNotes: Record<string, string> = {
-  nexova:
-    'Prices: this page says “Free to start”, but Nexova’s own pricing page was read on 4 November 2026 as listing Basic at RM 79 a month, Growth at RM 1,500 and Scale at RM 3,000. Confirm which is right. Once confirmed, the plans can be shown here and added to the structured data.',
-};
+export const productNotes: Record<string, string> = nexovaPrice
+  ? {
+      nexova: `Price: this page gives the price you confirmed. It reads “${priceLine(nexovaPrice)}”. One sentence goes further than what you told us: “Building and previewing a store is free.” It comes from Nexova’s own pricing page, read on 18 November 2026. Confirm it, or it comes out.${
+        nexovaPrice.firstMonth
+          ? ` When the RM ${nexovaPrice.firstMonth} offer ends, tell us so it is removed (one line in src/data/products.ts).`
+          : ''
+      } The yearly price on that page, RM 480, is not shown here.`,
+    }
+  : {};

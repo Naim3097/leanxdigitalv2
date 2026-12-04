@@ -1,0 +1,182 @@
+---
+// Brand identity: a brand board for one client, its logo large beside two of its posts with the brand applied, and
+// its name along the top. Sits on a stage (CreativeShowcase.astro): sizes in cqw. The plate's credit names the client
+// for screen readers, so the board's own caption is hidden from them.
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+interface Props {
+  name: string;
+  industry: string;
+  logo: ImageMetadata;
+  posts: { img: ImageMetadata; alt: string }[];
+}
+const { name, industry, logo, posts } = Astro.props;
+---
+
+<div class="board">
+  <p class="board-head" aria-hidden="true">
+    <span class="board-name">{name}</span>
+    <span class="board-meta">{industry}</span>
+  </p>
+  <div class="board-tiles">
+    <div class="board-logo" style="--i: 0">
+      <Picture
+        src={logo}
+        alt={`The ${name} logo`}
+        formats={['avif', 'webp']}
+        widths={[240, 320, 480]}
+        sizes="(min-width: 95rem) 24rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 81vw"
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+      />
+    </div>
+    {
+      posts.slice(0, 2).map((p, i) => (
+        <div class="board-post" style={`--i: ${i + 1}`}>
+          <Picture
+            src={p.img}
+            alt={p.alt}
+            formats={['avif', 'webp']}
+            widths={[200, 300, 400, 600]}
+            sizes="(min-width: 95rem) 17rem, (min-width: 64rem) 18vw, (min-width: 48rem) 24vw, 40vw"
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .board {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 2.2cqw;
+    padding: 5cqw;
+  }
+
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 1.6cqw;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board-name {
+    color: var(--ink);
+    font-size: clamp(0.9375rem, 4.4cqw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .board-meta {
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  /* Phones: the logo across the top, the two posts under it */
+  .board-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'logo logo'
+      'a b';
+    gap: 2.2cqw;
+  }
+
+  /* The logo fills its tile, so the tile takes its height from the row and its shape from the grid */
+  .board-logo {
+    position: relative;
+    grid-area: logo;
+    aspect-ratio: 2 / 1;
+  }
+
+  .board-logo :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .board-logo,
+  .board-post {
+    overflow: hidden;
+    border-radius: 2cqw;
+    box-shadow: 0 1.5cqw 3cqw -1.5cqw rgb(1 1 1 / 0.25);
+  }
+
+  .board-post {
+    aspect-ratio: 4 / 5;
+    background: var(--page-alt);
+  }
+
+  .board :global(picture) {
+    display: contents;
+  }
+
+  .board :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A 16:10 board from 48 rem: the logo, then the posts, all one height */
+  @media (min-width: 48rem) {
+    .board {
+      padding: 5cqw;
+      gap: 1.8cqw;
+    }
+
+    .board-name {
+      font-size: clamp(1rem, 2.2cqw, 1.5rem);
+    }
+
+    .board-tiles {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'logo a b';
+      gap: 1.8cqw;
+    }
+
+    .board-logo {
+      aspect-ratio: auto;
+    }
+
+    .board-logo,
+    .board-post {
+      border-radius: 1.2cqw;
+    }
+  }
+
+  /* The tiles are pinned up one after another as the board scrolls in */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .board {
+        view-timeline-name: --board;
+      }
+
+      .board-logo,
+      .board-post {
+        animation: board-in linear both;
+        animation-timeline: --board;
+        animation-range: entry calc(20% + 12% * var(--i)) cover calc(32% + 6% * var(--i));
+      }
+
+      @keyframes board-in {
+        from {
+          opacity: 0;
+          transform: translateY(5cqw);
+        }
+      }
+    }
+  }
+</style>
