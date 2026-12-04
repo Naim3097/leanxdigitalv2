@@ -75,8 +75,8 @@ const schema = [
 // across the five leaks, most valuable first. Each finding and fix is the guide's, shortened. Every figure is a
 // sample and the sheet says so; the words come from data-l attributes, so none of them becomes the page's text.
 const report = {
-  total: 'RM 2,000',
-  basis: '5,000 visits a month · 1% buy · RM 80 an order',
+  total: 'RM\u00a02,000',
+  basis: '5,000 visits a month · 1% buy · RM\u00a080 an order',
   leaks: [
     {
       stop: 'WhatsApp',
@@ -163,7 +163,7 @@ const top = Math.max(...report.leaks.map((l) => l.cost));
                         <Icon name="check" />
                         <span data-l={l.fix} />
                       </span>
-                      <span class="rs-cost" data-l={`RM ${l.cost}`} />
+                      <span class="rs-cost" data-l={`RM\u00a0${l.cost}`} />
                       <span class="rs-bar">
                         <i />
                       </span>
@@ -184,7 +184,7 @@ const top = Math.max(...report.leaks.map((l) => l.cost));
             <DraftNote label="Draft: sample report">
               <p>
                 The report page is a stand-in. Its numbers come from the worked example in the traffic guide (5,000
-                visits a month, 1% buying, RM 80 an order): the RM 2,000 a month that a 1.5% share would bring, split
+                visits a month, 1% buying, RM&nbsp;80 an order): the RM&nbsp;2,000 a month that a 1.5% share would bring, split
                 across the five leaks. Replace it with a page from a real report, anonymised, once a client agrees.
               </p>
             </DraftNote>

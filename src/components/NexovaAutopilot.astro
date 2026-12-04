@@ -1,0 +1,649 @@
+---
+// Nexova Autopilot on Nexova's page, in previews only until the owner approves it ([slug].astro gates it with
+// showDrafts). It tells Autopilot as one team, in Nexova's own night: the owner's line as the heading, how the team
+// is organised, one job followed from an opportunity to live ads, then where the seller decides. Words come from
+// src/data/autopilot.ts. Every Autopilot visual is a dashed frame (ImageSlot, previews only) naming the real material
+// to send; without it each step reads complete as words. The team diagram is words and hairlines in the site's own
+// type, with no boxes, icons or screens, so it can never be taken for Nexova's interface.
+import Label from './Label.astro';
+import ImageSlot from './ImageSlot.astro';
+import DraftNote from './DraftNote.astro';
+import { autopilot as ap, autopilotLead as lead, autopilotSpecialists, autopilotStatus } from '../data/autopilot';
+import { products } from '../data/products';
+import { showDrafts } from '../lib/drafts';
+
+const nexova = products[0];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+// Nexova's support line, from its Help fact (products.ts), so the number lives in one place
+const helpNumber = nexova.facts.find(([term]) => term === 'Help')?.[1].replace(/\D/g, '');
+const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURIComponent(ap.helpMessage)}` : undefined;
+---
+
+<section class="section section-dark ap" id="autopilot" data-surface="dark" aria-labelledby="autopilot-title">
+  <div class="container">
+    <div class="intro ap-intro">
+      <Label icon="spark">{ap.label}</Label>
+      <h2 id="autopilot-title" data-split>{ap.title}</h2>
+      <p>{ap.lede}</p>
+      <p>{ap.together}</p>
+      <Label icon="clock" class="ap-status"><span class="placeholder">{autopilotStatus}</span></Label>
+    </div>
+
+    {
+      showDrafts && (
+        <div class="ap-note" data-surface="light">
+          <DraftNote label="Draft: Nexova Autopilot, for your review">
+            <p>
+              This section shows in previews only, so the live site stays as it is until you approve it. It tells
+              Autopilot as one team: how it is organised, one job followed from an opportunity to live ads, and where
+              the seller decides.
+            </p>
+            <ul>
+              <li>
+                The four names and what each one does are yours. The only approval stated as a fact is the platform’s
+                own: the AI Digital Marketer plans Meta ads on the seller’s own ad account, and the seller approves
+                every spend.
+              </li>
+              <li>
+                The dashed frames wait for real material from one Autopilot run on one of your own stores: the AI
+                Account Manager’s message, the AI Digital Marketer’s plan, the AI Creative’s images and video, the AI
+                SEO Specialist’s article and the approval step. Each is 4:3, at least 1200 × 900 px, with no customer
+                names, phone numbers or results. Without them, each step reads complete as words.
+              </li>
+              <li>The batik example is ours. When your material arrives, we rewrite the five steps to match it.</li>
+              <li>
+                Lines in brackets wait for your word: whether Autopilot is open to every store, and how articles are
+                approved.
+              </li>
+              <li>
+                The diagram is words and lines in the site’s own type, with no boxes, icons or screens, so it can’t be
+                taken for Nexova’s interface.
+              </li>
+              <li>
+                Today’s live lines on this page still say Nexova runs its own Meta ads (its definition, the Auto Meta
+                ads tab and “What self-growing means”). The platform says the seller approves every spend, so those
+                lines wait for your word too.
+              </li>
+              <li>
+                The chat in the picture at the top of the page is Nexova AI, the store assistant that works today. It
+                is not Autopilot.
+              </li>
+            </ul>
+          </DraftNote>
+        </div>
+      )
+    }
+
+    <figure class="ap-team" data-rise>
+      <ul class="ap-tree" role="list" aria-label="How the team is organised">
+        <li class="ap-node ap-you">
+          <p class="eyebrow">{ap.you.role}</p>
+          <p class="ap-name">{ap.you.name}</p>
+          <p class="ap-line">{ap.you.text}</p>
+          <ul class="ap-level" role="list">
+            <li class="ap-node ap-lead">
+              <p class="ap-link">Reports to you</p>
+              <p class="eyebrow">{lead.role}</p>
+              <p class="ap-name">{lead.name}</p>
+              <p class="ap-line">{lead.text}</p>
+              <p class="ap-link ap-link-leads">Leads</p>
+              <ul class="ap-specialists" role="list">
+                {
+                  autopilotSpecialists.map((a) => (
+                    <li class="ap-node">
+                      <p class="eyebrow">{a.role}</p>
+                      <p class="ap-name">{a.name}</p>
+                      <p class="ap-line">{a.text}</p>
+                    </li>
+                  ))
+                }
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+      <figcaption class="ap-caption">
+        <span class="sample-tag sample-tag-dark">Diagram</span>
+        {ap.diagramCaption}
+      </figcaption>
+    </figure>
+
+    <div class="ap-job">
+      <div class="intro ap-job-head">
+        <Label icon="route">{ap.job.label}</Label>
+        <h3 id="ap-job-title">{ap.job.title}</h3>
+        <p><span class="sample-tag sample-tag-dark">Example</span> {ap.job.scene}</p>
+      </div>
+      {/* The steps rise in together: on phones they are a strip that scrolls sideways, where a card out of view would
+          wait faded. The strip takes keyboard focus so it can be scrolled without a pointer. */}
+      <ol class="ap-steps" role="list" tabindex="0" aria-labelledby="ap-job-title" data-rise>
+        {
+          ap.job.steps.map((s, i) => (
+            <li class:list={['ap-step', { 'is-you': s.you }]} data-surface={s.you ? 'light' : undefined}>
+              {showDrafts && (
+                <div class="ap-frame">
+                  <ImageSlot label={s.supply} ratio="4 / 3" />
+                </div>
+              )}
+              <div class="ap-step-copy">
+                <p class="eyebrow">
+                  <span class="ap-num" aria-hidden="true">
+                    {num(i)}
+                  </span>
+                  {s.who}
+                </p>
+                <h4>{s.title}</h4>
+                <p class="ap-text">{s.text}</p>
+                <p class="ap-next">
+                  <span class="ap-next-label">{s.you ? 'Then' : 'Passes to'}</span> {s.next}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="ap-decide">
+      <h3 id="ap-decide-title">{ap.decide.title}</h3>
+      <ul class="ap-decide-list" role="list" aria-labelledby="ap-decide-title">
+        {
+          ap.decide.items.map((d) => (
+            <li data-rise>
+              <h4>{d.title}</h4>
+              <p>{'confirm' in d && d.confirm ? <span class="placeholder">{d.text}</span> : d.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="ap-end">
+      <p class="ap-close">{ap.close}</p>
+      {
+        nexova.website && (
+          <div class="actions">
+            <a class="btn btn-primary" href={nexova.website.url} rel="noopener" data-magnetic>
+              Build on {nexova.website.label}
+            </a>
+          </div>
+        )
+      }
+      {
+        helpLink && (
+          <p class="ap-help">
+            {ap.help}{' '}
+            <a class="link-arrow" href={helpLink} rel="noopener">
+              WhatsApp the {nexova.name} team
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Nexova's own night, as on its cards elsewhere: navy with a blue light from the top right */
+  .ap {
+    background:
+      radial-gradient(70% 45% at 85% 0%, rgb(40 70 140 / 0.38), transparent 70%),
+      linear-gradient(180deg, #0b1220, #05070d);
+  }
+
+  .ap-intro > p + p {
+    margin-top: -0.5rem;
+  }
+
+  /* The bracketed status keeps its paper fill, so its words are ink */
+  .ap :global(.placeholder) {
+    color: var(--ink);
+  }
+
+  .ap-note {
+    max-width: var(--measure-4);
+    margin: 2.5rem auto 0;
+  }
+
+  /* ---------- How the team is organised: words and hairlines ---------- */
+  .ap-team {
+    margin: clamp(3rem, 2rem + 4vw, 6rem) 0 0;
+  }
+
+  .ap-tree,
+  .ap-tree ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each node's words stay together at its top, so the three specialists' names line up; the gaps alone space them
+     (not the site's paragraph spacing) */
+  .ap-node {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  /* (The connector words and each step's foot line keep their own margins) */
+  .ap-node > p + p:not(.ap-link-leads),
+  .ap-step-copy > p + p:not(.ap-next),
+  .ap-decide-list p + p {
+    margin-top: 0;
+  }
+
+  .ap-name {
+    color: var(--on-dark);
+    font-size: var(--fs-lead);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .ap-line {
+    max-width: 30rem;
+    color: var(--on-dark-2);
+  }
+
+  .ap-link {
+    color: var(--on-dark-3);
+    font-size: var(--fs-caption);
+  }
+
+  /* Phones and tablets: a tree down the left, each level indented behind a hairline */
+  .ap-tree :is(.ap-level, .ap-specialists) {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--dark-line);
+  }
+
+  .ap-tree :is(.ap-level, .ap-specialists) > .ap-node {
+    position: relative;
+  }
+
+  .ap-tree :is(.ap-level, .ap-specialists) > .ap-node::before {
+    content: '';
+    position: absolute;
+    left: -1.25rem;
+    top: 0.65em;
+    width: 0.75rem;
+    height: 1px;
+    background: var(--dark-line);
+  }
+
+  .ap-link-leads {
+    margin-top: 1rem;
+  }
+
+  /* Laptops: an org chart, you at the top, the lead below, the three specialists side by side */
+  @media (min-width: 64rem) {
+    .ap-tree {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .ap-node {
+      justify-items: center;
+    }
+
+    .ap-line {
+      max-width: 24rem;
+    }
+
+    .ap-tree :is(.ap-level, .ap-specialists) {
+      margin-top: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .ap-tree :is(.ap-level, .ap-specialists) > .ap-node::before {
+      display: none;
+    }
+
+    /* The words on each connector sit in a break in its vertical hairline */
+    .ap-link {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .ap-link::before,
+    .ap-link::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 1px;
+      height: 1.5rem;
+      background: var(--dark-line);
+    }
+
+    .ap-link::before {
+      top: 0;
+    }
+
+    .ap-link::after {
+      bottom: 0;
+    }
+
+    .ap-tree .ap-level > .ap-node {
+      margin-top: 1rem;
+    }
+
+    .ap-link-leads {
+      margin-top: 1.5rem;
+      margin-bottom: 0;
+    }
+
+    .ap-tree .ap-specialists {
+      position: relative;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+      width: min(100%, 68rem);
+      padding-top: 2.5rem;
+    }
+
+    /* One hairline across the three, and a short drop to each */
+    .ap-specialists::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc((100% - 5rem) / 6);
+      right: calc((100% - 5rem) / 6);
+      height: 1px;
+      background: var(--dark-line);
+    }
+
+    .ap-specialists > .ap-node::after {
+      content: '';
+      position: absolute;
+      top: -2.5rem;
+      left: 50%;
+      width: 1px;
+      height: 1.75rem;
+      background: var(--dark-line);
+    }
+  }
+
+  .ap-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    color: var(--on-dark-3);
+    font-size: var(--fs-caption);
+    text-align: center;
+  }
+
+  /* ---------- One job, start to finish ---------- */
+  .ap-job {
+    margin-top: clamp(4rem, 3rem + 5vw, 8rem);
+  }
+
+  .ap-job-head h3 {
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+  }
+
+  .ap-job-head p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  /* The five steps as cards: the team's in the dark with a hairline edge, the seller's in paper. Phones swipe through
+     them in order (as the work page's posts); tablets set two across, laptops three. */
+  .ap-steps {
+    display: grid;
+    gap: 1rem;
+    margin: clamp(2.5rem, 2rem + 2vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* (Screen only: a printed page is about as narrow as a phone, and prints every card in the stacked grid) */
+  @media screen and (max-width: 47.99rem) {
+    .ap-steps {
+      display: flex;
+      gap: 0.75rem;
+      width: calc(100% + var(--gutter) * 2);
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter) 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .ap-steps::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ap-step {
+      flex: none;
+      width: min(84vw, 22rem);
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .ap-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .ap-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  .ap-step {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    border: 1px solid var(--dark-line);
+    border-radius: var(--radius-l);
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  .ap-step-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ap-num {
+    margin-right: 0.5rem;
+    color: var(--on-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ap-step h4 {
+    font-size: var(--fs-lead);
+    line-height: 1.2;
+  }
+
+  .ap-text {
+    color: var(--on-dark-2);
+  }
+
+  /* Who takes the work next, at the card's foot under a short hairline */
+  .ap-step-copy > .ap-next {
+    margin-top: auto;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--dark-line);
+    color: var(--on-dark-2);
+    font-size: var(--fs-small);
+  }
+
+  .ap-next-label {
+    margin-right: 0.375rem;
+    color: var(--on-dark);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* The seller's own step: a light card among the team's steps, its words in ink */
+  .ap-step.is-you {
+    border-color: transparent;
+    background: var(--paper);
+  }
+
+  .ap-step.is-you :is(h4, .ap-next-label, .ap-num) {
+    color: var(--ink);
+  }
+
+  .ap-step.is-you .eyebrow {
+    color: var(--text-3);
+  }
+
+  .ap-step.is-you :is(.ap-text, .ap-next) {
+    color: var(--text-2);
+  }
+
+  .ap-step.is-you .ap-next {
+    border-top-color: var(--line);
+  }
+
+  /* A step less round than its card */
+  .ap-frame {
+    min-width: 0;
+  }
+
+  .ap-frame :global(.image-slot) {
+    border-radius: min(var(--radius-m), calc(var(--radius-l) - 0.5rem));
+    font-size: var(--fs-caption);
+  }
+
+  /* Placeholders on the dark: a faint fill and a light dashed edge */
+  .ap :global(.image-slot) {
+    border-color: var(--on-dark-3);
+    background: rgb(255 255 255 / 0.04);
+    color: var(--on-dark-2);
+  }
+
+  .ap :global(.image-slot .eyebrow) {
+    color: var(--on-dark-3);
+  }
+
+  .ap .is-you :global(.image-slot) {
+    border-color: var(--text-3);
+    background: var(--page);
+    color: var(--text-2);
+  }
+
+  .ap .is-you :global(.image-slot .eyebrow) {
+    color: var(--text-3);
+  }
+
+  /* ---------- Where you decide ---------- */
+  .ap-decide {
+    margin-top: clamp(4rem, 3rem + 5vw, 8rem);
+  }
+
+  .ap-decide h3 {
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .ap-decide-list {
+    display: grid;
+    gap: 2rem;
+    margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ap-decide-list li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.625rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .ap-decide-list h4 {
+    font-size: var(--fs-lead);
+    line-height: 1.2;
+  }
+
+  .ap-decide-list p {
+    color: var(--on-dark-2);
+  }
+
+  @media (min-width: 48rem) {
+    .ap-decide-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+      width: min(100%, 56rem);
+      margin-inline: auto;
+    }
+  }
+
+  .ap-end {
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+    margin-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    text-align: center;
+  }
+
+  .ap-close {
+    max-width: var(--measure-2);
+    color: var(--on-dark);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  /* Nexova's support line, under the button */
+  .ap-help {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    max-width: var(--measure-2);
+    color: var(--on-dark-2);
+  }
+
+  @media print {
+    .ap {
+      background: none;
+    }
+
+    .ap :is(h2, h3, h4, .ap-name, .ap-close, .ap-next-label) {
+      color: #000;
+    }
+
+    .ap :is(p, .ap-line, .ap-link) {
+      color: #000;
+    }
+
+    .ap-frame {
+      display: none;
+    }
+
+    .ap-step {
+      break-inside: avoid;
+    }
+  }
+</style>

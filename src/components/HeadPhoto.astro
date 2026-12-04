@@ -34,7 +34,10 @@ const { name, loading = 'eager', class: className } = Astro.props;
     margin-top: clamp(2rem, 1.5rem + 2.5vw, 4rem);
   }
 
+  /* Positioned for the demo store's mark (a demo capture), set in from the large corner */
   .head-photo-frame {
+    --tag-at: clamp(1rem, 0.5rem + 1.25vw, 1.75rem);
+    position: relative;
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: var(--radius-xl);

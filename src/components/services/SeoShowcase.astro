@@ -16,7 +16,7 @@ import SeoLook from './SeoLook.astro';
 import { visibleClients } from '../../data/clients';
 import { workImage, hasWorkImage } from '../../lib/client-images';
 import { showDrafts } from '../../lib/drafts';
-import { countWord } from '../../lib/text';
+import { countWord, listOf } from '../../lib/text';
 
 interface Props {
   service: Service;
@@ -66,7 +66,7 @@ const plan: [string, string, IconName][] = [
   ['Track', 'Your rankings and visitors, in Search Console and GA4.', 'chart'],
 ];
 
-// Clients whose work included SEO, as white marks (previews only until each client agrees). Marks are sized by
+// Clients whose work included SEO, as white marks (those cleared to appear; data/clients.ts). Marks are sized by
 // area, as in the home page's client band, so a long wordmark and a compact one look equally heavy. Each links
 // to its chapter on the work page when it has one.
 const clientMarks = visibleClients
@@ -82,6 +82,8 @@ const clientMarks = visibleClients
     const chapter = c.samples.length > 0 || hasWorkImage(`sites/${c.slug}-desktop.jpg`);
     return { c, image, isMark, h: Math.round(h), w: Math.round(w), widths, href: chapter ? `/work/#${c.slug}` : undefined };
   });
+// The marks shown in previews only, for clients not yet cleared to appear
+const draftMarks = clientMarks.filter(({ c }) => c.draft).map(({ c }) => c.client);
 ---
 
 <section class="section section-dark on-dark seo-what" data-surface="dark" aria-labelledby="seo-what-title">
@@ -154,12 +156,13 @@ const clientMarks = visibleClients
             );
           })}
         </ul>
-        {showDrafts && (
+        {showDrafts && draftMarks.length > 0 && (
           <div class="seo-work-note">
             <DraftNote label="Draft: client work">
               <p>
-                Client work shows in previews only until each client agrees. These are the clients whose work included
-                SEO (data/clients.ts); each links to its work on the Work page.
+                These are the clients whose work included SEO (data/clients.ts); each links to its work on the Work
+                page. {listOf(draftMarks)} {draftMarks.length === 1 ? 'is' : 'are'} not cleared to appear yet, so
+                {draftMarks.length === 1 ? ' its mark shows' : ' their marks show'} in previews only.
               </p>
             </DraftNote>
           </div>

@@ -1,7 +1,9 @@
 ---
 // One photo spot (data/visuals.ts): AVIF and WebP in the widths the spot needs, loaded only when it nears the
 // screen. The photo fills its frame and is cropped around its focal point (global.css, .visual). The photos are
-// decorative, so alt is empty unless a spot passes one.
+// decorative, so alt is empty unless a spot passes one. A real capture of Nexova's demo store (`demo` in
+// data/visuals.ts) carries the "Nexova demo store" mark over its frame's top left corner, so the frame must be
+// positioned (global.css, .demo-tag).
 import { Picture } from 'astro:assets';
 import { visuals, type VisualKey } from '../data/visuals';
 import { visualImage } from '../lib/visual-images';
@@ -20,7 +22,7 @@ interface Props {
 }
 
 const { name, widths, sizes, class: className, alt = '', loading = 'lazy', quality } = Astro.props;
-const entry = visuals[name] as { file: string; position?: string; positionNarrow?: string };
+const entry = visuals[name] as { file: string; position?: string; positionNarrow?: string; demo?: boolean };
 const image = visualImage(entry.file);
 const fit = [...new Set([...widths.filter((w) => w < image.width), Math.min(image.width, Math.max(...widths))])];
 const style = [entry.position && `--pos: ${entry.position}`, entry.positionNarrow && `--pos-n: ${entry.positionNarrow}`]
@@ -43,3 +45,4 @@ const style = [entry.position && `--pos: ${entry.position}`, entry.positionNarro
   data-visual={name}
   pictureAttributes={{ class: 'visual-pic' }}
 />
+{entry.demo && <span class="sample-tag demo-tag">Nexova demo store</span>}

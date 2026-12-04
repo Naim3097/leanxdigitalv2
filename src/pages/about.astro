@@ -65,7 +65,7 @@ const figuresFrom = (bio: string): Figure[] => {
   if (money) {
     const [, verb, amount, million, what] = money;
     const n = Number(amount.replace(/,/g, ''));
-    const value = million ? `RM ${amount}m+` : n >= 1000 ? `RM ${n / 1000}k+` : `RM ${amount}+`;
+    const value = million ? `RM\u00a0${amount}m+` : n >= 1000 ? `RM\u00a0${n / 1000}k+` : `RM\u00a0${amount}+`;
     out.push({ value, caption: `in ${what}, ${verb}` });
   }
   const accounts = bio.match(/up to (\d+) client accounts (at once|at a time)/i);
@@ -90,8 +90,8 @@ const missingFaces = people.filter((m) => !m.photo);
         <a class="btn btn-secondary" href={`/products/${nexova.slug}/`} data-magnetic>See {nexova.name}</a>
       </div>
     </div>
-    {/* The team's own photo goes here when it exists (data/visuals.ts, ways-team). No stand-in until then: stock
-        people under "Meet the team" would read as the team itself. */}
+    {/* The team's own photo can go here once it exists, if the owner agrees (data/visuals.ts, ways-team). No
+        stand-in until then: stock people under "Meet the team" would read as the team itself. */}
   </header>
 
   <section class="section approach" aria-labelledby="approach-title">

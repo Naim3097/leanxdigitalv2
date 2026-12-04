@@ -242,9 +242,9 @@ const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg
       linear-gradient(to right, rgb(7 8 10 / 0.5), rgb(7 8 10 / 0) 70%);
   }
 
-  /* Phones: the words fill the width, so the photo is a band above them (as on the home page's Two ways cards)
-     and the skyline never sits behind a line of text */
-  @media (max-width: 47.99rem) {
+  /* Phones and tablets: the words run in one column across the width, so the photo is a band above them (as on
+     Online sellers' cards) and the skyline never sits behind a line of text */
+  @media (max-width: 63.99rem) {
     .has-photo .footer-cta {
       padding-top: clamp(13rem, 46vw, 16rem);
     }
@@ -279,7 +279,7 @@ const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg
     mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 58%, transparent);
   }
 
-  @media (max-width: 47.99rem) {
+  @media (max-width: 63.99rem) {
     .is-joined.has-photo .footer-cta {
       padding-top: clamp(11rem, 40vw, 14rem);
     }

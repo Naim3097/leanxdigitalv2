@@ -149,7 +149,7 @@ const schema = [
     }
   </section>
 
-  <section class="section section-white asks-sec" aria-labelledby="ads-title">
+  <section class="section asks-sec" aria-labelledby="ads-title">
     <div class="container">
       <div class="intro">
         <h2 id="ads-title" data-split>Ask about a service</h2>
@@ -387,6 +387,16 @@ const schema = [
   }
 
   /* ---------- Ask about a service: one row per service, the WhatsApp link on the right ---------- */
+  /* The ways to reach us, the asks and the light Nexova help card share the page tone, so each join is one small
+     gap on each side (as on the home page), and the white card stands on one continuous field */
+  .reach + .asks-sec {
+    padding-top: var(--section-s);
+  }
+
+  .asks-sec {
+    padding-bottom: var(--section-s);
+  }
+
   .asks-sec .intro > p {
     text-wrap: balance;
   }

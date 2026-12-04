@@ -3,11 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Label from '../../components/Label.astro';
 import DraftNote from '../../components/DraftNote.astro';
-import HeadPhoto from '../../components/HeadPhoto.astro';
 import { formatDate, pageTitle } from '../../data/site';
 import { services } from '../../data/services';
 import { products } from '../../data/products';
-import { serviceVisual, type VisualKey } from '../../data/visuals';
 import { visibleCaseStudies, type CaseStudy } from '../../data/work';
 import { webPage, breadcrumbs } from '../../lib/schema';
 
@@ -26,14 +24,9 @@ const crumbs: [string, string][] = [
 const nexova = products[0];
 const caseServices = services.filter((s) => c.services.includes(s.slug));
 
-// The page opens on the work itself. Until a case has its own screenshot, a draft opens on a stand-in photo of the
-// same kind of work (data/visuals.ts), named as a stand-in in its draft note; a published case never shows one.
-const standIns: Partial<Record<string, VisualKey>> = {
-  'online-seller-own-store': 'path-nexova',
-  'google-ads-enquiries': 'service-paid-advertising',
-};
-const lead = c.draft ? (standIns[c.slug] ?? serviceVisual(c.services[0] ?? '')) : undefined;
-// The draft note asks for that screenshot only when the case's own to-do list does not already
+// A case opens on its words until it has a screenshot of its own work. No stand-in photo: every stock photo on the
+// site already stands for a service or a page, and the same picture here would read as this client's work. The
+// draft note asks for the screenshot, unless the case's own to-do list already does.
 const asksForShot = c.todo?.some((t) => /screenshot/i.test(t)) ?? false;
 
 // Each result reads "<figure>, <period>" (data/work.ts). The figure is set large and the period under it.
@@ -87,7 +80,8 @@ const schema = [
           </div>
         </dl>
       </div>
-      {lead && <HeadPhoto name={lead} />}
+      {/* The case's own screenshot goes here when the client shares one (HeadPhoto, as on Online sellers' head).
+          No stand-in until then: a stock photo here would read as this client's work. */}
     </header>
 
     {
@@ -105,15 +99,12 @@ const schema = [
                 ))}
               </ul>
             )}
-            {lead &&
-              (asksForShot ? (
-                <p>The photo above stands in for that screenshot until then.</p>
-              ) : (
-                <p>
-                  Image to supply: one screenshot of the work (the store, an ad or a results dashboard), shared with
-                  the client’s permission. The photo above is a stand-in until then.
-                </p>
-              ))}
+            {!asksForShot && (
+              <p>
+                Image to supply: one screenshot of the work (a page, an ad or a results dashboard), shared with the
+                client’s permission. It opens the page, under the services and date.
+              </p>
+            )}
           </DraftNote>
         </div>
       )
@@ -182,8 +173,8 @@ const schema = [
 </Base>
 
 <style>
-  /* Head: the client, what changed in one line, then the services and the date under it. The lead picture of the
-     work follows (HeadPhoto). */
+  /* Head: the client, what changed in one line, then the services and the date under it. The case's own screenshot
+     will follow it once there is one (HeadPhoto); until then the head is words only. */
   .case-meta {
     display: flex;
     flex-wrap: wrap;
@@ -216,13 +207,13 @@ const schema = [
     font-weight: 400;
   }
 
-  /* Previews: the draft note sits under the picture, so the page still opens as it will live. It has the head's
-     bottom space on both sides, so it reads as a note on the page, not a caption on the results. */
+  /* Previews: the draft note sits under the head, so the page still opens as it will live. It has the head's bottom
+     space on both sides, so it reads as a note on the page, not a caption on the results. */
   .case-draft {
     padding-block: 0;
   }
 
-  /* Results: the headline figures, straight after the picture of the work. Each figure is set large, its label
+  /* Results: the headline figures, straight after the head. Each figure is set large, its label
      above and its period below, under one hairline; one under the other up to 1024 px, side by side from there. */
   .page-head + .section.results {
     padding-top: clamp(1rem, 0.5rem + 2vw, 2.5rem);

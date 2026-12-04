@@ -6,7 +6,7 @@ import { liveClients } from './clients';
 // Every indexable page and the date its content last changed.
 // The sitemap's <lastmod> comes from here, so only bump a date when the page really changed.
 export const staticPages = [
-  { path: '/', updated: '2026-11-19' },
+  { path: '/', updated: '2026-12-04' },
   { path: '/products/', updated: '2026-11-17' },
   { path: '/services/', updated: '2026-11-19' },
   { path: '/about/', updated: '2026-11-19' },

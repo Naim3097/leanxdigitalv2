@@ -64,7 +64,7 @@ export const people: Person[] = [
     fullName: 'Izzad Iskandar Hidzir',
     role: 'Meta creative ads strategist, co-founder of Nexova',
     focus: 'Creative and Meta ads',
-    bio: 'Trained in architecture, with more than six years in brand identity, UI/UX, editorial design and video. Has co-led over RM 2.5 million in sales and directed creative for up to 30 client accounts at once.',
+    bio: 'Trained in architecture, with more than six years in brand identity, UI/UX, editorial design and video. Has co-led over RM\u00a02.5 million in sales and directed creative for up to 30 client accounts at once.',
     knowsAbout: [
       'Meta ads',
       'Facebook advertising',
@@ -89,7 +89,7 @@ export const people: Person[] = [
     fullName: 'Muhammad Danisy Bin Amaludin',
     role: 'Google Ads and performance marketing strategist, co-founder of Nexova',
     focus: 'Google Ads, SEO and development',
-    bio: 'More than five years in performance marketing across Malaysia and Singapore. Has managed over RM 300,000 in ad spend and handled up to 30 client accounts at a time.',
+    bio: 'More than five years in performance marketing across Malaysia and Singapore. Has managed over RM\u00a0300,000 in ad spend and handled up to 30 client accounts at a time.',
     knowsAbout: [
       'Google Ads',
       'Keyword research',

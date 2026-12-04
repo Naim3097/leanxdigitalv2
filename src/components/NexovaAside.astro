@@ -9,9 +9,11 @@
 import Label from './Label.astro';
 import Visual from './Visual.astro';
 import NexovaLogo from './NexovaLogo.astro';
+import ImageSlot from './ImageSlot.astro';
 import Icon, { type IconName } from './Icon.astro';
 import type { VisualKey } from '../data/visuals';
 import { products } from '../data/products';
+import { showDrafts } from '../lib/drafts';
 
 interface Props {
   /** The small line above the title. */
@@ -32,6 +34,9 @@ interface Props {
   tone?: 'navy' | 'paper';
   /** Nexova's logo as the title, where the title is the name alone (the logo's alt is the title's words). */
   logo?: boolean;
+  /** In previews only: a dashed frame naming the real material to send, in place of the photo (an Autopilot agent's
+   * own work, which is never shown as a stand-in). Not `slot`, which Astro keeps for named slots. */
+  placeholder?: string;
 }
 const nexova = products[0];
 const {
@@ -48,6 +53,7 @@ const {
   icon,
   tone = 'navy',
   logo = false,
+  placeholder,
 } = Astro.props;
 const Title = titleTag;
 const dark = tone === 'navy';
@@ -84,7 +90,13 @@ const button = cta ?? (logo || title.includes(nexova.name) ? 'See how it works' 
     </div>
   </div>
   <div class="aside-photo" aria-hidden="true">
-    <Visual name={photo} widths={[400, 640, 900, 1200]} sizes="(min-width: 60rem) 34rem, 92vw" />
+    {
+      placeholder && showDrafts ? (
+        <ImageSlot label={placeholder} ratio="4 / 3" />
+      ) : (
+        <Visual name={photo} widths={[400, 640, 900, 1200, 1600]} sizes="(min-width: 60rem) 34rem, 92vw" />
+      )
+    }
   </div>
 </section>
 
@@ -134,10 +146,10 @@ const button = cta ?? (logo || title.includes(nexova.name) ? 'See how it works' 
     font-size: var(--fs-h3);
   }
 
-  /* Nexova's logo standing as the title, about as tall as a line of the title it replaces (as on the home page's
-     Two ways card) */
+  /* Nexova's logo standing as the title: its letters fill its whole height, so it is drawn at about the cap height
+     of the title it replaces, not its line (as on the home page's Two ways card) */
   .aside-logo-title :global(.aside-logo) {
-    height: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+    height: calc(var(--fs-h3) * 0.8);
   }
 
   .aside-copy p {
@@ -172,6 +184,24 @@ const button = cta ?? (logo || title.includes(nexova.name) ? 'See how it works' 
 
   .is-paper .aside-photo {
     background: var(--page-alt);
+  }
+
+  /* The preview's dashed frame fills the photo's place; on navy, a faint fill and a light dashed edge */
+  .aside-photo :global(.image-slot) {
+    height: 100%;
+    padding: 1rem;
+    border-radius: inherit;
+    font-size: var(--fs-caption);
+  }
+
+  .on-dark .aside-photo :global(.image-slot) {
+    border-color: var(--on-dark-3);
+    background: rgb(255 255 255 / 0.04);
+    color: var(--on-dark-2);
+  }
+
+  .on-dark .aside-photo :global(.image-slot .eyebrow) {
+    color: var(--on-dark-3);
   }
 
   @media print {

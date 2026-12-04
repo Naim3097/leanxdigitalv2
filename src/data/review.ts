@@ -39,7 +39,6 @@ export const draftPages: { path: string; name: string; needs: string }[] = [
     name: 'Guide: website traffic but no sales',
     needs: 'An author, a title checked against keyword data, and a decision on adding a calculator.',
   },
-  { path: '/work/', name: 'Client work and two case studies', needs: 'Real clients, figures with dates and written permission.' },
   { path: '/about/izzad-iskandar/', name: 'Profile: Izzad Iskandar', needs: 'A headshot and a LinkedIn link.' },
   { path: '/about/muhammad-danisy/', name: 'Profile: Muhammad Danisy', needs: 'A headshot and a LinkedIn link.' },
   {
@@ -60,21 +59,33 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
       'Your own photos for the photo spots (the brand asset checklist lists every one): the team photo first, the image for the Nexova opening, then the rest.',
   },
   {
-    path: '/',
-    name: 'Home: clients instead of industries',
-    needs: 'Each client’s agreement to appear. The wall replaces the industries once four are cleared.',
+    path: '/products/nexova/',
+    name: 'Nexova: Autopilot section and questions',
+    needs:
+      'Your yes to the direction; whether Autopilot is open to every store, and on which plans; how articles are approved; real material from one Autopilot run on your own stores (the AI Account Manager’s message, the plan, the images and video, the article and the approval step); and whether today’s live lines that say Nexova runs its own Meta ads should change, since the platform says you approve every spend.',
   },
   {
-    path: '/work/',
-    name: 'Work: client work and site screenshots',
+    path: '/',
+    name: 'Home: Nexova Autopilot lines',
     needs:
-      'Each client’s agreement to appear, and a check that each site screenshot (taken 3 December 2026) still shows our work as it is today.',
+      'Your yes to the Two ways line, Nexova’s card and step 04 of the path naming Nexova’s AI team, and whether Autopilot is open now.',
   },
   {
     path: '/services/paid-advertising/',
-    name: 'Service pages: client work and sample reports',
+    name: 'Service pages: the Autopilot agent for each service',
     needs:
-      'Client work shows in previews only until each client agrees. The ads and SEO reports show sample figures until a real, anonymised report can go in their place.',
+      'Your yes to naming the agent on the Creative agency, Paid advertising and SEO pages, and each agent’s real output from one of your own stores.',
+  },
+  {
+    path: '/work/',
+    name: 'Work: Lean.x, two checks and the case studies',
+    needs:
+      'Whether Lean.x, a sister company, appears as a client; the number of JV Auto Lube’s partner workshops; that specialistbmw.com is One X Transmission’s site; and case studies with real figures, their dates and written permission.',
+  },
+  {
+    path: '/services/paid-advertising/',
+    name: 'Service pages: sample reports',
+    needs: 'The ads and SEO reports show sample figures until a real, anonymised report can go in their place.',
   },
   { path: '/services/', name: 'Services: proposed new structure', needs: 'Your decision on renaming and splitting services.' },
   { path: '/products/', name: 'Products: merge proposal', needs: 'Your decision on keeping a separate products page.' },
@@ -101,10 +112,10 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
 // Open questions about a product page, by product slug.
 export const productNotes: Record<string, string> = nexovaPrice
   ? {
-      nexova: `Price: this page gives the price you confirmed. It reads “${priceLine(nexovaPrice)}”. One sentence goes further than what you told us: “Building and previewing a store is free.” It comes from Nexova’s own pricing page, read on 18 November 2026. Confirm it, or it comes out.${
+      nexova: `Price: this page gives the price you confirmed on 4 December 2026. It reads “${priceLine(nexovaPrice)}”. The first-month offer (RM 10, November 2026) is no longer shown. One sentence goes further than what you told us: “Building and previewing a store is free.” It comes from Nexova’s own pricing page. Confirm it, or it comes out.${
         nexovaPrice.firstMonth
           ? ` When the RM ${nexovaPrice.firstMonth} offer ends, tell us so it is removed (one line in src/data/products.ts).`
           : ''
-      } The yearly price on that page, RM 480, is not shown here.`,
+      }`,
     }
   : {};

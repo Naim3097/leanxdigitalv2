@@ -69,7 +69,7 @@ People enquire by WhatsApp, phone or email, so those links are what the site mea
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts`, real `lastmod` dates from the data files |
 | `/robots.txt` | `src/pages/robots.txt.ts`, allows all search and AI crawlers |
 | `/llms.txt` | `src/pages/llms.txt.ts`, plain-text summary for AI tools |
-| `/og/*.png` | `src/pages/og/[slug].png.ts`, 1200×630 share images rendered at build time: one per product, service and company page (About, Contact, Products, Services), and a default |
+| `/og/*.png` | `src/pages/og/[slug].png.ts`, 1200×630 share images rendered at build time: one per product, service and company page (About, Contact, Products, Services), and a default. The ones for Nexova's page and for /products/ (while Nexova is the only product) show Nexova's blue logo in place of the title |
 | `/favicon.ico`, `/icon-*.png`, `/apple-touch-icon.png` | `src/pages/` image endpoints |
 | JSON-LD on every page | `src/lib/schema.ts` |
 

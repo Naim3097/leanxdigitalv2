@@ -37,7 +37,7 @@ export function checklistMarkdown() {
   out.push('# Lean X Digital: brand asset checklist');
   out.push('');
   out.push(
-    `Checked against the site on ${formatDate(checkedOn)}. Planning only: nothing in this list is on the live site yet. ` +
+    `Checked against the site on ${formatDate(checkedOn)}. Planning only: this checklist is not published on the live site. ` +
       `${assets.length} assets, ${placements.length} placements.`,
   );
   out.push('');

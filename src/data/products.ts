@@ -32,7 +32,10 @@ export interface Product {
    * the pricing draft and the structured data all read it from here. Nexova's own facts, cost answer and
    * description are built from nexovaPrice below: withdraw the price there, not by deleting this field. */
   price?: {
+    /** The starting monthly price ("from"). */
     monthly: number;
+    /** The price of one year paid up front (billed annually), never shown as a monthly figure. */
+    yearly?: number;
     /** A current offer on the first month. Remove it from the product's price when the offer ends. */
     firstMonth?: number;
     /** The month the price was confirmed, as readers see it. Update it whenever the price is re-checked. */
@@ -56,25 +59,28 @@ export type Price = NonNullable<Product['price']>;
 /** An amount in ringgit, "RM 79", with a no-break space so "RM" never ends a line on its own. */
 export const rm = (amount: number | string) => `RM ${amount}`;
 
-/** "RM 79 a month" */
-export const priceShort = (price: Price) => `${rm(price.monthly)} a month`;
+/** "From RM 79 a month" */
+export const priceShort = (price: Price) => `From ${rm(price.monthly)} a month`;
 
-/** The price as one dated line: "RM 79 a month. Now RM 10 for the first month (November 2026)". */
+/** The yearly option, said so it can never read as a monthly price: "or RM 490 a year, billed annually" */
+export const priceYearly = (price: Price) => (price.yearly ? `or ${rm(price.yearly)} a year, billed annually` : '');
+
+/** The price as one dated line: "From RM 79 a month, or RM 490 a year, billed annually (December 2026)". */
 export const priceLine = (price: Price) =>
-  price.firstMonth
-    ? `${priceShort(price)}. Now ${rm(price.firstMonth)} for the first month (${price.asOf})`
-    : `${priceShort(price)} (${price.asOf})`;
+  [
+    price.yearly ? `${priceShort(price)}, ${priceYearly(price)}` : priceShort(price),
+    price.firstMonth ? `. Now ${rm(price.firstMonth)} for the first month` : '',
+    ` (${price.asOf})`,
+  ].join('');
 
-// Nexova's price. From the owner on 19 November 2026: RM 79 a month, with a current offer of RM 10 for the
-// first month and RM 79 for the months after. nexova.my/pricing, read on 18 November 2026, says the same
-// and adds that building and previewing a store is free and that selling from it needs the paid plan.
-// When the offer ends, delete `firstMonth` here and update `asOf`. To show no price at all, set nexovaPrice
-// to undefined. Every place that shows the price follows, this file's facts, cost answer and description too.
-// (Written with `as`, so the code below still type-checks when the value is undefined.)
+// Nexova's price. From the owner on 4 December 2026: from RM 79 a month, or RM 490 when billed annually for one
+// year. (The earlier offer of RM 10 for the first month, dated November 2026, is no longer shown.) To show no price
+// at all, set nexovaPrice to undefined. Every place that shows the price follows, this file's facts, cost answer
+// and description too. (Written with `as`, so the code below still type-checks when the value is undefined.)
 const nexovaPrice = {
   monthly: 79,
-  firstMonth: 10,
-  asOf: 'November 2026',
+  yearly: 490,
+  asOf: 'December 2026',
   url: 'https://www.nexova.my/pricing',
 } as Price | undefined;
 
@@ -181,7 +187,7 @@ export const products: Product[] = [
         ? [
             [
               'How much does Nexova cost?',
-              `Nexova costs ${rm(nexovaPrice.monthly)} a month${nexovaPrice.firstMonth ? `. The current offer is ${rm(nexovaPrice.firstMonth)} for the first month, then ${rm(nexovaPrice.monthly)} a month` : ''} (${nexovaPrice.asOf}). Building and previewing a store is free.`,
+              `Nexova starts from ${rm(nexovaPrice.monthly)} a month.${nexovaPrice.yearly ? ` You can also pay ${rm(nexovaPrice.yearly)} for a whole year, billed annually.` : ''}${nexovaPrice.firstMonth ? ` The current offer is ${rm(nexovaPrice.firstMonth)} for the first month.` : ''} (Prices as of ${nexovaPrice.asOf}.) Building and previewing a store is free.`,
             ] as [string, string],
           ]
         : []),

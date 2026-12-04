@@ -3,7 +3,7 @@ import { site } from '../../data/site';
 import { products } from '../../data/products';
 import { services } from '../../data/services';
 import { listOf } from '../../lib/text';
-import { ogImage } from '../../lib/images';
+import { ogImage, brandImage } from '../../lib/images';
 
 // One 1200x630 share image per product, service and company page, plus /og/default.png for the rest
 // (the home page and the 404).
@@ -41,6 +41,10 @@ export const getStaticPaths: GetStaticPaths = () => [
   ...services.map((s) => ({ params: { slug: s.slug } })),
 ];
 
+// Nexova's own logo (blue, the card is white) stands in for its name wherever the headline is that name alone
+const nexovaLogo = () => brandImage('src/assets/brand/nexova-blue.png', 96);
+const onlyNexova = products.length === 1 && products[0].slug === 'nexova';
+
 export const GET: APIRoute = async ({ params }) => {
   const p = products.find((x) => x.slug === params.slug);
   const s = services.find((x) => x.slug === params.slug);
@@ -48,6 +52,7 @@ export const GET: APIRoute = async ({ params }) => {
     ? await ogImage({
         eyebrow: p.category,
         headline: p.name,
+        headlineImage: p.slug === 'nexova' ? await nexovaLogo() : undefined,
         sub: p.summary,
         footLeft: `A ${site.name} product`,
         footRight: p.website?.label ?? 'leanxdigital.io',
@@ -61,7 +66,12 @@ export const GET: APIRoute = async ({ params }) => {
           footRight: 'leanxdigital.io',
         })
       : params.slug && pages[params.slug]
-        ? await ogImage({ ...pages[params.slug], footLeft: 'leanxdigital.io', footRight: 'Kuala Lumpur, Malaysia' })
+        ? await ogImage({
+            ...pages[params.slug],
+            headlineImage: params.slug === 'products' && onlyNexova ? await nexovaLogo() : undefined,
+            footLeft: 'leanxdigital.io',
+            footRight: 'Kuala Lumpur, Malaysia',
+          })
         : await ogImage({
           eyebrow: 'Business solutions tech · Kuala Lumpur',
           headline: site.tagline,

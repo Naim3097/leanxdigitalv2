@@ -41,8 +41,8 @@ const invitation: Invitation = {
 const example: [string, string][] = [
   ['Visitors in a month', '5,000'],
   ['Share who buy', '1%'],
-  ['Average order', 'RM 80'],
-  ['Sales', 'RM 4,000'],
+  ['Average order', 'RM\u00a080'],
+  ['Sales', 'RM\u00a04,000'],
 ];
 
 const leaks: { title: string; looks: string; check: string; fix: string }[] = [
@@ -159,7 +159,7 @@ const shortName = (t: string) => split(t).rest.split(':')[0];
           <figcaption>Example numbers, not a benchmark.</figcaption>
         </figure>
         <p class="sum-note">
-          Raise the share who buy from 1% to 1.5% and the same 5,000 visitors bring RM 6,000. That extra RM 2,000
+          Raise the share who buy from 1% to 1.5% and the same 5,000 visitors bring RM&nbsp;6,000. That extra RM&nbsp;2,000
           comes without spending more on ads.
         </p>
       </div>

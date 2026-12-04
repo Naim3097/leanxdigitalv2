@@ -13,6 +13,8 @@ import { pageTitle, whatsappLink, pageRef, withRef } from '../../data/site';
 import { products, priceShort } from '../../data/products';
 import { visibleCaseStudies } from '../../data/work';
 import { showDrafts } from '../../lib/drafts';
+import { visuals } from '../../data/visuals';
+import { visualImage } from '../../lib/visual-images';
 import { webPage, breadcrumbs } from '../../lib/schema';
 import { workRows } from '../../lib/rows';
 
@@ -76,6 +78,13 @@ const schema = [
 // laptops the band can be taller than the photo's own shape, so it is drawn wider than its half of the screen
 const photoSizes = '(min-width: 64rem) 48rem, (min-width: 45rem) 50vw, 100vw';
 const photoWidths = [480, 720, 960, 1280, 1600, 2000];
+// The marketplace photo is a wide crop (about 2.7:1), drawn at the band's height and so much wider than the card:
+// its sizes follow its own shape (the band is about 64vw tall on phones, from 16rem beside its pair on tablets and
+// about 26rem on laptops), so it is never drawn from a file smaller than it shows
+const market = visualImage(visuals['sellers-marketplace'].file);
+const marketRatio = market.width / market.height;
+const marketSizes = `(min-width: 64rem) ${Math.ceil(26 * marketRatio)}rem, (min-width: 45rem) ${Math.ceil(45 * marketRatio)}vw, ${Math.ceil(64 * marketRatio)}vw`;
+const marketWidths = [640, 960, 1280, 1600, 2000, 2400];
 ---
 
 <Base title={title} description={description} schema={schema} noindex whatsapp={whatsapp}>
@@ -128,7 +137,7 @@ const photoWidths = [480, 720, 960, 1280, 1600, 2000];
       <div class="card-grid card-grid-2">
         <div class="card way way-market" data-rise>
           <div class="way-media" aria-hidden="true">
-            <Visual name="sellers-marketplace" widths={photoWidths} sizes={photoSizes} />
+            <Visual name="sellers-marketplace" widths={marketWidths} sizes={marketSizes} />
           </div>
           <div class="way-copy">
             <p class="eyebrow">Marketplace</p>

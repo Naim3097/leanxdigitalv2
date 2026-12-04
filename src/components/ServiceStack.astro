@@ -275,6 +275,19 @@ const photoSizes = (key: VisualKey) => {
     }
   }
 
+  /* /services/ on phones held upright: the panel there carries the definition and two buttons, so it fills the
+     card's lower half. The photo becomes a band across the top that fades into the dark before the panel, as the
+     service pages' heads do, and the subject stays in view. The home page's cards, which hold a short summary and one
+     button, keep the full photo. */
+  @media (max-width: 47.99rem) and (orientation: portrait) {
+    .stack-full .stack-photo {
+      inset: 0 0 auto;
+      height: 62%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+      mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    }
+  }
+
   /* Phones on their side: a card is barely taller than its words, so the photo moves to the right half (fading in
      from the left) and the words keep the left, rather than the glass covering the photo's subject */
   @media (orientation: landscape) and (max-height: 30rem) {

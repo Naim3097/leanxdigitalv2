@@ -14,6 +14,7 @@ import { visibleCaseStudies, liveCaseStudies } from '../../data/work';
 import { visibleClients, liveClients, type ClientWork } from '../../data/clients';
 import { services } from '../../data/services';
 import { showDrafts } from '../../lib/drafts';
+import { listOf } from '../../lib/text';
 import { webPage, breadcrumbs } from '../../lib/schema';
 import { workRows } from '../../lib/rows';
 import { workImage, hasWorkImage } from '../../lib/client-images';
@@ -36,7 +37,7 @@ const crumbs: [string, string][] = [
 const live = liveClients.length + liveCaseStudies.length > 0;
 const updated = [...visibleClients, ...visibleCaseStudies].map((c) => c.updated).sort().at(-1) ?? '';
 const serviceName: Record<string, string> = Object.fromEntries(services.map((s) => [s.slug, s.name]));
-const draftClients = visibleClients.filter((c) => c.draft).length;
+const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.client);
 
 /* ---------- Presentation only: nothing below adds content ---------- */
 
@@ -74,15 +75,20 @@ const filters = services.filter((s) => chapters.some((ch) => ch.c.services.inclu
 
 // The head's wall of work: real posts in six staggered columns (three on phones), a different client beside and
 // below each one. JV Auto Lube's and One X Transmission's posts print their workshop phone numbers, and Lean.x is
-// not yet confirmed as a client, so none of them is used here (all three still have their chapters).
+// not yet confirmed as a client, so none of them is used here (all three keep their chapters, Lean.x's in
+// previews only).
 const wallLeaveOut = ['jv-auto-lube', 'one-x-transmission', 'lean-x'];
 const wallClients = chapters.filter((ch) => ch.posts.length > 0 && !wallLeaveOut.includes(ch.c.slug));
+// Each client's posts are taken in turn, so no post shows twice while a client has posts left
+const wallUsed = new Map<string, number>();
 const wall =
   wallClients.length >= 3
     ? Array.from({ length: 6 }, (_, k) =>
         Array.from({ length: 3 }, (_, r) => {
           const ch = wallClients[(k + r) % wallClients.length];
-          return ch.posts[(r + Math.floor(k / wallClients.length)) % ch.posts.length];
+          const n = wallUsed.get(ch.c.slug) ?? 0;
+          wallUsed.set(ch.c.slug, n + 1);
+          return ch.posts[n % ch.posts.length];
         }),
       )
     : [];
@@ -129,7 +135,7 @@ const schema = [
     {
       wall.length > 0 && (
         <div class="container work-wall-wrap">
-          <div class="work-wall" aria-hidden="true">
+          <div class="work-wall" aria-hidden="true" data-surface="dark">
             {wall.map((col) => (
               <div class="wall-col">
                 {col.map((p, r) => (
@@ -153,13 +159,15 @@ const schema = [
   </header>
 
   {
-    showDrafts && draftClients > 0 && (
+    showDrafts && draftClientNames.length > 0 && (
       <div class="container work-note">
-        <DraftNote label="Draft: client work from your portfolio">
+        <DraftNote label="Draft: a client not yet cleared">
           <p>
             These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026),
             and the site pictures are screenshots of each client's live site, taken on 3 December 2026. Only client
-            work was taken: the portfolio's stock photos and everything else were left out. Before a client goes live:
+            work was taken: the portfolio's stock photos and everything else were left out. Every client here has
+            been on the live site since you cleared them on 4 December 2026, except {listOf(draftClientNames)}:
+            previews only. Before a client goes live:
           </p>
           <ul>
             <li>
@@ -265,14 +273,14 @@ const schema = [
                   )}
                   {showDrafts && c.check && (
                     <div class="chapter-check">
-                      <DraftNote label="Check before this client goes live">
+                      <DraftNote label={c.draft ? 'Check before this client goes live' : 'Live: still to check'}>
                         <p>{c.check}</p>
                       </DraftNote>
                     </div>
                   )}
                 </div>
 
-                <div class="chapter-media">
+                <div class="chapter-media" data-surface="dark">
                   {site && (
                     <div class="device-pair">
                       <BrowserFrame url={c.sites?.[0] ? domain(c.sites[0].url) : ''} class="pair-browser" dark>
@@ -337,16 +345,22 @@ const schema = [
         </div>
 
         {others.length > 0 && (
-          <div class="container also">
+          <div class="container also" data-also>
             <p class="eyebrow">Also with</p>
             <ul class="also-list">
+              {/* Each keeps its anchor (/work/#kalima), as the chapters do, for links from llms.txt, and its services
+                  for the filter */}
               {others.map((c) => (
-                <li>
+                <li id={c.slug} data-services={c.services.join(' ')}>
                   <strong>{c.client}</strong>
                   <span>
                     {c.industry}. {c.work.join(', ')}
                   </span>
-                  {showDrafts && c.check && <span class="also-check">Draft note: {c.check}</span>}
+                  {showDrafts && c.check && (
+                    <span class="also-check">
+                      {c.draft ? 'Draft note' : 'Live, still to check'}: {c.check}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -411,11 +425,17 @@ const schema = [
   const filter = document.querySelector<HTMLElement>('[data-work-filter]');
   const status = document.querySelector<HTMLElement>('[data-work-status]');
   const chapters = [...document.querySelectorAll<HTMLElement>('.chapter')];
+  // The clients listed after the chapters follow the filter too; the list hides when none of them is left
+  const also = document.querySelector<HTMLElement>('[data-also]');
+  const others = [...document.querySelectorAll<HTMLElement>('[data-also] li[data-services]')];
   if (filter && chapters.length) {
     const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const apply = (slug: string, write: boolean) => {
       for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === slug));
-      for (const ch of chapters) ch.hidden = Boolean(slug) && !(ch.dataset.services ?? '').split(' ').includes(slug);
+      for (const el of [...chapters, ...others]) {
+        el.hidden = Boolean(slug) && !(el.dataset.services ?? '').split(' ').includes(slug);
+      }
+      if (also) also.hidden = others.length > 0 && others.every((el) => el.hidden);
       if (write) {
         const url = new URL(location.href);
         if (slug) url.searchParams.set('service', slug);
@@ -435,15 +455,28 @@ const schema = [
     for (const chip of chips) chip.addEventListener('click', () => apply(chip.dataset.filter ?? '', true));
     const asked = new URL(location.href).searchParams.get('service') ?? '';
     if (chips.some((c) => c.dataset.filter === asked)) apply(asked, false);
+    // A chapter, or a client listed after them, that the filter hides
+    const filtered = (el: HTMLElement | null) => !!el && (chapters.includes(el) || others.includes(el)) && el.hidden;
     const reveal = () => {
       const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      if (target?.classList.contains('chapter') && target.hidden) {
+      if (filtered(target)) {
         apply('', true);
-        target.scrollIntoView();
+        target!.scrollIntoView();
       }
     };
     window.addEventListener('hashchange', reveal);
     reveal();
+    // A link to a chapter the filter hides shows every chapter first, in the capture phase, so the smooth scroll
+    // that follows (site.ts, which measures the target as the click lands) finds the chapter where it now is
+    document.addEventListener(
+      'click',
+      (e) => {
+        const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+        const target = link?.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+        if (filtered(target)) apply('', true);
+      },
+      true,
+    );
   }
 
   // The viewer: a post opens full size in a dialog; arrows step through that client's posts; Escape or the close
@@ -988,6 +1021,13 @@ const schema = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 0.75rem;
+    scroll-margin-top: 5rem;
+  }
+
+  /* Hidden by the filter (their display rules would otherwise keep them) */
+  .also[hidden],
+  .also-list li[hidden] {
+    display: none;
   }
 
   .also-list strong {
@@ -1070,24 +1110,31 @@ const schema = [
     background: rgb(1 1 1 / 0.6);
   }
 
+  /* The post, its caption and the arrows stay together as one group in the middle of the screen, so on phones the
+     post never floats far above its caption. The post is capped at the height the group leaves it: the top and foot
+     padding, two gaps, up to three lines of caption and the arrows (about 15 rem). */
   .viewer-inner {
     position: relative;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto;
+    align-content: center;
     justify-items: center;
     gap: 1rem;
     height: 100%;
     padding: 4.5rem 1rem 1.5rem;
   }
 
-  /* The post sits in the middle of the space above its caption, not at the top of it, so on phones it stays near
-     its caption and arrows */
   .viewer-img {
-    align-self: center;
     max-width: 100%;
-    max-height: 100%;
+    max-height: calc(100vh - 15rem);
     object-fit: contain;
     border-radius: var(--radius-s);
+  }
+
+  @supports (max-height: 100dvh) {
+    .viewer-img {
+      max-height: calc(100dvh - 15rem);
+    }
   }
 
   .viewer-caption {
@@ -1106,6 +1153,49 @@ const schema = [
     position: absolute;
     top: 1rem;
     right: 1rem;
+  }
+
+  /* Phones on their side: the arrows move beside the post and the caption goes under it, so the post gets the
+     screen's height rather than a third of it */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .viewer-inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: minmax(0, 1fr) auto;
+      align-content: stretch;
+      column-gap: 1rem;
+      row-gap: 0.5rem;
+      padding: 0.75rem 4.5rem;
+    }
+
+    .viewer-inner .viewer-img {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      max-height: 100%;
+    }
+
+    .viewer-caption {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .viewer-nav {
+      display: contents;
+    }
+
+    .viewer-prev,
+    .viewer-next {
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .viewer-prev {
+      grid-column: 1;
+    }
+
+    .viewer-next {
+      grid-column: 3;
+    }
   }
 
   .viewer :global(.btn-round) {

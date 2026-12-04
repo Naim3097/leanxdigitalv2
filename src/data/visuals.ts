@@ -20,6 +20,10 @@ export interface VisualEntry {
   standIn: boolean;
   /** Where a stand-in came from. The Unsplash licence needs no credit; it is kept so each one can be traced. */
   credit?: { name: string; photo: string };
+  /** A real capture of Nexova's demo store: Visual.astro marks it "Nexova demo store" over its frame's corner. */
+  demo?: boolean;
+  /** Where a picture that is not a stock photo came from. */
+  source?: string;
 }
 
 const unsplash = (name: string, slug: string) => ({
@@ -31,7 +35,8 @@ export const visuals = {
   'ways-nexova': {
     file: 'ways-nexova.jpg',
     shows: 'The Earth from space with a glowing blue rim, on deep navy space',
-    position: '78% 38%',
+    // Higher in the frame than the planet's middle, so the home's wide Two ways band keeps the rim inside its top
+    position: '78% 22%',
     positionNarrow: '62% 42%',
     standIn: true,
     credit: unsplash('Javier Miranda', 'a-view-of-the-earth-from-space-Jn2EaLLYZfY'),

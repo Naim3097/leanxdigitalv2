@@ -506,10 +506,12 @@ const places = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
         animation-range: contain var(--climb-from) contain calc(var(--climb-from) + var(--climb-len));
       }
 
+      /* The place badge finishes a little before the climb, so it has settled on "1st" by the time the list stops
+         and never rests half-rolled between two places */
       .serp-roll {
         animation: seo-place linear both;
         animation-timeline: --seo-climb;
-        animation-range: contain var(--climb-from) contain calc(var(--climb-from) + var(--climb-len));
+        animation-range: contain var(--climb-from) contain calc(var(--climb-from) + var(--climb-len) * 0.94);
       }
 
       /* --k is the step at which the visitor's page passes this result (0 is the first) */

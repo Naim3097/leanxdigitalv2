@@ -1,7 +1,7 @@
 ---
 // Creative agency: the studio wall. An index of what the team makes, beside a large plate for each piece that shows
-// it rather than describes it: real client work in previews, and on the live site, until the clients agree to appear
-// (data/clients.ts), each plate's stock photo, or for landing pages this website, the team's own build. Retouching
+// it rather than describes it: real work from the clients cleared to appear (data/clients.ts), or where no cleared
+// client's work fits, the plate's stock photo, or for landing pages this website, the team's own build. Retouching
 // closes the wall as a dark band to try, then the client work follows, one post per client.
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
@@ -138,7 +138,8 @@ const recentSizes =
     : '(min-width: 91.25rem) 14rem, (min-width: 64rem) 15vw, (min-width: 48rem) 30vw, 45vw';
 
 const shownClients = unique([...posters, ...feed, ...board, ...recent].map((p) => p.client).concat(siteClient ? [siteClient] : []));
-const drafts = showDrafts && shownClients.some((c) => c.draft);
+// Clients shown here in previews that are not yet cleared to appear (the live site shows the next cleared client)
+const draftShown = shownClients.filter((c) => c.draft).map((c) => c.client);
 
 /* ---------- The plates: every item of `includes`, its name and text as they are ---------- */
 
@@ -221,14 +222,14 @@ const compareSizes = '(min-width: 95rem) 68rem, (min-width: 64rem) 71vw, 95vw';
     <div class="wall-intro">
       <p class="wall-lede">Made in English or Bahasa Malaysia, to match your brand.</p>
       {
-        drafts && (
+        showDrafts && (
           <DraftNote label="Draft: client work">
             <p>
-              The posters, feed, brand board, website and recent work here are real client work from your portfolio.
-              They show in previews only. On the live site each plate shows its stock photo until a client agrees
-              and is set to <code>draft: false</code> in src/data/clients.ts; the Landing pages plate shows this
-              website instead, as the Web development page does. Recent work appears once four clients are cleared.
-              The video plate waits for a real vertical clip (brand asset WK-02).
+              The posters, feed, brand board, website and recent work here are real client work from your portfolio,
+              from the clients cleared to appear on 4 December 2026.
+              {draftShown.length > 0 &&
+                ` ${listOf(draftShown)} ${draftShown.length === 1 ? 'is' : 'are'} not cleared yet, so ${draftShown.length === 1 ? 'that work shows' : 'their work shows'} in previews only.`}
+              {' '}The video plate waits for a real vertical clip (brand asset WK-02).
             </p>
           </DraftNote>
         )

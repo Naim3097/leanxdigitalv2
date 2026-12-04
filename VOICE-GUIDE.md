@@ -124,7 +124,7 @@ about working with you"), and promised results such as "keeps bringing in custom
 | --- | --- | --- |
 | Home hero intro | ... sell more, two ways. Nexova is a store website that grows itself. Or our team does the work for you: creative, ads, SEO and development. | ... sell more, and you pick how. Nexova is a store website that grows itself. Or our team does the creative, ads, SEO and development for you. |
 | Home statement | Clicks and followers are only worth something when some of them become paying customers. | Lots of likes, no sales? Clicks and followers only count when some become paying customers. |
-| Our team card | ... Four services, priced to the job. | ... Four services. You agree the price for each job before work starts. |
+| Our team card | ... Four services, priced to the job. | ... build your website, CRM or app. You agree the price for each job before work starts. |
 | Paid advertising | Many businesses run both. If you are not sure where to start, ask us and we will tell you which fits. | Many businesses run both: one for the search, one for the scroll. If you're not sure where to start, ask us and we'll tell you which fits. |
 | Nexova, getting started | How to start with Nexova | How to start with Nexova: paste a link, press Build |
 | Contact | Each link opens WhatsApp with a message ready to send. | Each link opens WhatsApp with a message ready to send. No staring at an empty chat. |

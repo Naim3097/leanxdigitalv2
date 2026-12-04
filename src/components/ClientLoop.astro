@@ -101,8 +101,10 @@ const lastThree = n >= 3 && n % 2 === 1;
   <div class="loop" data-client-loop>
     <div class="loop-track">
       {
+        /* The second copy answers a pointer or a tap like the first (it is on screen for much of each cycle), but
+           screen readers skip it and the keyboard never reaches it: the keyboard's still block hides it anyway */
         [0, 1].map((copy) => (
-          <ul class="loop-set" role="list" aria-hidden={copy ? 'true' : undefined} inert={copy ? true : undefined}>
+          <ul class="loop-set" role="list" aria-hidden={copy ? 'true' : undefined}>
             {items.map(({ c, image, isMark, h, w, widths }) => (
               <li>
                 <button
@@ -110,6 +112,7 @@ const lastThree = n >= 3 && n % 2 === 1;
                   class="loop-item"
                   aria-label={c.client}
                   aria-describedby={copy ? undefined : `client-${c.slug}`}
+                  tabindex={copy ? -1 : undefined}
                 >
                   <Picture
                     src={image}
@@ -162,22 +165,33 @@ const lastThree = n >= 3 && n % 2 === 1;
       for (const item of items) item.setAttribute('aria-pressed', 'false');
       loop.classList.remove('is-held');
     };
+    // Set while a held logo gives up focus on purpose, so the focusout that blur() fires at once does not let go
+    let blurring = false;
     for (const item of items) {
-      item.addEventListener('click', () => {
+      item.addEventListener('click', (e) => {
         const hold = item.getAttribute('aria-pressed') !== 'true';
         release();
         item.setAttribute('aria-pressed', String(hold));
         loop.classList.toggle('is-held', hold);
+        // A logo held by a pointer gives up focus, so a later key press (scrolling with the keyboard) cannot turn the
+        // moving band into the keyboard's still block. A keyboard press (detail 0) keeps focus and the still block.
+        if (e.detail > 0) {
+          blurring = true;
+          item.blur();
+          blurring = false;
+        }
       });
     }
+    // A tap anywhere but on a logo lets go, the empty band round the logos included
     document.addEventListener('click', (e) => {
-      if (!loop.contains(e.target as Node)) release();
+      if (!(e.target as Element | null)?.closest?.('[data-client-loop] .loop-item')) release();
     });
-    loop.addEventListener('keydown', (e) => {
+    // On the document, so Escape also lets go of a logo that a pointer held (it no longer has focus)
+    document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') release();
     });
     loop.addEventListener('focusout', (e) => {
-      if (!loop.contains(e.relatedTarget as Node | null)) release();
+      if (!blurring && !loop.contains(e.relatedTarget as Node | null)) release();
     });
   }
 </script>
@@ -205,7 +219,8 @@ const lastThree = n >= 3 && n % 2 === 1;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    row-gap: 3.5rem;
+    /* Room under each row for a focused logo's name and industry, clear of the marks below */
+    row-gap: 4.5rem;
     max-width: min(100% - var(--gutter) * 2, 64rem);
     padding-bottom: 3.5rem;
   }
@@ -488,6 +503,14 @@ const lastThree = n >= 3 && n % 2 === 1;
     .loop-item {
       height: auto;
       gap: 0.25rem;
+    }
+
+    /* The white marks print black on the white page (a client's own tile keeps its colours), the work page's
+       index too, whose dimmer marks would otherwise print grey */
+    .loop-item :global(.loop-mark:not(.is-tile)),
+    .loop.is-index .loop-item :global(.loop-mark:not(.is-tile)) {
+      filter: brightness(0);
+      opacity: 1;
     }
   }
 </style>

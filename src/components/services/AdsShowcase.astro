@@ -7,7 +7,7 @@
 // 3. What your ads bring in: a report drawn with sample figures, marked as samples on the sheet itself. The service
 //    promises to show what each campaign brings in (its last step), not a schedule, so the copy names no cadence.
 // The drawings (Ads*.astro) use neutral placeholders and keep their words out of the page's text. The one real piece
-// is the ad in the phone, a client's, shown in previews only until the client agrees (data/clients.ts).
+// is the ad in the phone, a client's, shown once that client is cleared to appear (data/clients.ts).
 import { Picture } from 'astro:assets';
 import type { Service } from '../../data/services';
 import Label from '../Label.astro';
@@ -48,9 +48,9 @@ const otherIcon: Record<string, IconName> = {
   'Bidding and budget': 'tag',
 };
 
-// The ad in the phone: a real Meta ad from a client we run ads for, in previews only until the client agrees
-// (visibleClients is empty on the live site, where a square stand-in creative with no words takes its place).
-// First that is available wins. Add only pieces the client data calls an ad: the frame says "Sponsored" and the
+// The ad in the phone: a real Meta ad from a client we run ads for, once that client is cleared to appear
+// (data/clients.ts: JV Auto Lube's since 4 December 2026). Without one, a square stand-in creative with no words
+// takes its place. First that is available wins. Add only pieces the client data calls an ad: the frame says "Sponsored" and the
 // caption "a Meta ad we made". One X Transmission's samples are listed as posts, so they wait for confirmation.
 const adPicks: [string, string][] = [['jv-auto-lube', 'jv-auto-lube/3.jpg']];
 const ad = adPicks
@@ -160,7 +160,7 @@ const weeks: [number, number][] = [
             )
           }
           {
-            ad && showDrafts && (
+            ad && showDrafts && ad.client.draft && (
               <div class="ads-note">
                 <DraftNote>
                   <p>

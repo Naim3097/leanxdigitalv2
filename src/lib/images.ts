@@ -42,12 +42,26 @@ const wordmark = (height: number, letters = INK): El => ({
   },
 });
 
+/** A brand image as a data URI at a given height, its proportions unchanged (for ogImage's headlineImage). */
+export async function brandImage(file: string, height: number) {
+  const data = readFileSync(join(process.cwd(), file));
+  const meta = await sharp(data).metadata();
+  return {
+    src: `data:image/png;base64,${data.toString('base64')}`,
+    width: Math.round((height * (meta.width ?? 1)) / (meta.height ?? 1)),
+    height,
+  };
+}
+
 export async function ogImage(opts: {
   eyebrow: string;
   headline: string;
   sub: string;
   footLeft: string;
   footRight: string;
+  /** Drawn in the headline's place when the headline is a name with its own logo (Nexova): never the name set as
+      type where a logo exists. */
+  headlineImage?: { src: string; width: number; height: number };
 }): Promise<Buffer> {
   fonts ??= [font(400), font(500)];
   const len = opts.headline.length;
@@ -79,18 +93,29 @@ export async function ogImage(opts: {
         { fontSize: 22, fontWeight: 500, letterSpacing: 22 * 0.06, textTransform: 'uppercase', color: GREY },
         opts.eyebrow,
       ),
-      h(
-        'div',
-        {
-          fontSize: big,
-          fontWeight: 500,
-          letterSpacing: big * -0.02,
-          lineHeight: 1,
-          marginTop: 20,
-          maxWidth: 1056,
-        },
-        opts.headline,
-      ),
+      opts.headlineImage
+        ? {
+            type: 'img',
+            props: {
+              src: opts.headlineImage.src,
+              width: opts.headlineImage.width,
+              height: opts.headlineImage.height,
+              alt: opts.headline,
+              style: { marginTop: 28 },
+            },
+          }
+        : h(
+            'div',
+            {
+              fontSize: big,
+              fontWeight: 500,
+              letterSpacing: big * -0.02,
+              lineHeight: 1,
+              marginTop: 20,
+              maxWidth: 1056,
+            },
+            opts.headline,
+          ),
       h(
         'div',
         { fontSize: 32, fontWeight: 400, color: GREY, marginTop: 28, maxWidth: 940, lineHeight: 1.35 },

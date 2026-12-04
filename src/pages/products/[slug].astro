@@ -8,6 +8,8 @@ import Icon, { type IconName } from '../../components/Icon.astro';
 import Label from '../../components/Label.astro';
 import Features from '../../components/Features.astro';
 import NexovaStage from '../../components/NexovaStage.astro';
+import NexovaAutopilot from '../../components/NexovaAutopilot.astro';
+import { autopilotFaqs } from '../../data/autopilot';
 import NexovaLogo from '../../components/NexovaLogo.astro';
 import HeadPhoto from '../../components/HeadPhoto.astro';
 import ServicePicks from '../../components/ServicePicks.astro';
@@ -36,6 +38,10 @@ const crumbs: [string, string][] = [
   [p.name, path],
 ];
 const others = products.filter((o) => o.slug !== p.slug);
+// Nexova Autopilot (components/NexovaAutopilot.astro) and its questions show in previews only until the owner
+// approves them; the live page and its structured data keep today's questions
+const autopilotDraft = showDrafts && p.slug === 'nexova';
+const faqs = autopilotDraft ? [p.faqs[0], ...autopilotFaqs, ...p.faqs.slice(1)] : p.faqs;
 const image = `/og/${p.slug}.png`;
 const primary = p.website ?? p.buy;
 const whatsapp = whatsappLink(withRef(`Hi Lean X Digital! ${p.whatsappAsk}`, pageRef(`/products/${p.slug}/`)));
@@ -58,11 +64,13 @@ const schema = [
 
 // NexovaStage draws the first product (Nexova) with its tabs; any other product gets plain feature cards.
 const staged = p.slug === products[0].slug;
-// The head's wide photo: Nexova opens on the same night picture as its stage on the home page (a stand-in until a
-// screenshot of a real store is supplied). A product without one keeps a plain head. The picture is marked as a
-// dark surface, so the nav pill turns white over it, as it does over Nexova on the home page.
+// The head's wide picture: for Nexova, its dashboard as Nexova's demo store shows it (a real capture, marked "Nexova
+// demo store"), until a real store's screens can be shown. A product without one keeps a plain head. Only a dark
+// picture (the night sky the head had before) is marked as a dark surface, so the nav pill turns white over it; over
+// the light dashboard it stays dark.
 const headPhotos: Partial<Record<string, VisualKey>> = { nexova: 'nexova-bg' };
 const headPhoto = headPhotos[p.slug];
+const headDark = headPhoto === 'nexova-bg';
 // Key facts. A help line that is a WhatsApp number shows as a link to that chat, with the glyph, so no number is
 // printed on the page; the digits stay in the data. The message is the one Contact sends to the same line.
 const helpLine = (value: string) => value.match(/^WhatsApp\s+(\+?\d[\d -]{6,}\d)$/)?.[1].replace(/\D/g, '');
@@ -130,7 +138,7 @@ const stickers: Record<string, [string, IconName][]> = {
       </div>
       {
         headPhoto && (
-          <div data-surface="dark">
+          <div data-surface={headDark ? 'dark' : undefined}>
             <HeadPhoto name={headPhoto} />
           </div>
         )
@@ -141,11 +149,24 @@ const stickers: Record<string, [string, IconName][]> = {
       showDrafts && (headPhoto || productNotes[p.slug]) && (
         <div class="narrow draft-wrap product-notes">
           {headPhoto && (
-            <DraftNote label="Draft: image to supply">
-              <p>
-                The night picture above stands in for a screenshot of a real {p.name} store beside its dashboard, 1600 ×
-                1000 px. It would also replace the text card as the page’s main image in search.
-              </p>
+            <DraftNote label={headDark ? 'Draft: image to supply' : `Live now: ${p.name}’s demo store in the head`}>
+              {headDark ? (
+                <p>
+                  The night picture above stands in for a screenshot of a real {p.name} store beside its dashboard, 1600
+                  × 1000 px. It would also replace the text card as the page’s main image in search.
+                </p>
+              ) : (
+                <p>
+                  On the live site now, not only in previews. The picture above is a real capture of {p.name}’s demo
+                  store (demo.nexova.my, 4 December 2026): its dashboard with the store’s preview and {p.name} AI, the
+                  store assistant that works today (it is not Autopilot), marked “{p.name} demo store”. Dewi Botanica is the demo’s made-up brand. The menu (it still says Autopilot is coming soon)
+                  and the sales tiles are cropped out. Below, the Smart inventory tab and the E-commerce CMS card use
+                  the product list and the demo store’s own website the same way. The content, Meta ads and SEO tabs
+                  keep their stand-ins: that work is Autopilot’s, and its visuals wait for your material. A real
+                  store’s screens can replace these when one can be shown; the page’s share picture stays the text card
+                  until then.
+                </p>
+              )}
             </DraftNote>
           )}
           {productNotes[p.slug] && (
@@ -180,6 +201,8 @@ const stickers: Record<string, [string, IconName][]> = {
         }
       </div>
     </section>
+
+    {autopilotDraft && <NexovaAutopilot />}
 
     {
       staged ? (
@@ -273,7 +296,7 @@ const stickers: Record<string, [string, IconName][]> = {
       )
     }
 
-    <FaqBlock faqs={p.faqs} title={`Questions about ${p.name}`} id="faq-title" whatsapp={whatsapp} openFirst />
+    <FaqBlock faqs={faqs} title={`Questions about ${p.name}`} id="faq-title" whatsapp={whatsapp} openFirst />
 
     <section class="section section-white key-facts" aria-labelledby="facts-title">
       <div class="container">

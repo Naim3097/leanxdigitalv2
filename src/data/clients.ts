@@ -6,8 +6,9 @@
 // here; add them when there is work to show.
 // The images are in src/assets/work/<client>/ (posts) and src/assets/work/logos/.
 //
-// Every client stays `draft: true` (previews only, lib/drafts.ts) until the owner confirms the client is
-// happy to appear on leanxdigital.io. Then set `draft: false`. More clients will follow from the owner.
+// A client shows on the live site once it is `draft: false`. The owner cleared every client here but Lean.x on
+// 4 December 2026. A new client starts as `draft: true` (previews only, lib/drafts.ts) until the owner confirms the
+// client is happy to appear on leanxdigital.io. More clients will follow from the owner.
 import { showDrafts } from '../lib/drafts';
 
 export interface ClientWork {
@@ -33,7 +34,7 @@ export interface ClientWork {
   samples: { file: string; alt: string }[];
   /** Shown only in previews until the owner confirms the client agreed to appear here. */
   draft: boolean;
-  /** For the owner: what to check or supply before this client goes live. Shown in previews only. */
+  /** For the owner: what to check or supply for this client. Shown in previews only. */
   check?: string;
   /** ISO date this entry last changed. */
   updated: string;
@@ -74,7 +75,7 @@ export const clients: ClientWork[] = [
       'Tropicor Foods post: a full flavour boost from chicken meat, spices, soy sauce, yeast extract and chicken fat',
       'Tropicor Foods post: more than a supplier, a food solutions partner',
     ]),
-    draft: true,
+    draft: false,
     updated: read,
   },
   {
@@ -104,7 +105,7 @@ export const clients: ClientWork[] = [
       'AceTeam and Juniper post: fast, smart, effortless networking',
       'AceTeam and Netskope post: hackers evolve, so did we',
     ]),
-    draft: true,
+    draft: false,
     updated: read,
   },
   {
@@ -124,7 +125,7 @@ export const clients: ClientWork[] = [
       'Enfrasys and Microsoft post: AI only delivers value when it is part of daily work',
       'Enfrasys and Microsoft post: if Copilot only writes emails, you are missing most of it',
     ]),
-    draft: true,
+    draft: false,
     updated: read,
   },
   {
@@ -144,7 +145,7 @@ export const clients: ClientWork[] = [
       'Payright post: your next sale is one link away',
       'Payright post: sell today, bank it tomorrow',
     ]),
-    draft: true,
+    draft: false,
     updated: read,
   },
   {
@@ -172,21 +173,15 @@ export const clients: ClientWork[] = [
       'BYKI post in Bahasa Malaysia: step one, plug in the OBD2 reader',
       'BYKI post in Bahasa Malaysia: the car diagnostic app in three steps',
     ]),
-    draft: true,
+    draft: false,
     updated: read,
   },
   {
     slug: 'jv-auto-lube',
     client: 'JV Auto Lube',
     industry: 'Automotive: lubricants and workshops',
-    need: 'One set of social content and Meta ads for a network of more than 40 partner workshops.',
-    work: [
-      'Social media management for 40+ partner workshops',
-      'Content creation for 40+ partner workshops',
-      'Meta ads for 40+ partner workshops',
-      'Landing pages',
-      'SEO',
-    ],
+    need: 'One set of social content and Meta ads for its network of partner workshops.',
+    work: ['Social media management', 'Content creation', 'Meta ads', 'Landing pages', 'SEO'],
     services: ['creative-agency', 'paid-advertising', 'seo', 'web-development'],
     logo: pic('logos/jv-auto-lube.png'),
     tone: '#2c1010',
@@ -198,9 +193,10 @@ export const clients: ClientWork[] = [
       'JV Auto Lube partner workshop ad in Bahasa Malaysia: gearbox specialist in Kuala Kedah and Alor Setar',
       'JV Auto Lube partner workshop ad in Bahasa Malaysia: gearbox specialist in Sungai Petani',
     ]),
-    draft: true,
-    check: 'The portfolio says “40+ workshop panels”. Confirm the number before this goes live.',
-    updated: read,
+    draft: false,
+    check:
+      'The portfolio says “40+ workshop panels”. The number stays off the live page until you confirm it; then it can go back into the brief.',
+    updated: '2026-12-04',
   },
   {
     slug: 'one-x-transmission',
@@ -229,9 +225,9 @@ export const clients: ClientWork[] = [
       'One X Transmission post in Bahasa Malaysia: CVT gearbox problems? Leave it to the specialists',
       'One X Transmission post in Bahasa Malaysia: is your transmission warning light on?',
     ]),
-    draft: true,
+    draft: false,
     check:
-      'The portfolio also lists onextransmission.com, which is now a parked domain for sale, so it is not linked. Confirm specialistbmw.com is One X’s site.',
+      'Your portfolio lists www.specialistbmw.com for One X, so it is linked. That site is branded BMW Specialist Malaysia (Alam Impian, Shah Alam, near the Jalan Kebun of One X’s posts) and does not name One X: confirm it is theirs. The other domain listed, onextransmission.com, is parked and for sale, so it is not linked.',
     updated: read,
   },
   {
@@ -245,9 +241,7 @@ export const clients: ClientWork[] = [
     logo: pic('logos/ftech.png'),
     tone: '#2c2724',
     samples: [],
-    draft: true,
-    check:
-      'The portfolio has no real images for FTECH (its photo is stock). A screenshot of ftechlighting.com is on the brand asset checklist.',
+    draft: false,
     updated: read,
   },
   {
@@ -260,7 +254,7 @@ export const clients: ClientWork[] = [
     logo: pic('logos/kalima.png'),
     tone: '#1d1f24',
     samples: [],
-    draft: true,
+    draft: false,
     check: 'The portfolio has no real images for Kalima (its photo is stock). Supply ad samples to show here.',
     updated: read,
   },
@@ -274,7 +268,7 @@ export const clients: ClientWork[] = [
     logo: pic('logos/buana-kita.png'),
     tone: '#1f2a1c',
     samples: [],
-    draft: true,
+    draft: false,
     check: 'The portfolio shows only stock photos for Buana Kita. Supply real posts to show here.',
     updated: read,
   },

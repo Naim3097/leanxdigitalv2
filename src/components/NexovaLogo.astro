@@ -17,8 +17,8 @@ interface Props {
 }
 const { tone = 'white', width = 240, alt = 'Nexova', class: className, loading = 'lazy' } = Astro.props;
 const src = tone === 'white' ? white : blue;
-// 1x and 2x of the drawn width, never past the file itself
-const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width)))];
+// 1x, 2x and 3x of the drawn width (3x phones), never past the file itself
+const widths = [...new Set([width, width * 2, width * 3].map((w) => Math.min(w, src.width)))];
 ---
 
 <Image
@@ -41,9 +41,9 @@ const widths = [...new Set([width, width * 2].map((w) => Math.min(w, src.width))
     height: auto;
   }
 
-  /* Printed on white paper, the white logo turns black */
+  /* Printed, both tones turn black, as everything prints black on white */
   @media print {
-    :global(.nexova-logo-white) {
+    :global(.nexova-logo) {
       filter: brightness(0);
     }
   }

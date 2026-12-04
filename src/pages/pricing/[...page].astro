@@ -54,10 +54,15 @@ const prices: Price[] = [
   nexova.price
     ? {
         name: nexova.name,
-        figure: `RM ${nexova.price.monthly}`,
+        figure: `From RM\u00a0${nexova.price.monthly}`,
         per: ' a month',
         asOf: nexova.price.asOf,
-        scope: nexova.price.firstMonth ? `Now RM ${nexova.price.firstMonth} for the first month` : undefined,
+        // The yearly price as its own line, so RM 490 never reads as a monthly figure
+        scope: nexova.price.yearly
+          ? `Or RM\u00a0${nexova.price.yearly} a year, billed annually`
+          : nexova.price.firstMonth
+            ? `Now RM\u00a0${nexova.price.firstMonth} for the first month`
+            : undefined,
         product: true,
       }
     : { name: nexova.name, figure: 'See nexova.my', product: true },

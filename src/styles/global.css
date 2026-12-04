@@ -595,6 +595,20 @@ svg {
   color: var(--on-dark);
 }
 
+/* The same mark on a real capture of Nexova's demo store (data/visuals.ts, `demo`), drawn by Visual.astro over the
+   top left of the picture's frame (a positioned frame); a soft shadow lifts it off a white screen. Frames with a
+   large radius move it in with --tag-at. */
+.demo-tag {
+  position: absolute;
+  top: var(--tag-at, 1rem);
+  left: var(--tag-at, 1rem);
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 1px var(--line-soft),
+    0 0.25rem 0.75rem -0.25rem rgb(1 1 1 / 0.3);
+  pointer-events: none;
+}
+
 .lede {
   font-size: var(--fs-large);
   letter-spacing: 0;
@@ -1394,8 +1408,8 @@ html.menu-open {
   }
 }
 
-/* Two ways photo cards (Online sellers' marketplace and own store; the home's Two ways cards have no photo, by the
-   owner's choice): a photo band that bleeds to the card's top and sides and fades into the card's colour, then the
+/* Two ways photo cards (Online sellers' marketplace and own store; the home's Nexova and team cards, by the owner's
+   choice): a photo band that bleeds to the card's top and sides and fades into the card's colour, then the
    words, so the subject never sits under the text.
    Markup: .card.way > .way-media (a Visual, aria-hidden) + .way-copy (eyebrow, h3, text, optional actions); add
    card-dark on-dark for the dark one. Phones give the photo a 16:11 band; side by side (45rem and wider) the two
@@ -2177,11 +2191,13 @@ a:focus-visible .roll-line span {
   padding-block: 2rem;
 }
 
+/* Its words are always ink on its paper fill, on dark and navy surfaces too */
 .placeholder {
   padding: 0 0.25em;
   border: 1px dashed var(--text-3);
   border-radius: 4px;
   background: var(--paper);
+  color: var(--ink);
 }
 
 .image-slot {
@@ -2214,6 +2230,21 @@ a:focus-visible .roll-line span {
   letter-spacing: 0.02em;
   text-align: center;
   text-decoration: none;
+}
+
+/* Phones: one short line, so the preview's first screen keeps nearly the room the live site has */
+.draft-bar-short {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  .draft-bar-long {
+    display: none;
+  }
+
+  .draft-bar-short {
+    display: inline;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -2527,8 +2558,9 @@ a:focus-visible .roll-line span {
     display: none !important;
   }
 
+  /* Every button prints with a black outline, those on dark surfaces too (their light border would vanish) */
   .btn {
-    border: 1px solid #000;
+    border: 1px solid #000 !important;
     break-inside: avoid;
   }
 
@@ -2537,12 +2569,13 @@ a:focus-visible .roll-line span {
     content-visibility: visible;
   }
 
-  /* Two ways cards print as their words */
+  /* Two ways cards (home and Online sellers) print as their words, each card whole */
   .way-media {
     display: none;
   }
 
   .way {
     min-height: 0;
+    break-inside: avoid;
   }
 }

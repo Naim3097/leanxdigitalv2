@@ -571,7 +571,6 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     border-radius: var(--radius-m);
     background: var(--page-alt);
   }
-
   /* A hidden tab's photo is not drawn, so it only loads once its tab is chosen; the frame keeps its size */
   .tabs-ready .tab-panel[hidden] .tab-visual {
     content-visibility: hidden;
@@ -697,11 +696,13 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         }
       }
 
-      /* Dark to light: the stage area starts dark, continuing the opening, then turns light */
+      /* Dark to light: the stage area starts dark, continuing the opening, then turns light. The turn is done
+         within its first 3% of entry, before its top reaches the nav pill, so the pill (which follows the surface
+         under it) is never dark on a dark band */
       .flip {
         animation: flip cubic-bezier(0.65, 0, 0.35, 1) both;
         animation-timeline: view();
-        animation-range: entry 2% entry 8%;
+        animation-range: entry 0% entry 3%;
       }
 
       @keyframes flip {

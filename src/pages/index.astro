@@ -14,13 +14,15 @@ import MockCard, { type MockKind } from '../components/MockCard.astro';
 import NexovaLogo from '../components/NexovaLogo.astro';
 import type { IconName } from '../components/Icon.astro';
 import { site, fullAddress } from '../data/site';
-import { products, priceLine, priceShort } from '../data/products';
+import { products, priceLine, priceShort, rm } from '../data/products';
 import { services } from '../data/services';
 import { visibleClients, clientWallMin } from '../data/clients';
-import { visuals, makeVisual, standIns, type VisualKey } from '../data/visuals';
+import { visuals, makeVisual, type VisualKey } from '../data/visuals';
 import { updatedFor } from '../data/pages';
 import { webPage, productList, serviceList, faqPage } from '../lib/schema';
 import { showDrafts } from '../lib/drafts';
+import { listOf, lcFirst } from '../lib/text';
+import { autopilotHome, autopilotStatusShort } from '../data/autopilot';
 import { visualImage } from '../lib/visual-images';
 
 const path = '/';
@@ -111,10 +113,11 @@ const path4: { title: string; text: string; links: [string, string][]; visual: V
     visual: 'path-buy',
   },
   {
-    title: 'Selling online? Let Nexova run it',
-    text: nexova.summary,
+    // In previews, Nexova Autopilot's wording (data/autopilot.ts), its link to the Autopilot section on Nexova's page
+    title: showDrafts ? autopilotHome.pathTitle : 'Selling online? Let Nexova run it',
+    text: showDrafts ? autopilotHome.pathText : nexova.summary,
     // The title already names Nexova, so the link says what its page shows rather than the name again
-    links: [['See how it works', `/products/${nexova.slug}/`]],
+    links: [['See how it works', `/products/${nexova.slug}/${showDrafts ? '#autopilot' : ''}`]],
     visual: 'path-nexova',
   },
 ];
@@ -127,7 +130,7 @@ const makeSizes = (key: VisualKey) => {
 };
 
 // The Two ways opening (laptops): interface sketches of the work both ways make, scattered round the title. The
-// owner's choice over photos here (4 December 2026): the section stays light on photography.
+// owner's choice over a photo collage here (4 December 2026); the two cards below keep their photos.
 const wayKinds: MockKind[] = ['poster', 'reel', 'search', 'chat', 'store', 'crm', 'chart', 'ad'];
 
 // A path frame is 4:3: half a card on laptops (about 40 rem at the widest), nearly the screen's width below; a photo
@@ -164,9 +167,10 @@ const makes = ['creative-agency', 'web-development']
   .sort((a, b) => a.rank - b.rank)
   .map(({ m }) => ({ ...m, icon: makeIcons[m.name] ?? ('spark' as IconName), visual: makeVisual(m.name) }));
 
-// Clients replace the industries list once enough of them are cleared to appear (data/clients.ts). Previews show
-// every client; the live site keeps the industries until then.
+// Clients replace the industries list once enough of them are cleared to appear (data/clients.ts; ten were on
+// 4 December 2026). Previews also show the clients not yet cleared, named in the note at the top of the band.
 const showClients = visibleClients.length >= clientWallMin;
+const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.client);
 
 // Hero video: a seamless 6.8 s loop made from the 4K source, at 1080p and 720p in AV1, VP9 and H.264.
 // scripts/hero.ts picks the size and codec for the screen; the poster (the loop's first frame) shows first.
@@ -231,8 +235,8 @@ const how: { title: string; text: string }[] = [
             <Label icon="tag" class="badge" aria-hidden="true">
               {nexova.name}:{' '}
               {nexova.price.firstMonth
-                ? `RM ${nexova.price.firstMonth} first month, ${nexova.price.asOf}`
-                : `${priceShort(nexova.price)}, ${nexova.price.asOf}`}
+                ? `${rm(nexova.price.firstMonth)} first month, ${nexova.price.asOf}`
+                : lcFirst(priceShort(nexova.price))}
             </Label>
           )
         }
@@ -276,11 +280,13 @@ const how: { title: string; text: string }[] = [
           </DraftNote>
           <DraftNote label="Draft: stand-in photos">
             <p>
-              The photos on this page are free stock photos (Unsplash licence; {standIns.length} across the site, one
-              clip from Pexels on the Creative agency page) holding each spot until your own exist: the team photo first, then the path, Nexova and service scenes, the pieces in What we
-              make and the Kuala Lumpur skyline in the footer. The Nexova opening waits for the image you are sending.
-              Each one is listed in src/data/visuals.ts,
-              and the <a href="/brand-assets/">brand asset checklist</a> says what should replace it.
+              The photos on this page are free stock photos (Unsplash licence; one clip on the Creative agency page is
+              from Pexels) holding each spot until your own exist: the Two ways cards, the path, Nexova and service
+              scenes, the pieces in What we make and the Kuala Lumpur skyline in the footer. The Nexova opening waits
+              for the image you are sending. Your team photo replaces the stock photo of two colleagues on the Two ways
+              team card, and can also go on the About page, which shows none for now. Each one is listed in
+              src/data/visuals.ts, and the <a href="/brand-assets/">brand asset checklist</a> says what should replace
+              it.
             </p>
           </DraftNote>
         </div>
@@ -297,41 +303,82 @@ const how: { title: string; text: string }[] = [
           </div>
           <div class="intro ways-intro">
             <h2 id="ways-title" data-split>Two ways to grow</h2>
-            <p>{nexova.name} automates the same workflows our team runs for clients.</p>
+            <p>
+              {showDrafts ? autopilotHome.waysIntro : `${nexova.name} automates the same workflows our team runs for clients.`}
+            </p>
           </div>
         </div>
       </div>
       <div class="container card-grid card-grid-2 ways-choice">
-        <div class="card card-dark on-dark way-card way-nexova" data-surface="dark" data-rise>
-          <span class="icon-tile"><Icon name="spark" /></span>
-          <p class="eyebrow">Automated</p>
-          {/* Nexova's own logo as the card's title (its alt is the name) */}
-          <h3 class="way-logo-title">
-            <NexovaLogo width={230} class="way-logo" />
-          </h3>
-          <p>
-            A self-growing store website: on its own, it makes content, runs Meta ads and works on SEO for your
-            store. It also syncs your stock with Shopee and TikTok Shop.
-            {nexova.price && `${priceLine(nexova.price)}.`}
-          </p>
-          <div class="actions">
-            {/* Under Nexova's logo the button says what is on its page, not the name again */}
-            <a class="btn btn-primary" href={`/products/${nexova.slug}/`}>See how it works</a>
+        <div class="card card-dark on-dark way way-nexova" data-surface="dark" data-rise>
+          <div class="way-media" aria-hidden="true">
+            <Visual
+              name="ways-nexova"
+              widths={[480, 720, 960, 1280, 1600, 2000]}
+              sizes="(min-width: 64rem) 48rem, (min-width: 45rem) 50vw, 100vw"
+            />
+          </div>
+          <div class="way-copy">
+            <p class="eyebrow">Automated</p>
+            {/* Nexova's own logo as the card's title (its alt is the name) */}
+            <h3 class="way-logo-title">
+              <NexovaLogo width={230} class="way-logo" />
+            </h3>
+            <p>
+              {
+                showDrafts ? (
+                  <>
+                    {autopilotHome.waysCard} <span class="placeholder">{autopilotStatusShort}</span>
+                  </>
+                ) : (
+                  'A self-growing store website: on its own, it makes content, runs Meta ads and works on SEO for your store. It also syncs your stock with Shopee and TikTok Shop.'
+                )
+              }
+              {nexova.price && ` ${priceLine(nexova.price)}.`}
+            </p>
+            <div class="actions">
+              {/* Under Nexova's logo the button says what is on its page, not the name again */}
+              <a class="btn btn-primary" href={`/products/${nexova.slug}/${showDrafts ? '#autopilot' : ''}`}>
+                See how it works
+              </a>
+            </div>
           </div>
         </div>
-        <div class="card way-card way-team" data-rise>
-          <span class="icon-tile"><Icon name="users" /></span>
-          <p class="eyebrow">Done for you</p>
-          <h3>Our team</h3>
-          <p>
-            We make your ads, run your campaigns, work on your SEO and build your website, CRM or app. You agree the
-            price for each job before work starts.
-          </p>
-          <div class="actions">
-            <a class="btn btn-secondary" href="/services/">See the services</a>
+        <div class="card way way-team" data-rise>
+          <div class="way-media" aria-hidden="true">
+            <Visual
+              name="ways-team"
+              widths={[480, 720, 960, 1280, 1600, 2000]}
+              sizes="(min-width: 64rem) 48rem, (min-width: 45rem) 50vw, 100vw"
+            />
+          </div>
+          <div class="way-copy">
+            <p class="eyebrow">Done for you</p>
+            <h3>Our team</h3>
+            <p>
+              We make your ads, run your campaigns, work on your SEO and build your website, CRM or app. You agree
+              the price for each job before work starts.
+            </p>
+            <div class="actions">
+              <a class="btn btn-secondary" href="/services/">See the services</a>
+            </div>
           </div>
         </div>
       </div>
+      {
+        showDrafts && (
+          <div class="container ways-note">
+            <DraftNote label="Draft: Nexova Autopilot on the home page">
+              <p>
+                In previews, the line under Two ways, Nexova’s card and step 04 of the path say Nexova comes with its
+                own AI team, Nexova Autopilot, and that you approve every ad spend; their buttons open the Autopilot
+                section on Nexova’s page. Whether Autopilot is open now waits for your word (the demo still says
+                coming soon). The live site keeps today’s words until you approve.
+              </p>
+            </DraftNote>
+          </div>
+        )
+      }
     </section>
 
     <div class="pinned">
@@ -425,7 +472,7 @@ const how: { title: string; text: string }[] = [
                     <span class="make-photo" aria-hidden="true">
                       <Visual
                         name={m.visual}
-                        widths={[360, 480, 640, 800, 960, 1280, 1600]}
+                        widths={[360, 480, 640, 800, 960, 1280, 1600, 2000, 2400]}
                         sizes={makeSizes(m.visual)}
                       />
                     </span>
@@ -456,7 +503,7 @@ const how: { title: string; text: string }[] = [
       </div>
     </section>
 
-    <section class="section how" aria-labelledby="how-title">
+    <section class="section section-white how" aria-labelledby="how-title">
       <div class="container">
         <div class="intro">
           <h2 id="how-title" data-split>How we work with you</h2>
@@ -489,13 +536,13 @@ const how: { title: string; text: string }[] = [
     {
       showClients ? (
         <ClientLoop clients={visibleClients}>
-          {showDrafts && (
-            <DraftNote label="Draft: clients instead of industries">
+          {showDrafts && draftClientNames.length > 0 && (
+            <DraftNote label="Draft: a client not yet cleared">
               <p>
-                These clients come from your portfolio and show in previews only. A client appears on the live site
-                once you set <code>draft: false</code> for it in src/data/clients.ts, after it agrees. Until at
-                least {clientWallMin} are cleared, the live site keeps the industries list here. The Temenggor and
-                Katimas, still being onboarded on the portfolio, are left out until there is work to show.
+                These clients come from your portfolio and have been on the live site since you cleared them on 4
+                December 2026, except {listOf(draftClientNames)}: previews only until you set{' '}
+                <code>draft: false</code> in src/data/clients.ts. The Temenggor and Katimas, still being onboarded
+                on the portfolio, are left out until there is work to show.
               </p>
             </DraftNote>
           )}
@@ -922,28 +969,32 @@ const how: { title: string; text: string }[] = [
     padding-bottom: var(--section-s);
   }
 
-  /* The two ways as the cards they were before photos: an icon, the label, the title, a line and a button. The
-     owner's choice (4 December 2026): with the sketches round the heading, the section stays light on photography.
+  /* Previews: the note on Nexova Autopilot's wording, under the two cards */
+  .ways-note {
+    max-width: var(--measure-4);
+    margin-top: 1.5rem;
+  }
+
+  /* The two ways as photo cards (global.css, .way): Nexova's planet and the team, each a band above the words at
+     every width (the owner's choice, 4 December 2026: the sketches round the heading, the photos in the cards).
      Nexova's card takes the white Nexova logo as its title, the size of the other card's title. */
-  .way-card {
-    min-height: 22rem;
-  }
-
-  .way-card h3 {
-    font-size: var(--fs-h3);
-  }
-
-  .way-card .icon-tile {
-    margin-bottom: 1rem;
-  }
-
   .way-logo-title {
     line-height: 1;
   }
 
+  /* The logo's letters fill its whole height, so it is drawn at about the other title's cap height, not its line */
   .way-logo-title :global(.way-logo) {
-    height: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+    height: calc(var(--fs-h3) * 0.8);
     margin-block: 0.125rem 0.25rem;
+  }
+
+  /* While a photo loads, its band shows a tone close to it rather than the bare card */
+  .way-nexova .way-media {
+    background: #05070d;
+  }
+
+  .way-team .way-media {
+    background: var(--page-alt);
   }
 
   @media (min-width: 64rem) {
@@ -1588,9 +1639,12 @@ const how: { title: string; text: string }[] = [
     @supports (animation-timeline: view()) {
       /* Two ways: interface cards gather in, hold around the title, then fly outward */
       @media (min-width: 64rem) {
+        /* The timeline measures the real screen edges, not the page's scroll padding (which keeps anchors clear of
+           the nav pill and would move every point of the range) */
         .ways-track {
           height: 210vh;
           view-timeline-name: --ways;
+          view-timeline-inset: 0;
         }
 
         .ways-stage {
@@ -1599,10 +1653,15 @@ const how: { title: string; text: string }[] = [
           height: 100vh;
         }
 
+        /* The cards start gathering as the section comes up (its top 80% of the way down the screen), fully shown
+           while the hero's words fade, so no scroll past the hero lands on an empty screen. They hold round the
+           pinned title, then fly outward as the stage lets go. The range ends at exit 0% (the moment the stage lets
+           go): written as contain 100%, the CSS minifier turns it into contain 0% and the cards are gone before the
+           stage pins. */
         .ways-cards :global(.wc) {
           animation: ways-fly linear both;
           animation-timeline: --ways;
-          animation-range: contain 0% contain 100%;
+          animation-range: entry 20% exit 0%;
         }
 
         @keyframes ways-fly {
@@ -1612,12 +1671,17 @@ const how: { title: string; text: string }[] = [
             animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
           }
 
-          30% {
+          /* Seen early, still arriving */
+          10% {
+            opacity: 1;
+          }
+
+          25% {
             opacity: 1;
             transform: translate(-50%, -50%) rotate(var(--r)) scale(1);
           }
 
-          55% {
+          60% {
             opacity: 1;
             transform: translate(-50%, -50%) rotate(var(--r)) scale(1);
             animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);

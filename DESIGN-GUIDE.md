@@ -94,7 +94,7 @@ ink in with the colour wave; both settle on ink.
 | Service card title and number | 34 → 64 px (number 20 → 64) | 1.10 | 500 | −0.02em | White |
 | Statements (`--fs-statement`): homepage, About, Nexova, a service page's "Who it's for" | 24 → 44 px | 1.25–1.30 | 500 | −0.018em to −0.02em | Ink |
 | Path card titles (`--fs-display-s`) | 32 → 48 px | 1.10 | 500 | −0.03em | Ink (white on dark cards) |
-| Large card titles: "Two ways to grow" cards, Nexova tab titles (`--fs-h3`) | 24 → 32 px | 1.24 | 500 | 0 | Ink (white on dark cards) |
+| Large card titles: "Two ways to grow" and Online sellers' cards, Nexova tab titles (`--fs-h3`) | 24 → 32 px | 1.24 | 500 | 0 | Ink (white on Online sellers' dark card; Nexova's Two ways card has its logo instead, 0.8 of this size tall) |
 | Card H3 and hairline-list titles: "How we work with you", "What's included", the Prices page's terms (`--fs-lead`) | 20 → 24 px | 1.20–1.24 | 500 | 0 to −0.015em | Ink |
 | Nexova cards under the stage | 20 → 24 px | 1.20 | 500 | −0.01em | Ink |
 | Card title inside a two-column block (`.duo-card .duo-head h2`), price figure (`.price-figure`) | 24 → 32 px | 1.20–1.24 | 500 | −0.01em to −0.02em | Ink |
@@ -151,14 +151,14 @@ ink in with the colour wave; both settle on ink.
 | How it works | `.duo.how`, `.how-head`, `ol.process` (service pages, the Sales leak audit) | One treatment: the steps label, the title and the WhatsApp button on the left, the numbered steps on the right |
 | Phone and browser frames | `src/components/mock/PhoneFrame.astro`, `BrowserFrame.astro` | Drawn in CSS around a real post, a site screenshot, a photo or a mock screen. A page screenshot in a phone takes `statusBar`, so it starts under a status bar strip and the camera island never covers its header |
 | Prices | `.price-block`, `.price-figure`, `.price-asof`, `.price-scope` in `global.css` | One look for every starting price |
-| Two ways cards | `.way-card` in `src/pages/index.astro` (home); `.way`, `.way-media`, `.way-copy` in `global.css` (Online sellers) | The home's Two ways are the cards they were before photos: an icon, the label, the title (Nexova's logo on the dark one), a line and a button, so that section stays light on photography (the owner's choice, 4 December 2026). Online sellers' marketplace and own store are photo cards: the photo a band above the words at every width |
+| Two ways cards | `.way`, `.way-media`, `.way-copy` in `global.css` (home and Online sellers); `.way-logo-title` in `src/pages/index.astro` (home) | Photo cards: the photo a band above the words at every width, bleeding to the card's top and sides and fading into it, then the eyebrow, the title, a line and, on the home page, a button. On the home page, by the owner's choice (4 December 2026: sketches round the heading, photos in the cards), Nexova's dark card shows the Earth from space, with Nexova's logo as its title, and Our team's white card shows a stock photo of two colleagues at a laptop until the team's own photo (PH-01) replaces it. Online sellers' marketplace and own store are the same cards |
 | Nexova stage with tabs | `NexovaStage.astro` | Real tabs, a photo per feature; without JavaScript all panels show; `bg` puts a photo behind the opening (home) |
 | Platform marks ("Works with" strip) | `src/lib/brands.ts`, `NexovaStage.astro` | White only; see "Platform marks" |
 | Photos | `Visual.astro`, `src/data/visuals.ts`, `src/assets/visuals/` | One photo per spot; see "Photos" |
-| Client loop (home) and client index (work page) | `ClientLoop.astro`, `src/data/clients.ts`, `scripts/client-marks.mjs` | Cleared clients only; white logos in a slow loop, name and industry on point, focus or tap; with `index`, a still grid of the same marks, each a link to its client's work |
-| Industries | `DarkGrid.astro` | One run of words on a dark band (About; home until four clients are cleared) |
-| Interface sketches | `MockCard.astro` | Only in the home page's Two ways opening, where eight sketches (a poster, a reel, a search, a chat, a store, a CRM, a chart, an ad) fly round the heading on laptops: the owner's choice over photos there (4 December 2026), so that section stays light on photography. Nowhere else: elsewhere photos, real work and the drawn screens in the frames above carry the work |
-| Nexova's logo | `NexovaLogo.astro`, `src/assets/brand/nexova-white.png`, `nexova-blue.png` | The supplied logo files, never Nexova's name set as type where it stands as a title: white on dark and navy (the Nexova opening on the home page and /products/, the home page's Two ways card, About's Nexova card, the Nexova price block), blue on light (the Nexova page's H1). The image's alt is the name; prints in black. Right under the logo, the button to Nexova's page says "See how it works", never the name again; the button to the website keeps "Build on nexova.my" (VOICE-GUIDE.md) |
+| Client loop (home) and client index (work page) | `ClientLoop.astro`, `src/data/clients.ts`, `scripts/client-marks.mjs` | Cleared clients only; white logos in a slow loop, name and industry on point, focus or tap; with `index`, a still grid of the same marks, each a link to its client's work, or a dimmer label for a client with nothing to show yet |
+| Industries | `DarkGrid.astro` | One run of words on a dark band (About; home only while fewer than four clients are cleared) |
+| Interface sketches | `MockCard.astro` | Only in the home page's Two ways opening, where eight sketches (a poster, a reel, a search, a chat, a store, a CRM, a chart, an ad) fly round the heading on laptops: the owner's choice over photos there (4 December 2026; the two cards below have photos). Nowhere else: elsewhere photos, real work and the drawn screens in the frames above carry the work |
+| Nexova's logo | `NexovaLogo.astro`, `src/assets/brand/nexova-white.png`, `nexova-blue.png` | The supplied logo files, never Nexova's name set as type where it stands as a title: white on dark and navy (the Nexova opening on the home page and /products/, the home page's Two ways card, About's Nexova card, the Nexova price block), blue on light (the Nexova page's H1, and the share images of Nexova's page and /products/). Standing as a card's title it is 0.8 of that title's size tall: its letters fill that height, so they stand about as tall as that title's capitals, not its line. Served at 1x, 2x and 3x. The image's alt is the name; prints in black. Right under the logo, the button to Nexova's page says "See how it works", never the name again; the button to the website keeps "Build on nexova.my" (VOICE-GUIDE.md) |
 | Icons | `Icon.astro` | Drawn for this site, 20 px grid, one stroke weight |
 
 Global classes (layout, buttons, cards, page heads, process steps, prices) are documented at the top
@@ -274,33 +274,52 @@ and one photo of the step in a rounded 4:3 frame.
 
 The site is image-led: photos fill the path's frames, the Nexova opening and feature tabs, the service cards
 (home, /services/ and each service page's head), the What we make cards, the footer, the inner page heads that have
-one, Online sellers' two cards, Contact's WhatsApp block and the office frame on Bandar Sri Damansara. The home
-page's Two ways section is the exception, by the owner's choice: drawn interface sketches round its heading and
-cards without photos. Each spot has one entry in `src/data/visuals.ts` (its file in `src/assets/visuals/`,
+one, the home page's Two ways cards, Online sellers' two cards, Contact's WhatsApp block and the office frame on
+Bandar Sri Damansara. The exception, by the owner's choice (4 December 2026): drawn interface sketches round
+the Two ways heading. Each spot has one entry in `src/data/visuals.ts` (its file in `src/assets/visuals/`,
 what it shows, its focal point and, for a stand-in, where it came from), and `Visual.astro` draws it as AVIF and
 WebP in the widths the spot needs, lazy-loaded. Real client work (posts, live-site screenshots) is not a stand-in:
 it lives in `src/assets/work/` with its client in `src/data/clients.ts` and shows only once the client is cleared.
 
+- **Nexova's demo store.** Real captures of demo.nexova.my (4 December 2026) hold three spots since that day: the
+  dashboard in Nexova's page head, the product list synced from Shopee in the Smart inventory tab, and the demo
+  store's own website on the E-commerce CMS card. `demo: true` in `visuals.ts` makes `Visual.astro` mark each one
+  "Nexova demo store" (`.demo-tag`, over the frame's top left, or its bottom left in the tabs, where a screen keeps
+  its title). Only store tools that exist today: never Autopilot or the work it will do (content, Meta ads, SEO),
+  never the menu (it still says Autopilot is coming soon), the sales tiles, Orders or Analytics. Captures are cut,
+  never painted over or redrawn. Dewi Botanica is the demo's made-up brand, never shown as a client.
+- **Nexova Autopilot (previews only).** Its section on Nexova's page (`NexovaAutopilot.astro`, words in
+  `src/data/autopilot.ts`), its questions, the service pages' agent cards and the home's lines stay drafts until the
+  owner approves them. Every Autopilot visual is a dashed `ImageSlot` naming the real material to send, and the
+  Auto content, Auto Meta ads and Auto SEO tabs show the same frames in previews: no capture, mock-up or stand-in
+  of Autopilot's work, by the owner's rule. The team diagram is words and hairlines only, so it can never be taken
+  for Nexova's interface. The one approval stated as fact is the platform's own: the seller approves every ad spend.
+
 - **Stand-ins.** Today every photo is a free stock photo (Unsplash licence) marked `standIn: true`. They hold
   the look until the brand's own photos, captures and work exist (the brand asset checklist says what each
   becomes). They are decorative and never proof. Choose them so they never mislead or repeat: no legible
-  performance figures (they would read as results), no stock people where the words say "team" (About's head waits
-  for the team's own photo rather than show strangers), screens in English or Malay, no photo standing in for two
+  performance figures (they would read as results), no stock people where the words say "team" (About's head shows
+  no photo rather than show strangers; the one exception, by the owner's choice on 4 December 2026,
+  is the home page's Two ways team card: its two colleagues at a laptop stay until the team's own photo, PH-01,
+  replaces them), screens in English or Malay, no photo standing in for two
   different things (a service's card and its page head share one photo on purpose), each deliverable shown as the
   finished thing rather than the making of it, and neighbouring cards that do not look alike at card size (the
   home page's What we make cards run the web pieces as laptop, phone, tablet, phone, laptop for that reason).
 - **Replacing one.** Save the new file in `src/assets/visuals/` under the same name (2400 px wide or more for the
   full-width spots: the Nexova opening, the service cards and heads, the footer; about 2000 px for the rest), set `standIn: false`, delete `credit`, and check the focal point: `position` is a CSS
   `object-position` for the subject (`positionNarrow` for phones), so every crop keeps it in view.
-- **Words never sit on the subject.** Online sellers' two cards: the photo bleeds to the card's top and sides and
+- **Words never sit on the subject.** The home page's Two ways cards and Online sellers' two cards: the photo
+  bleeds to the card's top and sides and
   fades into the card, the words below it, at every width. Service cards: the title's scrim follows the title
   block however it wraps, the foot has a darker glass panel, and the subject sits in the clear middle (on
   landscape phones the photo moves to the right half). What we make, service picks, the service heads: the dark
   fade belongs to the words (it starts above the first line and is full from there down), the subject in the upper
   part; on phones held upright the service heads draw their photo as a band across the top 62% of the card,
-  fading into the dark where the words begin. The Nexova
+  fading into the dark where the words begin, and so do the /services/ cards, whose panel there holds the
+  definition and two buttons, the band fading behind the top of its glass (home's cards, which hold a short
+  summary and one button, keep the full photo). The Nexova
   opening: a calm, darker field behind the words. The footer: the photo behind the invitation, toned down, and on
-  phones a band above the words. Large text over a photo keeps 3:1 and body text 4.5:1 on its brightest part.
+  phones and tablets (up to 1023 px) a band above the words. Large text over a photo keeps 3:1 and body text 4.5:1 on its brightest part.
 - **Clips.** One stock clip stands in for now: the short-form video plate on the Creative agency page
   (`CreativeReel.astro`, files in `src/assets/reel/`: a 5.4 s vertical pour from Pexels, free licence, AV1 and
   H.264 at 540 by 960, no sound). Nothing of it loads with the page: its poster comes when the phone is half a
@@ -313,17 +332,19 @@ it lives in `src/assets/work/` with its client in `src/data/clients.ts` and show
   Measured on 3 December 2026 after a full scroll: about 430 KB of photos at 1440 wide, 760 KB at 2x and
   800 KB on a 3x phone.
 - **Clients.** The client loop (`ClientLoop.astro`) shows only clients set `draft: false` in
-  `src/data/clients.ts`, and only once four are cleared; until then the home page shows the industries.
+  `src/data/clients.ts`, and only while at least four are cleared; with fewer, the home page shows the industries.
+  The owner cleared ten on 4 December 2026: every client but Lean.x (a sister company, in previews only).
   Previews show every client. Their logos drift as white marks in a slow loop with faded edges, the language of
   the Nexova "Works with" strip; pointing at one, tapping it or reaching it with the keyboard shows the name and
   industry and holds the loop (with the keyboard it stands still as a centred block, so the focused logo stays in
-  view). Escape, or the keyboard moving on out of the band, lets a held logo go. Marks are sized by area, so
-  wordmarks and monograms weigh the same.
+  view). A tap or click holds it without leaving a focus ring; Escape (wherever focus is), or the keyboard moving
+  on out of the band, lets a held logo go. Marks are sized by area, so wordmarks and monograms weigh the same.
+  Printed, the marks are black on white.
 - **Client marks.** `npm run client-marks` makes a flat white mark in `src/assets/work/marks/` from each supplied
   logo tile in `src/assets/work/logos/` (the logo is found as what stands apart from the tile's colour). A logo
   drawn in light greys and a colour on a dark tile is listed in `FLAT` in the script: what is lighter than the
   tile turns white and the coloured fills are cut out (JV Auto Lube). A small line of words under a name, too
-  small to read at a mark's size, is left off (`NO_TAGLINE`: Buana Kita). Run it after adding a client; a client
+  small to read at a mark's size, is left off (`NO_TAGLINE`: Buana Kita, FTECH Lightings). Run it after adding a client; a client
   without a mark shows its tile. When a client sends its own one-colour logo,
   save it in `marks/` under the same name and do not run the script over it.
 - **The footer** is one dark block with rounded top corners: the invitation ("Tell us what you sell and what
@@ -345,10 +366,14 @@ it lives in `src/assets/work/` with its client in `src/data/clients.ts` and show
 
 Inner pages open on the page colour, centred: breadcrumbs, a label only when it adds a fact, the H1 and the
 lede, and the buttons. No colour blobs or gradients behind them. A page whose subject is visual adds one wide
-photo under its heading (`HeadPhoto.astro`; About adds the team's own photo once it exists, and none before);
+photo under its heading (`HeadPhoto.astro`; About shows none for now: the team's own photo can go there once it
+exists, if the owner agrees;
+a case study adds the client's own screenshot once it is shared, and none before, since a stock photo there would
+read as that client's work);
 the work page shows a wall of real posts in the same kind of frame;
-the service pages open on their own photo card (below). Heads keep WhatsApp as the one button that contacts us; a
-second button moves within the page ("See what we deliver"), never "Call us". On phones the service heads set that
+the service pages open on their own photo card (below). Service and work heads keep WhatsApp as the one button that
+contacts us; a second button moves within the page ("See what we deliver"), never "Call us" (About and Online
+sellers point to Nexova instead). On phones the service heads set that
 second one as a text link under the WhatsApp button. The service cards on the home page and /services/ use the
 same words on the button that opens each service page, with the service's name added for screen readers. Contact
 opens on the WhatsApp card; on phones shorter than about 800 px its photo band gets shorter (7.5 rem at least), so
@@ -374,17 +399,17 @@ parts every service shares, in one style: how it works, prices (the shared price
 (`NexovaAside`) for services Nexova automates, the questions, the key facts and the other services as photo cards.
 
 - **Creative agency:** a numbered index beside the six formats, each shown as itself: posters on a table, a reel
-  in a phone (a stock clip until the team's own), a client's feed, a brand board, a live site on two devices (until
-  a client's site is cleared, this website, from `src/assets/own-site/`, as on Web development), a before/after to
-  drag; then recent posts by client once four clients are cleared.
+  in a phone (a stock clip until the team's own), a client's feed, a brand board, a live site on two devices (a
+  cleared client's since 4 December 2026; with none cleared, this website, from `src/assets/own-site/`, as on Web
+  development), a before/after to drag; then recent posts by client (they need four cleared clients).
 - **Paid advertising:** the search beside the scroll (a drawn results page and a feed ad, each on the Creative
   wall's neutral plate, white lit from above and fading to grey), one ad's path to a sale in four steps, and a
   sample report of what the ads bring in, on the plain dark band (no reporting schedule is promised).
 - **SEO:** a dark results page where your page climbs from sixth to first as it scrolls past, the audit and the
   roadmap, then a sample traffic dashboard.
-- **Web development:** the sites we built, live today (client sites in previews; until one is cleared the live
-  site shows this website itself, from `src/assets/own-site/`), the systems behind them as working screens, the
-  tracking every build starts with, then Nexova for online stores in the shared `NexovaAside`.
+- **Web development:** the sites we built, live today (the cleared clients' sites, since 4 December 2026; with
+  none cleared it shows this website itself, from `src/assets/own-site/`), the systems behind them as working
+  screens, the tracking every build starts with, then Nexova for online stores in the shared `NexovaAside`.
 - A service added later without its own story lists what it includes and explains, plainly, until it has one
   (`[slug].astro` serves it; a story brings its own route file, and its slug joins the list in `[slug].astro`).
 
@@ -394,8 +419,8 @@ parts every service shares, in one style: how it works, prices (the shared price
   and "See the work"), then one wide rounded frame in the container, like a page head photo, holding a wall of
   real client posts in six columns (three on phones) that drift a little as the head scrolls away. The wall leaves
   out posts that print a phone number (JV Auto Lube, One X Transmission) and Lean.x until it is confirmed as a
-  client; all three keep their chapters below. A section's gap of page colour separates the wall from the dark
-  client band, so the two dark blocks never press together.
+  client; all three keep their chapters below (Lean.x's in previews only). A section's gap of page colour
+  separates the wall from the dark client band, so the two dark blocks never press together.
 - The clients: their white marks on a dark band, still, each with its name and industry, each a link down to
   its work (`ClientLoop` with `index`). Rows are evened out so no mark stands alone: four to a row from tablets up
   (five on laptops when the number of clients suits), two on phones, where an odd last mark joins the two before
@@ -403,11 +428,17 @@ parts every service shares, in one style: how it works, prices (the shared price
 - A filter by service (also `/work/?service=<slug>`), then one chapter per client with something to show: on
   the left (sticky on laptops) the number, the name, the industry, the brief and what we delivered, the services
   it falls under and the live site; on the right the work on a panel in the client's own tone (`tone` in
-  `clients.ts`): the live site in a browser with the phone view over its corner, and the posts, the first one
+  `clients.ts`, always a dark one, marked `data-surface="dark"` like the head's wall, so the nav pill turns light
+  over it): the live site in a browser with the phone view over its corner, and the posts, the first one
   large. Every post opens full size in a viewer (arrows step through that client's posts, and the caption is read
-  out at each step); the page holds still behind it and focus returns to the post when it closes. A filter choice
+  out at each step), the post, its arrows and caption grouped in the middle of the screen; on phones held
+  sideways the arrows sit either side of the post; the page holds still behind it and focus returns to the post when it closes. A filter choice
   is announced to screen readers. On phones the posts are a strip you swipe.
-- Clients with nothing to show yet are listed once, after the chapters. Case studies follow when there are any.
+- Clients with nothing to show yet are listed once, after the chapters, each keeping its anchor (`/work/#kalima`)
+  as the chapters do. Case studies follow when there are any.
+- Live since 4 December 2026, when the owner cleared every client but Lean.x (a sister company, still a draft until
+  the owner decides). A client's `check` note shows only in previews: under its chapter, or beside its name in the
+  list after the chapters.
 
 ## Platform marks
 
@@ -476,4 +507,5 @@ while the site's menu is open.
   the one kept by the owner's choice): a photo, a real piece of work, a drawn mock screen in a frame, or nothing.
 - Sections that follow each other on the same light tone share one small gap at their join (`--section-s` on
   each side), not a full section gap on both sides, which reads as an empty band (the home page's What we make,
-  How we work with you and At a glance).
+  How we work with you and At a glance, all white; Contact's two sections after its WhatsApp block, on the page
+  colour).

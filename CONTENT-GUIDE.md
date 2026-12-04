@@ -112,7 +112,8 @@ only cite a page they can find, so normal SEO comes first. Once they find the pa
 | Service pages (copy, facts, steps, FAQs, `updated` date) and the team on the About page | `src/data/services.ts` |
 | Dates for non-product pages | `src/data/pages.ts` |
 | Clients: their work, posts, live sites and tone (the work page, the home client loop, the service pages' client work); live-site screenshots go in `src/assets/work/sites/` | `src/data/clients.ts` |
-| Stand-in photos across the site, by spot (files in `src/assets/visuals/`) | `src/data/visuals.ts` |
+| Stand-in photos across the site, by spot (files in `src/assets/visuals/`), and the real captures of Nexova's demo store (`demo: true`, each marked "Nexova demo store"; store tools that exist today only, never Autopilot or its work) | `src/data/visuals.ts` |
+| Nexova Autopilot, in previews until the owner approves: the section on Nexova's page, its questions, the service pages' agent cards and the home's lines. Its visuals stay dashed placeholders until the owner's own material arrives; the only approval stated as fact is the platform's (the seller approves every ad spend), the rest waits in brackets | `src/data/autopilot.ts` |
 | Each service page's own story of what it delivers (its words are the service's `includes` and `sections`; mock screens, samples and examples are drawn here) | `src/components/services/` |
 | The stand-in clip on the Creative agency page (a stock pour until your own reel exists) | `src/assets/reel/` |
 | Nexova's logo, white (for dark and navy backgrounds) and blue (for light ones); replace a file under the same name to update it everywhere | `src/assets/brand/nexova-white.png`, `nexova-blue.png` |

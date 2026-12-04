@@ -24,6 +24,7 @@ import { showDrafts } from '../../lib/drafts';
 import { serviceIcons } from '../../lib/icons';
 import { visibleCaseStudies } from '../../data/work';
 import { priceReferences } from '../../data/review';
+import { serviceAgents } from '../../data/autopilot';
 
 interface Props {
   service: Service;
@@ -78,6 +79,9 @@ const autoVisual: Partial<Record<string, VisualKey>> = {
   seo: 'feature-seo',
 };
 const autoPhoto = autoVisual[s.slug];
+// In previews, the card names the Nexova Autopilot agent that does this service's work (data/autopilot.ts), its
+// button opens the Autopilot section on Nexova's page, and a dashed frame waits for that agent's real output
+const agent = showDrafts ? serviceAgents[s.slug] : undefined;
 
 // Key facts as a bento grid (Facts.astro fills the last row).
 const facts: [string, string][] = [...s.facts, ['Run by', site.name]];
@@ -102,14 +106,14 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
           {/* On a phone held upright the photo is a band across the top 62% of the card (its height is set below),
               about as tall as wide, so the 3:2 photo is drawn 1.5 times as wide as the band is tall. Under the fade
               0.8 of that is enough, as for the site's other photos, so the file is asked for at 0.75 of the card's
-              height. */}
+              height. Portrait tablets draw it at 1.5 times their nearly square card's height and ask for 1.2 times. */}
           {
             photo && (
               <div class="service-hero-photo" aria-hidden="true">
                 <Visual
                   name={photo}
                   widths={[640, 960, 1280, 1600, 2000, 2400]}
-                  sizes="(max-width: 47.99rem) and (orientation: portrait) calc((100vh - 14.5rem) * 0.75), (min-width: 91.25rem) 88rem, 96vw"
+                  sizes="(max-width: 47.99rem) and (orientation: portrait) calc((100vh - 14.5rem) * 0.75), (min-width: 48rem) and (max-width: 63.99rem) and (orientation: portrait) calc(min(46rem, 100vh - 10rem) * 1.2), (min-width: 91.25rem) 88rem, 96vw"
                   quality={50}
                   loading="eager"
                 />
@@ -293,11 +297,26 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
         <div class="section section-s auto">
           <div class="container">
             <NexovaAside
-              title={`${nexova.name} ${s.automated.feature}`}
+              label={agent ? `${nexova.name} Autopilot` : undefined}
+              title={agent ? `${nexova.name}’s ${agent.agent}` : `${nexova.name} ${s.automated.feature}`}
               titleId="auto-title"
-              text={s.automated.text}
+              text={agent ? agent.text : s.automated.text}
               photo={autoPhoto}
+              placeholder={agent?.supply}
+              href={agent ? `/products/${nexova.slug}/#autopilot` : undefined}
             />
+            {agent && (
+              <div class="auto-note">
+                <DraftNote label="Draft: the Autopilot agent for this service">
+                  <p>
+                    In previews, this card names the Nexova Autopilot agent that does this service’s work, and its
+                    button opens the Autopilot section on {nexova.name}’s page. The dashed frame waits for that agent’s
+                    real output from one of your own stores. Whether Autopilot is open now waits for your word (the demo
+                    still says coming soon). The live site keeps today’s card until you approve.
+                  </p>
+                </DraftNote>
+              </div>
+            )}
           </div>
         </div>
       )
@@ -652,6 +671,12 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
         }
       }
     }
+  }
+
+  /* Previews: the note under the Autopilot agent's card */
+  .auto-note {
+    max-width: var(--measure-4);
+    margin: 1rem auto 0;
   }
 
   @media print {

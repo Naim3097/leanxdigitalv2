@@ -174,21 +174,41 @@ export function softwareApp(p: Product): Node[] {
     publisher: { '@id': ORG_ID },
     creator: { '@id': ORG_ID },
     audience: { '@type': 'Audience', audienceType: p.audience },
-    // The standing monthly price only. A first-month offer is left out, because it ends.
+    // The standing prices: monthly, and the yearly plan billed annually, each with its own unit so the yearly
+    // figure is never read as a monthly one. A first-month offer is left out, because it ends.
     ...(p.price && {
-      offers: {
-        '@type': 'Offer',
-        price: p.price.monthly.toFixed(2),
-        priceCurrency: 'MYR',
-        url: p.price.url,
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
+      offers: [
+        {
+          '@type': 'Offer',
           price: p.price.monthly.toFixed(2),
           priceCurrency: 'MYR',
-          unitCode: 'MON',
-          unitText: 'month',
+          url: p.price.url,
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: p.price.monthly.toFixed(2),
+            priceCurrency: 'MYR',
+            unitCode: 'MON',
+            unitText: 'month',
+          },
         },
-      },
+        ...(p.price.yearly
+          ? [
+              {
+                '@type': 'Offer',
+                price: p.price.yearly.toFixed(2),
+                priceCurrency: 'MYR',
+                url: p.price.url,
+                priceSpecification: {
+                  '@type': 'UnitPriceSpecification',
+                  price: p.price.yearly.toFixed(2),
+                  priceCurrency: 'MYR',
+                  unitCode: 'ANN',
+                  unitText: 'year, billed annually',
+                },
+              },
+            ]
+          : []),
+      ],
     }),
   };
   if (!p.offer) return [app];
