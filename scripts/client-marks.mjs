@@ -33,7 +33,7 @@ const FLAT_COLOUR = 0.42; // the saturation above which a pixel is a coloured fi
 const FLAT_SCALE = 4;
 // Logos with a small line of words under the name, too small to read at a mark's size: the mark stops above it,
 // so the rest of the logo is drawn larger
-const NO_TAGLINE = new Set(['buana-kita', 'ftech']);
+const NO_TAGLINE = new Set(['buana-kita', 'ftech', 'mna-dynamic-torque', 'saiboss-enterprise', 'zakat-selangor']);
 
 await mkdir(MARKS, { recursive: true });
 const exists = (p) => access(p).then(() => true, () => false);

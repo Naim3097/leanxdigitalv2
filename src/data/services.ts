@@ -141,14 +141,14 @@ export const services: Service[] = [
       'Lean X Digital’s creative agency makes ad posters, Reels, social media content and brand identity for Malaysian businesses, in English and Bahasa Malaysia.',
     whatsappAsk: 'I’m interested in your creative services. Here’s my business: ',
     automated: {
-      feature: 'auto content',
-      text: 'Nexova’s auto content creates posters, videos and social posts for your products, following the same workflow our creative team uses.',
+      feature: 'AI Creative',
+      text: 'Nexova’s AI Creative makes ad images, visuals and short videos from your own products, following the workflows our creative team runs for clients. It is one of four AI agents in Nexova Autopilot.',
     },
     facts: [
       ['Service', 'Ad creative, social content, video and brand identity'],
       ['Formats', 'Posters, Reels, carousels, stories, brand kits'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['Automated version', 'Nexova auto content'],
+      ['Automated version', 'Nexova Autopilot’s AI Creative'],
     ],
     includesTitle: 'What we make',
     includes: [
@@ -178,10 +178,10 @@ export const services: Service[] = [
       ],
       [
         'Can I make content myself instead?',
-        'Yes. If you sell products online, switch on Nexova’s auto content, and it makes posters, videos and social posts for them.',
+        'Yes. If you sell products online, you can have Nexova’s AI Creative make ad images, visuals and short videos from your own products.',
       ],
     ],
-    updated: '2026-11-17',
+    updated: '2026-12-05',
   },
 
   {
@@ -200,15 +200,15 @@ export const services: Service[] = [
       'Lean X Digital plans and runs Google Ads and Meta ads (Facebook and Instagram ads) for Malaysian businesses, with a specialist for each platform.',
     whatsappAsk: 'I’d like help with my ads. Here’s my business: ',
     automated: {
-      feature: 'auto Meta ads',
-      text: 'Nexova’s auto Meta ads runs Facebook and Instagram ads for your store automatically, following the same workflow our team uses.',
+      feature: 'AI Digital Marketer',
+      text: 'Nexova’s AI Digital Marketer helps you plan, set up and improve your Meta ads on your own ad account. It follows the workflows our team runs for clients. You approve every spend. It is one of four AI agents in Nexova Autopilot.',
     },
     facts: [
       ['Service', 'Google Ads and Meta ads management'],
       ['Platforms', 'Google, Facebook and Instagram'],
       ['Specialists', 'One for Google Ads, one for Meta ads'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['Automated version', 'Nexova auto Meta ads'],
+      ['Automated version', 'Nexova Autopilot’s AI Digital Marketer'],
     ],
     includesTitle: 'What we look after',
     includes: [
@@ -262,7 +262,7 @@ export const services: Service[] = [
         'There are two parts: your ad budget, which goes to the ad platform, and our fee. We agree both with you before anything runs.',
       ],
     ],
-    updated: '2026-11-19',
+    updated: '2026-12-05',
   },
 
   {
@@ -281,14 +281,14 @@ export const services: Service[] = [
       'Lean X Digital’s SEO service gets Malaysian business websites found on Google: rankings, on-page issues, keyword research, traffic and tracking.',
     whatsappAsk: 'I’d like help with my SEO. Here’s my website: ',
     automated: {
-      feature: 'auto SEO',
-      text: 'Nexova’s auto SEO checks how visible your store is on Google and works on it automatically, following the same workflow our team uses.',
+      feature: 'AI SEO Specialist',
+      text: 'Nexova’s AI SEO Specialist finds what shoppers search for, plans your content and writes the articles that answer it. It follows the workflows our team runs for clients. It is one of four AI agents in Nexova Autopilot.',
     },
     facts: [
       ['Service', 'SEO audits, strategy and tracking'],
       ['Tools', 'Google Search Console and GA4'],
       ['Languages', 'English and Bahasa Malaysia'],
-      ['Automated version', 'Nexova auto SEO'],
+      ['Automated version', 'Nexova Autopilot’s AI SEO Specialist'],
     ],
     includesTitle: 'What we look after',
     includes: [
@@ -328,7 +328,7 @@ export const services: Service[] = [
         'A link to your website. Access to Google Search Console or GA4 helps if you have it.',
       ],
     ],
-    updated: '2026-11-17',
+    updated: '2026-12-05',
   },
 
   {
@@ -372,7 +372,7 @@ export const services: Service[] = [
       {
         title: 'For online stores, start with Nexova',
         body: [
-          'If you need an online store, Nexova may already do it. It’s a store website that creates its own content, runs its own Meta ads and works on its SEO. We build to order for anything Nexova doesn’t cover.',
+          'If you need an online store, Nexova may already do it. It’s a store website that grows by itself: its AI team, Nexova Autopilot, makes your content, plans your Meta ads and works on your SEO. We build to order for anything Nexova doesn’t cover.',
         ],
       },
     ],
@@ -386,7 +386,7 @@ export const services: Service[] = [
         'Yes. For most online sellers we suggest Nexova, our own self-growing store website. For anything Nexova doesn’t cover, we build to order.',
       ],
     ],
-    updated: '2026-11-17',
+    updated: '2026-12-05',
   },
 ];
 

@@ -47,4 +47,12 @@ const widths = [...new Set([width, width * 2, width * 3].map((w) => Math.min(w, 
       filter: brightness(0);
     }
   }
+
+  /* A light high-contrast theme paints the night behind the white logo as the page, so it turns black there too
+     (but in Nexova's opening, whose night photo stays) */
+  @media (forced-colors: active) and (prefers-color-scheme: light) {
+    :global(.nexova-logo-white:not(.nexova-name-logo)) {
+      filter: brightness(0);
+    }
+  }
 </style>

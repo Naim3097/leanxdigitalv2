@@ -20,9 +20,7 @@ export interface VisualEntry {
   standIn: boolean;
   /** Where a stand-in came from. The Unsplash licence needs no credit; it is kept so each one can be traced. */
   credit?: { name: string; photo: string };
-  /** A real capture of Nexova's demo store: Visual.astro marks it "Nexova demo store" over its frame's corner. */
-  demo?: boolean;
-  /** Where a picture that is not a stock photo came from. */
+  /** Where a picture that is not a stock photo came from (the owner's own images). */
   source?: string;
 }
 
@@ -35,49 +33,58 @@ export const visuals = {
   'ways-nexova': {
     file: 'ways-nexova.jpg',
     shows: 'The Earth from space with a glowing blue rim, on deep navy space',
-    // Higher in the frame than the planet's middle, so the home's wide Two ways band keeps the rim inside its top
+    // The Nexova cards on About, /services/ and the Web development page (the home's Two ways card has its own)
     position: '78% 22%',
     positionNarrow: '62% 42%',
     standIn: true,
     credit: unsplash('Javier Miranda', 'a-view-of-the-earth-from-space-Jn2EaLLYZfY'),
   },
+  'two-ways-nexova': {
+    file: 'two-ways-nexova.jpg',
+    shows: 'Nexo, Nexova’s astronaut, waving beside the lit edge of a planet, over a glowing horizon',
+    // Nexo and the small moon stay in the band at every width, above the fade into the card
+    position: '70% 40%',
+    positionNarrow: '72% 40%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
+  },
   'ways-team': {
     file: 'ways-team.jpg',
-    shows: 'Two colleagues at a laptop in a bright open office',
-    position: '52% 30%',
-    positionNarrow: '70% 32%',
-    standIn: true,
-    credit: unsplash('Vitaly Gariev', 'two-colleagues-collaborating-on-a-laptop-in-office-YDWdxElP3XI'),
+    shows: 'The team as four astronauts in hoodies on bean bags in a space-station lounge, a planet in the sky',
+    // The sky was trimmed above them, so the four sit in the band above the fade into the card. Aimed right of
+    // centre, so the right one's raised hand stays in the card on tablets, where the twin cards are narrow
+    position: '78% 40%',
+    positionNarrow: '78% 40%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
   },
   'path-content': {
     file: 'path-content.jpg',
-    shows: 'Hands scrolling a feed of food posts on a phone',
-    position: '55% 45%',
-    standIn: true,
-    credit: unsplash('Gabrielle Henderson', 'white-android-smartphone-bmUa09zy2ZQ'),
+    shows: 'A phone open on a brand’s social profile among floating cards: a video, a type and colour card, a post and its reach',
+    position: '50% 50%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
   },
   'path-click': {
     file: 'path-click.jpg',
-    shows: 'A finger tapping a post on a phone beside a red coffee cup',
-    position: '55% 55%',
-    positionNarrow: '60% 55%',
-    standIn: true,
-    credit: unsplash('Marco Palumbo', 'person-using-a-smartphone-with-a-cup-of-coffee-t8OuU12Wt7o'),
+    shows: 'A laptop on a Google search with a sponsored result, between floating Ad and Search cards',
+    position: '50% 50%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
   },
   'path-buy': {
     file: 'path-buy.jpg',
-    shows: 'Hands typing a chat message on a phone',
-    position: '58% 52%',
-    positionNarrow: '58% 50%',
-    standIn: true,
-    credit: unsplash('Asterfolio', 'person-holding-black-iphone-4-PjoJga8EovQ'),
+    shows: 'Two phones: a product page with Buy Now, and a WhatsApp chat confirming the order, between Online Purchase and WhatsApp cards',
+    position: '50% 50%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
   },
   'path-nexova': {
     file: 'path-nexova.jpg',
-    shows: 'An online seller checking an order on her phone among parcels',
-    position: '62% 40%',
-    standIn: true,
-    credit: unsplash('Rifki Kurniawan', 'woman-checking-package-with-phone-near-laptop-and-boxes-k63Or81F8-M'),
+    shows: 'A laptop on a Nexova store dashboard among parcels, with Online Store, Meta Ads, Google Ads and WhatsApp cards around it',
+    position: '50% 50%',
+    standIn: false,
+    source: 'The owner’s own image, 4 December 2026',
   },
   'nexova-bg': {
     file: 'nexova-bg.jpg',
@@ -85,6 +92,34 @@ export const visuals = {
     position: '50% 50%',
     standIn: true,
     credit: unsplash('Alex', 'a-night-sky-filled-with-lots-of-stars-fxrwJGMCz_g'),
+  },
+  // The three page heads' backgrounds (the owner's choice, 4 December 2026: stock photos that fit each page and blend
+  // into what follows, in place of drawn elements). Drawn by HeadBackdrop.astro.
+  'nexova-head': {
+    file: 'nexova-head.jpg',
+    shows: 'The edge of the Earth from near space: black sky, a bright blue band of atmosphere, the land below',
+    // The band of atmosphere sits at 55% of the picture's height: the head lines it up with the top of nexova.my's frame
+    position: '50% 55%',
+    standIn: true,
+    credit: unsplash('ActionVance', 'outer-space-photography-of-earth-t7EL2iG3jMc'),
+  },
+  'services-head': {
+    file: 'services-head.jpg',
+    shows: 'A bright, empty studio office: shared desks and black chairs, plants, art on white walls, tall arched windows',
+    // The windows and walls behind the words, the desks low down where the head fades into the page (from tablets
+    // up, the top of the photo, drawn at least 68rem tall by services/index.astro: any lower or smaller, the near
+    // desk's chair backs sat behind the title)
+    position: '50% 0%',
+    positionNarrow: '42% 40%',
+    standIn: true,
+    credit: unsplash('Raj Rana', 'chairs-beside-table-zCQsBI7ZltQ'),
+  },
+  'work-head': {
+    file: 'work-head.jpg',
+    shows: 'An empty gallery under a skylight: framed works along both white walls, a wooden floor',
+    position: '50% 40%',
+    standIn: true,
+    credit: unsplash('Yosuke Ota', 'art-gallery-with-framed-works-on-white-walls-hmLJoTdJkPQ'),
   },
   'footer-city': {
     file: 'footer-city.jpg',
@@ -135,6 +170,44 @@ export const visuals = {
     position: '65% 55%',
     standIn: true,
     credit: unsplash('Zulfugar Karimov', 'google-search-bar-showing-tiktok-related-searches-8VW3oC6imJ0'),
+  },
+  // Nexova's Autopilot, "One job, start to finish": one photo per step of the batik example, 4:3 at the top of each
+  // card (the owner's request of 5 December 2026). Scenes of the seller's side only: no screens of Autopilot or
+  // Nexova, and no people who could be taken for the AI agents.
+  'job-stock': {
+    file: 'job-stock.jpg',
+    shows: 'Batik cloths in bright prints hanging close together on a rack: new stock',
+    position: '55% 50%',
+    standIn: true,
+    credit: unsplash('Iniizah', 'a-bunch-of-different-colored-ties-hanging-on-a-rack-UxjUPxRLs2c'),
+  },
+  'job-plan': {
+    file: 'job-plan.jpg',
+    shows: 'A planner open on a wooden desk, “Marketing Strategy” written across two days',
+    position: '25% 55%',
+    standIn: true,
+    credit: unsplash('Walls.io', 'a-planner-with-a-pen-on-top-of-it-SVSv55PttQk'),
+  },
+  'job-create': {
+    file: 'job-create.jpg',
+    shows: 'A maker photographing her own work, a dress on a form, with her phone in a bright studio',
+    position: '55% 50%',
+    standIn: true,
+    credit: unsplash('Vitaly Gariev', 'a-fashion-designer-takes-a-picture-of-her-work-JEeb_GY-p9g'),
+  },
+  'job-write': {
+    file: 'job-write.jpg',
+    shows: 'Hands typing on a laptop at a wooden table, the screen turned away',
+    position: '40% 50%',
+    standIn: true,
+    credit: unsplash('Vitaly Gariev', 'hands-typing-on-a-laptop-computer-keyboard-AnB0zwEeuYU'),
+  },
+  'job-approve': {
+    file: 'job-approve.jpg',
+    shows: 'A hand tapping a phone held in the other, its screen out of view',
+    position: '70% 50%',
+    standIn: true,
+    credit: unsplash('NordWood Themes', 'person-holding-white-android-smartphone-in-white-shirt-q8U1YgBaRQk'),
   },
   'ads-feed-creative': {
     file: 'ads-feed-creative.jpg',

@@ -1,40 +1,51 @@
-// Nexova Autopilot, for the draft section on Nexova's page (components/NexovaAutopilot.astro), shown in previews only
-// until the owner approves it (lib/drafts.ts). The four agents, what each does and how they work together are the
-// owner's own description (4 December 2026). The one approval stated as a fact is the one Nexova's platform states:
-// the AI Digital Marketer plans Meta ads on the seller's own ad account, and the seller approves every spend.
-// Anything the owner has not confirmed (whether Autopilot is open, how articles are approved) stays in brackets.
-// No Autopilot visuals: every frame is a placeholder (ImageSlot, previews only) naming the real material to send,
-// from one Autopilot run on one of Nexova's own stores. Without that material, each step reads complete as words.
+// Nexova Autopilot: the section on Nexova's page (components/NexovaAutopilot.astro), its questions there, the agent
+// cards on the service pages and the home page's lines. Live since 4 December 2026, when the owner said the feature
+// is ready. The four agents, what each does and how they work together are the owner's own description (4 December
+// 2026). The one approval stated as a fact is the one Nexova's platform states: the AI Digital Marketer plans Meta
+// ads on the seller's own ad account, and the seller approves every spend.
+// Anything the owner has not confirmed (which plans include Autopilot, how articles are approved) is said in
+// previews only, in brackets or draft notes, never on the live site.
+// No screens, captures or sketches of Autopilot's work. Each step shows its agent's icon (the same icons as Nexova's
+// feature tabs) under a stock photo of the batik example's scene on the seller's side (the owner's request of
+// 5 December 2026: data/visuals.ts, job-*), until real material from one Autopilot run on one of Nexova's own
+// stores can take its place.
+import type { IconName } from '../components/Icon.astro';
+import type { VisualKey } from './visuals';
 
 export interface Agent {
   name: string;
   /** What the agent covers, in a few words, set over its name. */
   role: string;
   text: string;
+  /** The agent's line icon: the icon of the Nexova feature whose work it does. */
+  icon: IconName;
 }
 
 export interface JobStep {
   who: string;
+  icon: IconName;
   title: string;
   text: string;
   /** Who takes the work next, and what they get (for the seller's own step: what happens then). */
   next: string;
   /** The seller's own step, drawn as a light card among the team's steps. */
   you?: boolean;
-  /** The real material to send for this step's frame (previews only). */
-  supply: string;
+  /** The step's photo, 4:3 at the top of its card: a stock scene of the example, never a screen of Autopilot. */
+  visual: VisualKey;
 }
 
-/** Until the owner says whether Autopilot is open. The demo still calls it coming soon. The short form goes wherever
- * a line elsewhere on the site speaks of Autopilot (the home page, the service pages' cards). */
-export const autopilotStatus =
-  '[To confirm: open to every Nexova store, or still being tested on Nexova’s own stores first, as the demo says]';
-export const autopilotStatusShort = '[To confirm: open now, or coming soon as the demo says]';
+/** What waits for the owner's word, listed in previews only (Nexova's page and the review page). */
+export const autopilotToConfirm = [
+  'Which Nexova plans include Autopilot, and how a store switches it on (the live site says only that it is ready)',
+  'How articles are approved: the seller approves each one before it goes on the store, or the AI SEO Specialist publishes it',
+  'Whether the Autopilot agents are built on Claude, as the page’s “AI” fact says of Nexova’s AI',
+];
 
 export const autopilotLead: Agent = {
   name: 'AI Account Manager',
   role: 'Team lead',
   text: 'Talks with you about your store, spots opportunities and suggests ways to grow. It leads the other three.',
+  icon: 'chat',
 };
 
 export const autopilotSpecialists: Agent[] = [
@@ -43,16 +54,19 @@ export const autopilotSpecialists: Agent[] = [
     role: 'Ads',
     // The owner's "helps plan, create, set up and optimise", and the platform's approval line
     text: 'Helps you plan, set up and improve your Meta ads, on your own ad account. You approve every spend.',
+    icon: 'megaphone',
   },
   {
     name: 'AI Creative',
     role: 'Images and video',
     text: 'Makes ad images, visuals and short videos from your own products.',
+    icon: 'content',
   },
   {
     name: 'AI SEO Specialist',
     role: 'Search',
     text: 'Finds what shoppers search for, plans your content and writes the articles that answer it.',
+    icon: 'search',
   },
 ];
 
@@ -75,39 +89,44 @@ export const autopilot = {
     steps: [
       {
         who: 'AI Account Manager',
+        icon: 'chat',
         title: 'Spots the opportunity',
         text: 'You mention the new stock. It spots the payday chance and suggests a payday push for the scarves.',
         next: 'the AI Digital Marketer, with the brief.',
-        supply: `The AI Account Manager’s message about one opportunity, from a real Autopilot run on one of Nexova’s own stores. ${frame}.`,
+        visual: 'job-stock',
       },
       {
         who: 'AI Digital Marketer',
+        icon: 'megaphone',
         title: 'Plans the campaign',
         text: 'It works out who to reach, what to say and how much to spend. The ads are for your own Meta ad account.',
         next: 'the AI Creative, with what the ads need.',
-        supply: `The campaign plan the AI Digital Marketer made for that opportunity. Budgets may be blurred. ${frame}.`,
+        visual: 'job-plan',
       },
       {
         who: 'AI Creative',
+        icon: 'content',
         title: 'Makes the ads',
         text: 'It makes the ad images and a short video from your own product photos.',
         next: 'the AI Digital Marketer, for the campaign.',
-        supply: `The ad images and one frame of the short video the AI Creative made for that campaign, from the store’s own products. ${frame}.`,
+        visual: 'job-create',
       },
       {
         who: 'AI SEO Specialist',
+        icon: 'search',
         title: 'Writes for search',
         text: 'Meanwhile, it finds what shoppers search for around batik and payday. Then it writes an article for your store that answers it.',
         next: 'the AI Account Manager, for its report to you.',
-        supply: `The article the AI SEO Specialist wrote for that opportunity, as it shows on the store. ${frame}.`,
+        visual: 'job-write',
       },
       {
         who: 'You',
+        icon: 'check',
         you: true,
         title: 'You approve the spend',
         text: 'You approve every spend the AI Digital Marketer plans. Nothing is spent on ads until you approve it.',
         next: 'the ads run on your own Meta ad account. The AI Account Manager reports back to you.',
-        supply: `The step where the seller approves the spend, as the seller sees it. ${frame}.`,
+        visual: 'job-approve',
       },
     ] satisfies JobStep[],
   },
@@ -119,8 +138,8 @@ export const autopilot = {
         text: 'The AI Digital Marketer plans Meta ads on your own ad account. You approve every spend.',
       },
       {
+        // Previews only, until the owner says how an article reaches the store
         title: 'Articles on your store',
-        // Until the owner says how an article reaches the store
         text: '[To confirm: you approve each article before it goes on your store, or the AI SEO Specialist publishes it]',
         confirm: true,
       },
@@ -133,38 +152,26 @@ export const autopilot = {
   helpMessage: 'Hi Nexova, I’d like to ask about Autopilot.',
 };
 
-/** The home page's Nexova lines in previews: the Two ways intro and Nexova card, and step 04 of the path. They say
- * Nexova comes with its own AI team, and never that it acts without the seller where the seller approves. */
+/** The home page's Nexova lines: the Two ways intro and Nexova card, and step 04 of the path. They say Nexova comes
+ * with its own AI team, and never that it acts without the seller where the seller approves. */
 export const autopilotHome = {
   waysIntro: 'Nexova gives you an AI team, trained on the workflows our team runs for clients.',
   waysCard:
-    'A store website with its own AI team. The team makes your content, works on your SEO and plans your Meta ads. You approve every ad spend.',
+    'A store website with its own AI team, Nexova Autopilot. It makes your content, plans your Meta ads and works on your SEO, and you approve every ad spend.',
   pathTitle: 'Selling online? Let Nexova work on it',
-  pathText: `Your own store website comes with an AI team for content, Meta ads and SEO. You approve every ad spend. ${autopilotStatusShort}`,
+  pathText: 'Your own store website comes with an AI team for content, Meta ads and SEO. You approve every ad spend.',
 };
 
-/** The Autopilot agent that does each service's work, for the Nexova card on that service's page (previews only):
- * its name for the card's title, its line, and the real material its frame waits for (the same as its step on
- * Nexova's page). */
-export const serviceAgents: Partial<Record<string, { agent: string; text: string; supply: string }>> = {
-  'creative-agency': {
-    agent: 'AI Creative',
-    text: `It makes ad images, visuals and short videos from your own products. It follows the workflows our team runs for clients. It is one of four AI agents in Nexova Autopilot. ${autopilotStatusShort}`,
-    supply: `Ad images and one frame of a short video made by Nexova’s AI Creative for one of Nexova’s own stores (the same material as step 03 on Nexova’s page). ${frame}.`,
-  },
-  'paid-advertising': {
-    agent: 'AI Digital Marketer',
-    text: `It helps you plan, set up and improve your Meta ads, on your own ad account. It follows the workflows our team runs for clients. You approve every spend. It is one of four AI agents in Nexova Autopilot. ${autopilotStatusShort}`,
-    supply: `A Meta ads plan made by Nexova’s AI Digital Marketer for one of Nexova’s own stores, budgets blurred if you like (the same material as step 02 on Nexova’s page). ${frame}.`,
-  },
-  seo: {
-    agent: 'AI SEO Specialist',
-    text: `It finds what shoppers search for, plans your content and writes the articles that answer it. It follows the workflows our team runs for clients. It is one of four AI agents in Nexova Autopilot. ${autopilotStatusShort}`,
-    supply: `An article written by Nexova’s AI SEO Specialist, as it shows on one of Nexova’s own stores (the same material as step 04 on Nexova’s page). ${frame}.`,
-  },
+/** For each service with an Autopilot agent (its card on that service's page): the real material its frame waits for
+ * in previews, the same as its step on Nexova's page. The card's title and words are the service's `automated`
+ * entry (data/services.ts), so llms.txt says the same. */
+export const serviceAgentSupply: Partial<Record<string, string>> = {
+  'creative-agency': `Ad images and one frame of a short video made by Nexova’s AI Creative for one of Nexova’s own stores (the same material as step 03 on Nexova’s page). ${frame}.`,
+  'paid-advertising': `A Meta ads plan made by Nexova’s AI Digital Marketer for one of Nexova’s own stores, budgets blurred if you like (the same material as step 02 on Nexova’s page). ${frame}.`,
+  seo: `An article written by Nexova’s AI SEO Specialist, as it shows on one of Nexova’s own stores (the same material as step 04 on Nexova’s page). ${frame}.`,
 };
 
-/** Questions about Autopilot for Nexova's page, in previews only, after "What is Nexova?". */
+/** Questions about Autopilot for Nexova's page, after "What is Nexova?" (in the page and its structured data). */
 export const autopilotFaqs: [string, string][] = [
   [
     'What is Nexova Autopilot?',
@@ -180,7 +187,8 @@ export const autopilotFaqs: [string, string][] = [
     'No. The AI Digital Marketer plans Meta ads on your own ad account, and you approve every spend.',
   ],
   [
+    // The owner's word (4 December 2026): ready. Which plans include it is not stated anywhere yet.
     'Is Nexova Autopilot available now?',
-    '[Your answer. If it is open: “Yes. Nexova Autopilot is part of Nexova on the (plan names) plans.” If not yet: “Not yet. We are testing it on our own stores first. It opens in your Nexova dashboard when it is ready.”]',
+    'Yes. Nexova Autopilot is ready. If you have questions about it for your store, message the Nexova team, and a real person replies.',
   ],
 ];

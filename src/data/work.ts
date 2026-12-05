@@ -2,6 +2,10 @@
 // Every entry marked `draft` is a mock-up that renders only in previews (lib/drafts.ts).
 // Replace each bracketed placeholder with a real, checkable fact, get the client's permission,
 // then set `draft: false`. Never publish estimated or rounded-up numbers.
+// The second draft is aimed at a real client since 4 December 2026: One X Transmission, whose work with us
+// (data/clients.ts) covers Google Ads, SEO, its Google Business Profile and a promotion page with a BYKI tie-in.
+// Only its name and the kind of work are known: every step stays in brackets until the owner confirms it, and every
+// figure waits for One X's own numbers.
 import { showDrafts } from '../lib/drafts';
 
 export interface CaseStudy {
@@ -67,30 +71,32 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'google-ads-enquiries',
     draft: true,
-    client: '[Client name]',
-    industry: 'Professional services',
+    client: 'One X Transmission',
+    industry: 'Gearbox workshop',
     services: ['paid-advertising', 'seo'],
     summary:
-      '[A professional services firm] cut its cost per enquiry from [RM amount] to [RM amount] in [period].',
+      'One X Transmission, a gearbox workshop in Shah Alam: [the result in one line, for example its cost per enquiry from RM amount to RM amount in period].',
     problem:
-      '[What was wrong before. For example: paying for clicks from searches that never became enquiries, with no way to see which keywords brought clients.]',
+      '[What was wrong before, in One X’s own words. For example: gearbox jobs came mostly from walk-ins and word of mouth, and there was no way to see which ads brought a booking.]',
     work: [
-      '[Rebuilt the Google Ads account around the searches that bring paying clients.]',
-      '[Added conversion tracking for WhatsApp chats, calls and forms.]',
-      '[Wrote a landing page for each main service and tested it against the old one.]',
-      '[Fixed the website’s basic SEO so the firm also shows up without paying per click.]',
+      '[Set up Google Ads around the gearbox searches near the workshop: CVT and automatic repairs, by car make.]',
+      '[Built a landing page for the seasonal promotion, with BYKI’s OBD2 reader as the tie-in.]',
+      '[Added tracking for WhatsApp chats, calls and bookings, so each one is tied to the ad that brought it.]',
+      '[Worked on the website’s SEO and the Google Business Profile, so the workshop also shows up without paying per click.]',
     ],
     results: [
       ['Cost per enquiry', '[RM amount] to [RM amount], [period]'],
       ['Enquiries a month', '[number] to [number], [period]'],
-      ['Enquiries that became clients', '[number or share], [period]'],
+      ['Bookings from the promotion page', '[number], [period]'],
     ],
     todo: [
-      'A real client, with written permission to name them, or to describe them without a name if they prefer.',
-      'Before and after figures with dates, from Google Ads and the client’s own records.',
-      'A short quote, approved by the client.',
+      'One X Transmission’s written permission to publish this case study under its name.',
+      'Each bracketed step checked against what the team really did, and corrected.',
+      'Before and after figures with their dates, from Google Ads, the Google Business Profile and the workshop’s own booking records.',
+      'A short quote from One X, approved by them.',
+      'One screenshot: the promotion page, an ad or the results in Google Ads.',
     ],
-    updated: '2026-11-04',
+    updated: '2026-12-04',
   },
 ];
 

@@ -104,9 +104,14 @@ const lastThree = n >= 3 && n % 2 === 1;
         /* The second copy answers a pointer or a tap like the first (it is on screen for much of each cycle), but
            screen readers skip it and the keyboard never reaches it: the keyboard's still block hides it anyway */
         [0, 1].map((copy) => (
-          <ul class="loop-set" role="list" aria-hidden={copy ? 'true' : undefined}>
-            {items.map(({ c, image, isMark, h, w, widths }) => (
-              <li>
+          <ul
+            class="loop-set"
+            role="list"
+            aria-hidden={copy ? 'true' : undefined}
+            style={`--cols-m: ${perRow(4)}; --cols-l: ${perRow(5)}`}
+          >
+            {items.map(({ c, image, isMark, h, w, widths }, k) => (
+              <li class:list={{ 'is-third': lastThree && k >= n - 3 }}>
                 <button
                   type="button"
                   class="loop-item"
@@ -232,6 +237,57 @@ const lastThree = n >= 3 && n % 2 === 1;
   .loop-set > li {
     flex: none;
     padding-inline: calc(var(--gap) / 2);
+  }
+
+  /* Still, the rows are evened out as in the index (the component works out --cols-m and --cols-l), so no mark is
+     left alone on the last row: two to a row on phones, where an odd last mark joins the two before it */
+  .loop:not(.is-index) .loop-set {
+    width: calc(100% - var(--gutter) * 2);
+  }
+
+  .loop:not(.is-index) .loop-set > li {
+    display: flex;
+    justify-content: center;
+    width: 50%;
+    padding-inline: 0.5rem;
+  }
+
+  .loop:not(.is-index) .loop-set > li.is-third {
+    width: calc(100% / 3);
+  }
+
+  /* On phones a still logo's name and industry stay as wide as its column, so a right-hand one never runs past
+     the screen's edge (the moving band resets this below) */
+  @media (max-width: 47.99rem) {
+    .loop:not(.is-index) .loop-caption {
+      max-width: min(15rem, 50vw);
+    }
+
+    .loop:not(.is-index) .is-third .loop-caption {
+      max-width: min(15rem, 100vw / 3);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .loop:not(.is-index) .loop-set {
+      width: min(100% - var(--gutter) * 2, var(--cols-m) * 13rem);
+    }
+
+    .loop:not(.is-index) .loop-set > li,
+    .loop:not(.is-index) .loop-set > li.is-third {
+      width: calc(100% / var(--cols-m));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .loop:not(.is-index) .loop-set {
+      width: min(100% - var(--gutter) * 2, var(--cols-l) * 13rem);
+    }
+
+    .loop:not(.is-index) .loop-set > li,
+    .loop:not(.is-index) .loop-set > li.is-third {
+      width: calc(100% / var(--cols-l));
+    }
   }
 
   .loop-item {
@@ -463,8 +519,23 @@ const lastThree = n >= 3 && n % 2 === 1;
 
     .loop:not(.is-index, :has(:focus-visible)) .loop-set {
       flex-wrap: nowrap;
+      width: auto;
       max-width: none;
       padding-bottom: 0;
+    }
+
+    /* Moving, each logo keeps its own width, the gap between them on either side, and its caption its full width
+       (narrower, it would wrap to more lines than the band has room for) */
+    .loop:not(.is-index, :has(:focus-visible)) .loop-set > li,
+    .loop:not(.is-index, :has(:focus-visible)) .loop-set > li.is-third {
+      display: block;
+      width: auto;
+      padding-inline: calc(var(--gap) / 2);
+    }
+
+    .loop:not(.is-index, :has(:focus-visible)) .loop-caption,
+    .loop:not(.is-index, :has(:focus-visible)) .is-third .loop-caption {
+      max-width: 15rem;
     }
 
     .loop:not(.is-index, :has(:focus-visible)) .loop-set + .loop-set {

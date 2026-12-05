@@ -2,6 +2,8 @@
 // and llms.txt, so keep it true and specific. Sources are noted per product.
 // When a fact changes, edit it here and bump `updated` to the date of the change.
 
+import { showDrafts } from '../lib/drafts';
+
 export interface Product {
   slug: string;
   name: string;
@@ -87,20 +89,22 @@ const nexovaPrice = {
 export const products: Product[] = [
   // Sources: nexova.my homepage (checked 2026-11-03), "no-code" as published by the co-founders, and the
   // owner (2026-11-03): auto content, auto Meta ads, auto SEO and Shopee / TikTok Shop stock sync are all
-  // live. Price: see nexovaPrice above.
+  // live. The owner (2026-12-04): Nexova Autopilot, its team of four AI agents, is ready and now does the content,
+  // Meta ads and SEO work (data/autopilot.ts). The platform's approval line, "You approve every spend", is the one
+  // approval stated as a fact. Price: see nexovaPrice above.
   {
     slug: 'nexova',
     name: 'Nexova',
     category: 'Self-growing store website',
     summary:
-      'A store website that grows itself: it creates its own content, runs its own Meta ads and works on its SEO.',
+      'A store website that grows by itself: its AI team, Nexova Autopilot, makes your content, plans your Meta ads and works on your SEO.',
     definition:
-      'Nexova is a self-growing store website for Malaysian online sellers. It creates its own ad content, runs its own Facebook and Instagram ads and handles its own SEO, while smart inventory keeps your stock in sync with Shopee and TikTok Shop.',
+      'Nexova is a self-growing store website for Malaysian online sellers. Its AI team, Nexova Autopilot, makes your ad content, plans your Facebook and Instagram ads and works on your SEO. You approve every ad spend. Smart inventory keeps your stock in sync with Shopee and TikTok Shop.',
     audience:
       'Online sellers, including those on Shopee or TikTok Shop, who want a store website of their own that brings in customers without them doing the marketing.',
     seoTitle: 'Nexova: the self-growing store website for Malaysian sellers',
     metaDescription:
-      `Nexova is a store website that grows itself: auto content, auto Meta ads and auto SEO, with stock synced to Shopee and TikTok Shop.${nexovaPrice ? ` ${priceShort(nexovaPrice)} (${nexovaPrice.asOf}).` : ''}`,
+      `Nexova is a store website that grows by itself, with an AI team for your content, Meta ads and SEO.${nexovaPrice ? ` ${priceShort(nexovaPrice)} (${nexovaPrice.asOf}).` : ''}`,
     whatsappAsk: 'I have a question about Nexova. Here’s my shop: ',
     website: { url: 'https://www.nexova.my/', label: 'nexova.my' },
     // Checked on nexova.my, 18 November 2026. The calculator is in Bahasa Malaysia.
@@ -112,10 +116,17 @@ export const products: Product[] = [
     appCategory: 'BusinessApplication',
     operatingSystem: 'Web browser',
     price: nexovaPrice,
+    // The first three are Autopilot's work, each named with the agent that does it (data/autopilot.ts)
     features: [
-      ['Auto content', 'Creates posters, videos and social media posts for your products.'],
-      ['Auto Meta ads', 'Runs Facebook and Instagram ads for your store.'],
-      ['Auto SEO', 'Checks how visible your store is on Google and works on its SEO.'],
+      ['Auto content', 'Autopilot’s AI Creative makes ad images, visuals and short videos from your own products.'],
+      [
+        'Auto Meta ads',
+        'Autopilot’s AI Digital Marketer plans and sets up Facebook and Instagram ads on your own ad account. You approve every spend.',
+      ],
+      [
+        'Auto SEO',
+        'Autopilot’s AI SEO Specialist finds what shoppers search for and writes articles for your store that answer it.',
+      ],
       [
         'Smart inventory',
         'Keeps your stock in sync with Shopee and TikTok Shop, so an order on one updates the others.',
@@ -126,7 +137,8 @@ export const products: Product[] = [
     facts: [
       ['Type', 'Self-growing store website (e-commerce CMS)'],
       ['Built for', 'Malaysian online sellers'],
-      ['Grows itself with', 'Auto content, auto Meta ads, auto SEO'],
+      ['Grows itself with', 'Nexova Autopilot, a team of four AI agents'],
+      ['Ad spend', 'On your own Meta ad account. You approve every spend'],
       ['Stock', 'Synced with Shopee and TikTok Shop'],
       ['Start from', 'A TikTok Shop or Shopee link, your website, or scratch'],
       ['AI', 'Built on Claude, by Anthropic'],
@@ -140,20 +152,20 @@ export const products: Product[] = [
       'Go to nexova.my.',
       'Paste a TikTok Shop product link or your Shopee shop link and press Build. No marketplace store? Start from your website or from scratch.',
       'Your store builds on screen while you watch.',
-      'Sign in with a Nexova account to keep it, then switch on auto content, auto Meta ads and auto SEO.',
+      'Sign in with a Nexova account to keep it. Then let Nexova Autopilot, its AI team, work on your content, Meta ads and SEO.',
     ],
     sections: [
       {
         title: 'What “self-growing” means',
         body: [
-          'A store website only sells if people find it. Usually that takes three kinds of work: making content, running ads and doing SEO. Nexova does all three on its own.',
-          'Auto content makes posters, videos and social posts for your products. Auto Meta ads runs them as Facebook and Instagram ads. Auto SEO checks how visible the store is on Google and works on it. You decide when to switch these three features on.',
+          'A store website only sells if people find it. Usually that takes three kinds of work: making content, running ads and doing SEO. In Nexova, that work goes to Nexova Autopilot, a team of four AI agents.',
+          'The AI Creative makes images and short videos from your products. The AI Digital Marketer plans your Facebook and Instagram ads, and the AI SEO Specialist writes for search. The AI Account Manager leads them and reports to you. Self-growing doesn’t mean you lose control: you approve every ad spend.',
         ],
       },
       {
         title: 'Built from our team’s own workflows',
         body: [
-          'Nexova is built by the same Lean X Digital team that runs creative work, Meta ads, Google Ads and SEO for clients. The auto features follow the workflows we use with those clients. They’re built on Claude, Anthropic’s AI model.',
+          'Nexova is built by the same Lean X Digital team that runs creative work, Meta ads, Google Ads and SEO for clients. Autopilot’s agents are trained on the workflows we run for those clients. Nexova’s AI is built on Claude, Anthropic’s AI model.',
           'If you’d rather have people do the work, the same team does it for you.',
         ],
       },
@@ -168,11 +180,11 @@ export const products: Product[] = [
     faqs: [
       [
         'What is Nexova?',
-        'Nexova is a self-growing store website for Malaysian online sellers. It creates its own content, runs its own Meta ads and handles its own SEO. It also keeps your stock in sync with Shopee and TikTok Shop.',
+        'Nexova is a self-growing store website for Malaysian online sellers. Its AI team, Nexova Autopilot, makes your ad content, plans your Meta ads and works on your SEO. You approve every ad spend. Nexova also keeps your stock in sync with Shopee and TikTok Shop.',
       ],
       [
         'What does “self-growing” mean?',
-        '“Self-growing” means Nexova does the work that brings customers to a store. Auto content makes posts and videos, auto Meta ads runs Facebook and Instagram ads, and auto SEO works on your Google visibility.',
+        '“Self-growing” means Nexova does the work that brings customers to a store. Nexova Autopilot’s AI agents make your content, plan your Facebook and Instagram ads and work on your Google visibility. You approve every ad spend.',
       ],
       [
         'Does Nexova sync stock with Shopee and TikTok Shop?',
@@ -187,20 +199,20 @@ export const products: Product[] = [
         ? [
             [
               'How much does Nexova cost?',
-              `Nexova starts from ${rm(nexovaPrice.monthly)} a month.${nexovaPrice.yearly ? ` You can also pay ${rm(nexovaPrice.yearly)} for a whole year, billed annually.` : ''}${nexovaPrice.firstMonth ? ` The current offer is ${rm(nexovaPrice.firstMonth)} for the first month.` : ''} (Prices as of ${nexovaPrice.asOf}.) Building and previewing a store is free.`,
+              `Nexova starts from ${rm(nexovaPrice.monthly)} a month.${nexovaPrice.yearly ? ` You can also pay ${rm(nexovaPrice.yearly)} for a whole year, billed annually.` : ''}${nexovaPrice.firstMonth ? ` The current offer is ${rm(nexovaPrice.firstMonth)} for the first month.` : ''} (Prices as of ${nexovaPrice.asOf}.)${showDrafts ? ' Building and previewing a store is free.' : ''}`,
             ] as [string, string],
           ]
         : []),
       [
         'What AI does Nexova use?',
-        'Nexova’s auto content, auto Meta ads and auto SEO are built on Claude, an AI model made by Anthropic.',
+        'Nexova’s AI is built on Claude, an AI model made by Anthropic.',
       ],
       [
         'How do I get help with Nexova?',
         'Message the Nexova team on WhatsApp, from the Help link on the Nexova page or from our Contact page.',
       ],
     ],
-    updated: '2026-11-19',
+    updated: '2026-12-05',
   },
 ];
 

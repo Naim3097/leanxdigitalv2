@@ -17,7 +17,9 @@ if (hero) {
 
   /* ---------- Where the hero holds ----------
      A hero taller than the screen (small phones) scrolls until its end is in view, then holds while the
-     page rises over it. --hero-over is that extra height; the CSS fade starts after it too. */
+     page rises over it. --hero-over is that extra height; the CSS fade starts after it too. (index.astro runs
+     the same measure once inline, right after the hero, so the first paint already has both values: keep the
+     two in step.) */
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText =

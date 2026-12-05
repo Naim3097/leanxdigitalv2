@@ -22,7 +22,7 @@ import { updatedFor } from '../data/pages';
 import { webPage, productList, serviceList, faqPage } from '../lib/schema';
 import { showDrafts } from '../lib/drafts';
 import { listOf, lcFirst } from '../lib/text';
-import { autopilotHome, autopilotStatusShort } from '../data/autopilot';
+import { autopilotHome } from '../data/autopilot';
 import { visualImage } from '../lib/visual-images';
 
 const path = '/';
@@ -58,7 +58,7 @@ const faqs: [string, string][] = [
   [`What is ${nexova.name}?`, nexova.definition],
   [
     'Should I use Nexova or your services?',
-    'Nexova if you sell online and want the content, Meta ads and SEO work done automatically. Our services if you want people to do the work, need Google Ads, or need a website, CRM or app that Nexova doesn’t cover.',
+    'Nexova if you sell online and want its AI team, Nexova Autopilot, to do your content, Meta ads and SEO work. You approve every ad spend. Our services if you want people to do the work, need Google Ads, or need a website, CRM or app that Nexova doesn’t cover.',
   ],
   ['What services does Lean X Digital offer?', services.map((s) => `${s.name}: ${s.summary}`).join(' ')],
   ['Who does the work?', `Our own team, the same people who build ${nexova.name}.`],
@@ -113,11 +113,11 @@ const path4: { title: string; text: string; links: [string, string][]; visual: V
     visual: 'path-buy',
   },
   {
-    // In previews, Nexova Autopilot's wording (data/autopilot.ts), its link to the Autopilot section on Nexova's page
-    title: showDrafts ? autopilotHome.pathTitle : 'Selling online? Let Nexova run it',
-    text: showDrafts ? autopilotHome.pathText : nexova.summary,
+    // Nexova Autopilot's wording (data/autopilot.ts), with its link to the Autopilot section on Nexova's page
+    title: autopilotHome.pathTitle,
+    text: autopilotHome.pathText,
     // The title already names Nexova, so the link says what its page shows rather than the name again
-    links: [['See how it works', `/products/${nexova.slug}/${showDrafts ? '#autopilot' : ''}`]],
+    links: [['See how it works', `/products/${nexova.slug}/#autopilot`]],
     visual: 'path-nexova',
   },
 ];
@@ -245,7 +245,7 @@ const how: { title: string; text: string }[] = [
       <h1 id="hero-title" class="sweep">{site.tagline}</h1>
       <p class="lede">
         Lean X Digital helps Malaysian businesses sell more, and you pick how. {nexova.name} is a store website that
-        grows itself. Or our team does the creative work, ads, SEO and development for you.
+        grows by itself, with its own AI team. Or our team does the creative work, ads, SEO and development for you.
       </p>
       <div class="actions">
         <a class="btn btn-primary" href="#nexova" data-magnetic>See {nexova.name}</a>
@@ -253,6 +253,30 @@ const how: { title: string; text: string }[] = [
       </div>
     </div>
   </section>
+  {/* scripts/hero.ts's measure(), run once here before the first paint, so on a phone whose hero is taller than the
+      screen the scene is drawn where it rests, rather than drawn low and lifted once the module runs. hero.ts keeps
+      both values right after that (resizes, the font arriving). */}
+  <script is:inline>
+    (() => {
+      const hero = document.querySelector('.hero');
+      if (!hero) return;
+      const frame = hero.querySelector('.hero-frame');
+      const inner = hero.querySelector('.hero-inner');
+      const actions = hero.querySelector('.actions');
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden';
+      document.body.append(probe);
+      const over = Math.max(0, Math.round(hero.offsetHeight - probe.offsetHeight));
+      probe.remove();
+      hero.style.setProperty('--hero-over', `${over}px`);
+      if (frame && inner && actions) {
+        const base = parseFloat(getComputedStyle(frame).bottom) || 0;
+        const drawn = Math.max(frame.offsetHeight, (frame.offsetWidth * 9) / 16);
+        const room = hero.offsetHeight - base - 0.38 * drawn - (inner.offsetTop + actions.offsetTop + actions.offsetHeight) - 12;
+        hero.style.setProperty('--frame-lift', `${Math.max(0, Math.round(Math.min(over, room)))}px`);
+      }
+    })();
+  </script>
 
   <div class="over">
     {
@@ -280,13 +304,12 @@ const how: { title: string; text: string }[] = [
           </DraftNote>
           <DraftNote label="Draft: stand-in photos">
             <p>
-              The photos on this page are free stock photos (Unsplash licence; one clip on the Creative agency page is
-              from Pexels) holding each spot until your own exist: the Two ways cards, the path, Nexova and service
-              scenes, the pieces in What we make and the Kuala Lumpur skyline in the footer. The Nexova opening waits
-              for the image you are sending. Your team photo replaces the stock photo of two colleagues on the Two ways
-              team card, and can also go on the About page, which shows none for now. Each one is listed in
-              src/data/visuals.ts, and the <a href="/brand-assets/">brand asset checklist</a> says what should replace
-              it.
+              The Two ways cards and the four path cards show your own images (4 December 2026). The other photos on
+              this page are free stock photos (Unsplash licence; one clip on the Creative agency page is from Pexels)
+              holding each spot until your own exist: the Nexova and service scenes, the pieces in What we make and the
+              Kuala Lumpur skyline in the footer. The Nexova opening waits for the image you are sending. Each one is
+              listed in src/data/visuals.ts, and the <a href="/brand-assets/">brand asset checklist</a> says what
+              should replace it.
             </p>
           </DraftNote>
         </div>
@@ -303,9 +326,7 @@ const how: { title: string; text: string }[] = [
           </div>
           <div class="intro ways-intro">
             <h2 id="ways-title" data-split>Two ways to grow</h2>
-            <p>
-              {showDrafts ? autopilotHome.waysIntro : `${nexova.name} automates the same workflows our team runs for clients.`}
-            </p>
+            <p>{autopilotHome.waysIntro}</p>
           </div>
         </div>
       </div>
@@ -313,7 +334,7 @@ const how: { title: string; text: string }[] = [
         <div class="card card-dark on-dark way way-nexova" data-surface="dark" data-rise>
           <div class="way-media" aria-hidden="true">
             <Visual
-              name="ways-nexova"
+              name="two-ways-nexova"
               widths={[480, 720, 960, 1280, 1600, 2000]}
               sizes="(min-width: 64rem) 48rem, (min-width: 45rem) 50vw, 100vw"
             />
@@ -325,20 +346,12 @@ const how: { title: string; text: string }[] = [
               <NexovaLogo width={230} class="way-logo" />
             </h3>
             <p>
-              {
-                showDrafts ? (
-                  <>
-                    {autopilotHome.waysCard} <span class="placeholder">{autopilotStatusShort}</span>
-                  </>
-                ) : (
-                  'A self-growing store website: on its own, it makes content, runs Meta ads and works on SEO for your store. It also syncs your stock with Shopee and TikTok Shop.'
-                )
-              }
+              {autopilotHome.waysCard}
               {nexova.price && ` ${priceLine(nexova.price)}.`}
             </p>
             <div class="actions">
               {/* Under Nexova's logo the button says what is on its page, not the name again */}
-              <a class="btn btn-primary" href={`/products/${nexova.slug}/${showDrafts ? '#autopilot' : ''}`}>
+              <a class="btn btn-primary" href={`/products/${nexova.slug}/#autopilot`}>
                 See how it works
               </a>
             </div>
@@ -365,20 +378,6 @@ const how: { title: string; text: string }[] = [
           </div>
         </div>
       </div>
-      {
-        showDrafts && (
-          <div class="container ways-note">
-            <DraftNote label="Draft: Nexova Autopilot on the home page">
-              <p>
-                In previews, the line under Two ways, Nexova’s card and step 04 of the path say Nexova comes with its
-                own AI team, Nexova Autopilot, and that you approve every ad spend; their buttons open the Autopilot
-                section on Nexova’s page. Whether Autopilot is open now waits for your word (the demo still says
-                coming soon). The live site keeps today’s words until you approve.
-              </p>
-            </DraftNote>
-          </div>
-        )
-      }
     </section>
 
     <div class="pinned">
@@ -539,8 +538,8 @@ const how: { title: string; text: string }[] = [
           {showDrafts && draftClientNames.length > 0 && (
             <DraftNote label="Draft: a client not yet cleared">
               <p>
-                These clients come from your portfolio and have been on the live site since you cleared them on 4
-                December 2026, except {listOf(draftClientNames)}: previews only until you set{' '}
+                These clients come from your portfolio, your showroom and your own word, all on 4 December 2026, and are
+                on the live site, except {listOf(draftClientNames)}: previews only until you set{' '}
                 <code>draft: false</code> in src/data/clients.ts. The Temenggor and Katimas, still being onboarded
                 on the portfolio, are left out until there is work to show.
               </p>
@@ -967,12 +966,6 @@ const how: { title: string; text: string }[] = [
 
   .ways-choice {
     padding-bottom: var(--section-s);
-  }
-
-  /* Previews: the note on Nexova Autopilot's wording, under the two cards */
-  .ways-note {
-    max-width: var(--measure-4);
-    margin-top: 1.5rem;
   }
 
   /* The two ways as photo cards (global.css, .way): Nexova's planet and the team, each a band above the words at

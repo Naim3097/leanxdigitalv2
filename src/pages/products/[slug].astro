@@ -1,6 +1,11 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BrowserFrame from '../../components/mock/BrowserFrame.astro';
+import PhoneFrame from '../../components/mock/PhoneFrame.astro';
+import nexovaSiteDesktop from '../../assets/nexova/site-desktop.jpg';
+import nexovaSitePhone from '../../assets/nexova/site-phone.jpg';
 import Facts from '../../components/Facts.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
 import RowList from '../../components/RowList.astro';
@@ -12,6 +17,7 @@ import NexovaAutopilot from '../../components/NexovaAutopilot.astro';
 import { autopilotFaqs } from '../../data/autopilot';
 import NexovaLogo from '../../components/NexovaLogo.astro';
 import HeadPhoto from '../../components/HeadPhoto.astro';
+import Visual from '../../components/Visual.astro';
 import ServicePicks from '../../components/ServicePicks.astro';
 import DraftNote from '../../components/DraftNote.astro';
 import { site, formatDate, pageTitle, whatsappLink, pageRef, withRef } from '../../data/site';
@@ -38,10 +44,10 @@ const crumbs: [string, string][] = [
   [p.name, path],
 ];
 const others = products.filter((o) => o.slug !== p.slug);
-// Nexova Autopilot (components/NexovaAutopilot.astro) and its questions show in previews only until the owner
-// approves them; the live page and its structured data keep today's questions
-const autopilotDraft = showDrafts && p.slug === 'nexova';
-const faqs = autopilotDraft ? [p.faqs[0], ...autopilotFaqs, ...p.faqs.slice(1)] : p.faqs;
+// Nexova Autopilot (components/NexovaAutopilot.astro), ready since 4 December 2026 by the owner's word: its section
+// and its questions (after "What is Nexova?", in the page and its structured data)
+const autopilotOn = p.slug === 'nexova';
+const faqs = autopilotOn ? [p.faqs[0], ...autopilotFaqs, ...p.faqs.slice(1)] : p.faqs;
 const image = `/og/${p.slug}.png`;
 const primary = p.website ?? p.buy;
 const whatsapp = whatsappLink(withRef(`Hi Lean X Digital! ${p.whatsappAsk}`, pageRef(`/products/${p.slug}/`)));
@@ -59,18 +65,17 @@ const schema = [
   }),
   breadcrumbs(path, crumbs),
   ...softwareApp(p),
-  faqPage(path, p.faqs),
+  faqPage(path, faqs),
 ];
 
 // NexovaStage draws the first product (Nexova) with its tabs; any other product gets plain feature cards.
 const staged = p.slug === products[0].slug;
-// The head's wide picture: for Nexova, its dashboard as Nexova's demo store shows it (a real capture, marked "Nexova
-// demo store"), until a real store's screens can be shown. A product without one keeps a plain head. Only a dark
-// picture (the night sky the head had before) is marked as a dark surface, so the nav pill turns white over it; over
-// the light dashboard it stays dark.
-const headPhotos: Partial<Record<string, VisualKey>> = { nexova: 'nexova-bg' };
-const headPhoto = headPhotos[p.slug];
-const headDark = headPhoto === 'nexova-bg';
+// Nexova's head is its own night (as nexova.my is), and its picture is nexova.my itself: the home page as it is,
+// in a browser, with the phone view over its corner, as the work page shows the sites we built. Another product
+// would keep the light head, with a wide photo if it has one.
+const night = p.slug === 'nexova';
+const headPhotos: Partial<Record<string, VisualKey>> = {};
+const headPhoto = night ? undefined : headPhotos[p.slug];
 // Key facts. A help line that is a WhatsApp number shows as a link to that chat, with the glyph, so no number is
 // printed on the page; the digits stay in the data. The message is the one Contact sends to the same line.
 const helpLine = (value: string) => value.match(/^WhatsApp\s+(\+?\d[\d -]{6,}\d)$/)?.[1].replace(/\D/g, '');
@@ -108,14 +113,17 @@ const stickers: Record<string, [string, IconName][]> = {
   whatsapp={whatsapp}
 >
   <article>
-    <header class="page-head product-head">
+    <header
+      class:list={['page-head', 'product-head', { 'night-head on-dark': night }]}
+      data-surface={night ? 'dark' : undefined}
+    >
       <div class="container">
         <Breadcrumbs items={crumbs} />
         <Label icon="store">{p.category}</Label>
         {
           p.slug === 'nexova' ? (
             <h1 class="product-logo-title">
-              <NexovaLogo tone="blue" width={480} loading="eager" />
+              <NexovaLogo tone={night ? 'white' : 'blue'} width={480} loading="eager" />
             </h1>
           ) : (
             <h1 class="sweep">{p.name}</h1>
@@ -137,38 +145,55 @@ const stickers: Record<string, [string, IconName][]> = {
         </div>
       </div>
       {
-        headPhoto && (
-          <div data-surface={headDark ? 'dark' : undefined}>
-            <HeadPhoto name={headPhoto} />
+        night ? (
+          <div class="container head-horizon">
+            {/* A stock photo of the Earth's edge from near space: its band of atmosphere lines up with the top of the
+                browser frame, as nexova.my's own home page sets a planet's horizon */}
+            <div class="horizon-photo" aria-hidden="true">
+              <Visual
+                name="nexova-head"
+                widths={[640, 960, 1280, 1600, 2000, 2400]}
+                sizes="100vw"
+                quality={55}
+                loading="eager"
+              />
+            </div>
+            <figure class="site-pair">
+              <BrowserFrame url="nexova.my" class="site-browser" dark>
+                <Picture
+                  src={nexovaSiteDesktop}
+                  alt="Nexova’s home page at nexova.my: paste a TikTok Shop or Shopee link and your store goes live, with Nexo, Nexova’s AI, beside it"
+                  formats={['avif', 'webp']}
+                  widths={[640, 960, 1280, 1600, 2000, 2400, 2880]}
+                  sizes="(min-width: 91.25rem) 70rem, (min-width: 48rem) 80vw, 86vw"
+                  loading="eager"
+                  decoding="async"
+                />
+              </BrowserFrame>
+              <div class="site-phone">
+                <PhoneFrame screen="dark" statusBar style="--w: clamp(6.5rem, 3.5rem + 9vw, 12.5rem)">
+                  <Picture
+                    src={nexovaSitePhone}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={[200, 300, 400, 600]}
+                    sizes="(min-width: 64rem) 12rem, 26vw"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </PhoneFrame>
+              </div>
+            </figure>
           </div>
+        ) : (
+          headPhoto && <HeadPhoto name={headPhoto} />
         )
       }
     </header>
 
     {
-      showDrafts && (headPhoto || productNotes[p.slug]) && (
+      showDrafts && productNotes[p.slug] && (
         <div class="narrow draft-wrap product-notes">
-          {headPhoto && (
-            <DraftNote label={headDark ? 'Draft: image to supply' : `Live now: ${p.name}’s demo store in the head`}>
-              {headDark ? (
-                <p>
-                  The night picture above stands in for a screenshot of a real {p.name} store beside its dashboard, 1600
-                  × 1000 px. It would also replace the text card as the page’s main image in search.
-                </p>
-              ) : (
-                <p>
-                  On the live site now, not only in previews. The picture above is a real capture of {p.name}’s demo
-                  store (demo.nexova.my, 4 December 2026): its dashboard with the store’s preview and {p.name} AI, the
-                  store assistant that works today (it is not Autopilot), marked “{p.name} demo store”. Dewi Botanica is the demo’s made-up brand. The menu (it still says Autopilot is coming soon)
-                  and the sales tiles are cropped out. Below, the Smart inventory tab and the E-commerce CMS card use
-                  the product list and the demo store’s own website the same way. The content, Meta ads and SEO tabs
-                  keep their stand-ins: that work is Autopilot’s, and its visuals wait for your material. A real
-                  store’s screens can replace these when one can be shown; the page’s share picture stays the text card
-                  until then.
-                </p>
-              )}
-            </DraftNote>
-          )}
           {productNotes[p.slug] && (
             <DraftNote>
               <p>{productNotes[p.slug]}</p>
@@ -202,7 +227,7 @@ const stickers: Record<string, [string, IconName][]> = {
       </div>
     </section>
 
-    {autopilotDraft && <NexovaAutopilot />}
+    {autopilotOn && <NexovaAutopilot />}
 
     {
       staged ? (
@@ -399,6 +424,128 @@ const stickers: Record<string, [string, IconName][]> = {
   .product-notes {
     display: grid;
     gap: 0.75rem;
+  }
+
+  /* ---------- Nexova's night ----------
+     Nexova's head is one dark block, as nexova.my is: deep navy, Nexova's own white logo, and below the words
+     nexova.my's own home page in a browser with its phone view, set on a stock photo of the Earth's edge from near
+     space (data/visuals.ts, nexova-head), its band of atmosphere lined up with the top of the browser. The lower
+     corners round off into the page. It prints as plain words. */
+  .night-head {
+    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    background: linear-gradient(180deg, #04060b, #05070d 55%, #0a1120);
+    clip-path: inset(0 round 0 0 var(--radius-xl) var(--radius-xl));
+    /* clip, not hidden: no scroll box, and the full-bleed photo never makes the page scroll sideways */
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The words on the night */
+  .night-head .lede {
+    color: var(--on-dark-2);
+  }
+
+  .night-head :global(.label) {
+    color: var(--on-dark-2);
+  }
+
+  .night-head :global(.label-icon) {
+    color: var(--on-dark);
+  }
+
+  .night-head :global(.crumbs ol) {
+    color: var(--on-dark-3);
+  }
+
+  .night-head :global(.crumbs a) {
+    color: var(--on-dark);
+  }
+
+  .night-head :global(.crumbs a:hover) {
+    color: var(--on-dark-2);
+  }
+
+  /* The top bar lies over the night on this page: white letters, and the white button of dark surfaces */
+  :global(body:has(.night-head) .topbar .brand) {
+    color: var(--on-dark);
+  }
+
+  :global(body:has(.night-head) .topbar .btn-primary) {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: none;
+  }
+
+  :global(body:has(.night-head) .topbar .btn-primary:hover) {
+    background: rgb(255 255 255 / 0.86);
+  }
+
+  :global(body:has(.night-head) .topbar :focus-visible) {
+    outline-color: var(--on-dark);
+  }
+
+  /* The picture's block: nexova.my, and the Earth's edge behind it */
+  .container.head-horizon {
+    position: relative;
+    display: block;
+    justify-items: stretch;
+    margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  /* The photo runs the full width of the head. Its band of atmosphere is at 55% of its height (object-position keeps
+     that point fixed however it is cropped), so moving it up by 55% puts the band on the browser's top edge. It fades
+     in from the night above and out into it below, so it has no edges. */
+  .horizon-photo {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: max(56.25vw, 24rem);
+    transform: translate(-50%, -55%);
+    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 66%, transparent);
+    mask-image: linear-gradient(transparent, #000 32%, #000 66%, transparent);
+    pointer-events: none;
+  }
+
+  /* nexova.my as it is: the home page in a browser, the phone view over its lower corner (the work page's pair) */
+  .site-pair {
+    position: relative;
+    width: min(100%, 70rem);
+    margin: 0 auto;
+    padding: 0 clamp(2.5rem, 1rem + 7vw, 7rem) clamp(2rem, 1rem + 4vw, 4.5rem) 0;
+  }
+
+  .site-pair :global(.site-browser img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .site-phone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .site-phone :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Printed, and with more contrast or forced colours asked for: the words alone (print turns the night white) */
+  @media print, (prefers-contrast: more), (forced-colors: active) {
+    .horizon-photo {
+      display: none;
+    }
+  }
+
+  @media print {
+    .head-horizon {
+      display: none;
+    }
   }
 
   /* Who it's for: a statement, with glass pills that pop on as it scrolls in. A faint colour tint behind it

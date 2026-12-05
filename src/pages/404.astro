@@ -125,7 +125,8 @@ import { site, whatsappFor } from '../data/site';
   }
 
   /* Short windows (landscape phones): start near the top with tighter spacing and no numerals, so the three
-     buttons clear the nav pill */
+     buttons fit in the first screen, clear of the nav pill. The other heads' push of their buttons to the foot of
+     the screen (global.css) does not apply: this head is short enough without it. */
   @media (max-height: 30rem) {
     .notfound {
       min-height: 0;
@@ -133,7 +134,13 @@ import { site, whatsappFor } from '../data/site';
     }
 
     .notfound .container {
+      display: grid;
+      min-height: 0;
       gap: 1rem;
+    }
+
+    .notfound .actions {
+      margin-top: 0.5rem;
     }
 
     .notfound h1 {

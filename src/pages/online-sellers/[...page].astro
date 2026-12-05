@@ -10,7 +10,8 @@ import Visual from '../../components/Visual.astro';
 import Icon from '../../components/Icon.astro';
 import Label from '../../components/Label.astro';
 import { pageTitle, whatsappLink, pageRef, withRef } from '../../data/site';
-import { products, priceShort } from '../../data/products';
+import { products, priceLine } from '../../data/products';
+import { lcFirst } from '../../lib/text';
 import { visibleCaseStudies } from '../../data/work';
 import { showDrafts } from '../../lib/drafts';
 import { visuals } from '../../data/visuals';
@@ -211,7 +212,7 @@ const marketWidths = [640, 960, 1280, 1600, 2000, 2400];
         <DraftNote>
           <p>
             For reference, {nexova.name} itself costs
-            {nexova.price ? `${priceShort(nexova.price)} (${nexova.price.asOf})` : 'the price on nexova.my/pricing'}.
+            {nexova.price ? lcFirst(priceLine(nexova.price)) : 'the price on nexova.my/pricing'}.
             Decide how the prices above relate to it.
           </p>
         </DraftNote>

@@ -1,14 +1,17 @@
 ---
-// Nexova Autopilot on Nexova's page, in previews only until the owner approves it ([slug].astro gates it with
-// showDrafts). It tells Autopilot as one team, in Nexova's own night: the owner's line as the heading, how the team
-// is organised, one job followed from an opportunity to live ads, then where the seller decides. Words come from
-// src/data/autopilot.ts. Every Autopilot visual is a dashed frame (ImageSlot, previews only) naming the real material
-// to send; without it each step reads complete as words. The team diagram is words and hairlines in the site's own
-// type, with no boxes, icons or screens, so it can never be taken for Nexova's interface.
+// Nexova Autopilot on Nexova's page, live since the owner said it is ready (4 December 2026). It tells Autopilot as
+// one team, in Nexova's own night: the owner's line as the heading, how the team is organised, one job followed from
+// an opportunity to live ads, then where the seller decides. Words come from src/data/autopilot.ts.
+// No screens, captures or sketches of Autopilot's work: each step shows a stock photo of the example's scene on the
+// seller's side (the owner's request of 5 December 2026), then its agent's line icon (the icon of the Nexova feature
+// whose work it does). The team diagram is words and hairlines in the site's own type, so it can never be taken for
+// Nexova's interface. Whatever the owner has not confirmed (data/autopilot.ts: autopilotToConfirm, and decide items
+// marked `confirm`) shows in previews only.
+import Icon from './Icon.astro';
 import Label from './Label.astro';
-import ImageSlot from './ImageSlot.astro';
+import Visual from './Visual.astro';
 import DraftNote from './DraftNote.astro';
-import { autopilot as ap, autopilotLead as lead, autopilotSpecialists, autopilotStatus } from '../data/autopilot';
+import { autopilot as ap, autopilotLead as lead, autopilotSpecialists, autopilotToConfirm } from '../data/autopilot';
 import { products } from '../data/products';
 import { showDrafts } from '../lib/drafts';
 
@@ -17,6 +20,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 // Nexova's support line, from its Help fact (products.ts), so the number lives in one place
 const helpNumber = nexova.facts.find(([term]) => term === 'Help')?.[1].replace(/\D/g, '');
 const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURIComponent(ap.helpMessage)}` : undefined;
+// The live site says only what is confirmed; previews add the items that wait for the owner, in brackets
+const decideItems = ap.decide.items.filter((d) => showDrafts || !('confirm' in d && d.confirm));
 ---
 
 <section class="section section-dark ap" id="autopilot" data-surface="dark" aria-labelledby="autopilot-title">
@@ -26,48 +31,28 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
       <h2 id="autopilot-title" data-split>{ap.title}</h2>
       <p>{ap.lede}</p>
       <p>{ap.together}</p>
-      <Label icon="clock" class="ap-status"><span class="placeholder">{autopilotStatus}</span></Label>
     </div>
 
     {
       showDrafts && (
         <div class="ap-note" data-surface="light">
-          <DraftNote label="Draft: Nexova Autopilot, for your review">
+          <DraftNote label="Draft: what Autopilot still waits for">
             <p>
-              This section shows in previews only, so the live site stays as it is until you approve it. It tells
-              Autopilot as one team: how it is organised, one job followed from an opportunity to live ads, and where
-              the seller decides.
+              Autopilot is on the live site, by your word on 4 December 2026 that it is ready. The live page says only
+              what is confirmed. These wait for your word and show in previews only:
             </p>
             <ul>
+              {autopilotToConfirm.map((item) => (
+                <li>{item}.</li>
+              ))}
               <li>
-                The four names and what each one does are yours. The only approval stated as a fact is the platform’s
-                own: the AI Digital Marketer plans Meta ads on the seller’s own ad account, and the seller approves
-                every spend.
+                The five step photos are stock pictures of the example’s scene, as you asked on 5 December 2026. Real
+                material from one Autopilot run on one of your own stores can replace them: the AI Account Manager’s
+                message, the AI Digital Marketer’s plan, the AI Creative’s images and video, the AI SEO Specialist’s
+                article and the approval step. Each is 4:3, at least 1200 × 900 px, with no customer names, phone
+                numbers or results.
               </li>
-              <li>
-                The dashed frames wait for real material from one Autopilot run on one of your own stores: the AI
-                Account Manager’s message, the AI Digital Marketer’s plan, the AI Creative’s images and video, the AI
-                SEO Specialist’s article and the approval step. Each is 4:3, at least 1200 × 900 px, with no customer
-                names, phone numbers or results. Without them, each step reads complete as words.
-              </li>
-              <li>The batik example is ours. When your material arrives, we rewrite the five steps to match it.</li>
-              <li>
-                Lines in brackets wait for your word: whether Autopilot is open to every store, and how articles are
-                approved.
-              </li>
-              <li>
-                The diagram is words and lines in the site’s own type, with no boxes, icons or screens, so it can’t be
-                taken for Nexova’s interface.
-              </li>
-              <li>
-                Today’s live lines on this page still say Nexova runs its own Meta ads (its definition, the Auto Meta
-                ads tab and “What self-growing means”). The platform says the seller approves every spend, so those
-                lines wait for your word too.
-              </li>
-              <li>
-                The chat in the picture at the top of the page is Nexova AI, the store assistant that works today. It
-                is not Autopilot.
-              </li>
+              <li>The batik example is ours, marked Example. When your material arrives, we rewrite the five steps to match it.</li>
             </ul>
           </DraftNote>
         </div>
@@ -115,17 +100,23 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
         <p><span class="sample-tag sample-tag-dark">Example</span> {ap.job.scene}</p>
       </div>
       {/* The steps rise in together: on phones they are a strip that scrolls sideways, where a card out of view would
-          wait faded. The strip takes keyboard focus so it can be scrolled without a pointer. */}
+          wait faded. The strip takes keyboard focus so it can be scrolled without a pointer (only while it scrolls:
+          the script below lifts the tab stop on wider screens, where the steps are a grid). */}
       <ol class="ap-steps" role="list" tabindex="0" aria-labelledby="ap-job-title" data-rise>
         {
           ap.job.steps.map((s, i) => (
             <li class:list={['ap-step', { 'is-you': s.you }]} data-surface={s.you ? 'light' : undefined}>
-              {showDrafts && (
-                <div class="ap-frame">
-                  <ImageSlot label={s.supply} ratio="4 / 3" />
-                </div>
-              )}
+              <div class="ap-frame">
+                <Visual
+                  name={s.visual}
+                  widths={[360, 480, 640, 800, 1000, 1200]}
+                  sizes="(min-width: 91.25rem) 26rem, (min-width: 64rem) 27vw, (min-width: 48rem) 40vw, 76vw"
+                />
+              </div>
               <div class="ap-step-copy">
+                <span class="ap-icon" aria-hidden="true">
+                  <Icon name={s.icon} />
+                </span>
                 <p class="eyebrow">
                   <span class="ap-num" aria-hidden="true">
                     {num(i)}
@@ -146,9 +137,13 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
 
     <div class="ap-decide">
       <h3 id="ap-decide-title">{ap.decide.title}</h3>
-      <ul class="ap-decide-list" role="list" aria-labelledby="ap-decide-title">
+      <ul
+        class:list={['ap-decide-list', { 'is-single': decideItems.length === 1 }]}
+        role="list"
+        aria-labelledby="ap-decide-title"
+      >
         {
-          ap.decide.items.map((d) => (
+          decideItems.map((d) => (
             <li data-rise>
               <h4>{d.title}</h4>
               <p>{'confirm' in d && d.confirm ? <span class="placeholder">{d.text}</span> : d.text}</p>
@@ -182,6 +177,18 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     </div>
   </div>
 </section>
+
+<script>
+  // The steps' strip is a tab stop only while it scrolls (phones, the CSS below). Without the script it stays one
+  // everywhere, which still works.
+  const strip = document.querySelector<HTMLElement>('.ap-steps');
+  if (strip) {
+    const scrolls = matchMedia('screen and (max-width: 47.99rem)');
+    const sync = () => (scrolls.matches ? strip.setAttribute('tabindex', '0') : strip.removeAttribute('tabindex'));
+    sync();
+    scrolls.addEventListener('change', sync);
+  }
+</script>
 
 <style>
   /* Nexova's own night, as on its cards elsewhere: navy with a blue light from the top right */
@@ -369,6 +376,19 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     }
   }
 
+  /* Forced colours paint the hairlines' fills as the page, so they draw in the text colour there (as the site's
+     .faq-icon and .burger do) */
+  @media (forced-colors: active) {
+    .ap-link::before,
+    .ap-link::after,
+    .ap-specialists::before,
+    .ap-specialists > .ap-node::after,
+    .ap-tree :is(.ap-level, .ap-specialists) > .ap-node::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
   .ap-caption {
     display: flex;
     flex-wrap: wrap;
@@ -435,16 +455,34 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     }
   }
 
+  /* Each card takes two tracks of a doubled grid, so a short last row sits centred under the full ones (five steps:
+     two, two, then one on tablets; three, then two on laptops) */
   @media (min-width: 48rem) {
     .ap-steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ap-step {
+      grid-column: span 2;
+    }
+
+    .ap-step:last-child:nth-child(odd) {
+      grid-column: 2 / span 2;
     }
   }
 
   @media (min-width: 64rem) {
     .ap-steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 1.25rem;
+    }
+
+    .ap-step:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+
+    .ap-step:nth-child(3n + 1):nth-last-child(2) {
+      grid-column: 2 / span 2;
     }
   }
 
@@ -463,6 +501,30 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     flex: 1;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  /* Who does the step, at a glance: its agent's line icon in a hairline ring (the icons of Nexova's feature tabs) */
+  .ap-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--dark-line);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.05);
+    color: var(--on-dark);
+  }
+
+  .ap-icon :global(svg) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .ap-step.is-you .ap-icon {
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .ap-num {
@@ -487,6 +549,13 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     border-top: 1px solid var(--dark-line);
     color: var(--on-dark-2);
     font-size: var(--fs-small);
+  }
+
+  /* Laptops: the foot keeps room for two lines, so the hairlines line up along each row of cards */
+  @media (min-width: 64rem) {
+    .ap-step-copy > .ap-next {
+      min-height: calc(0.875rem + 1px + 2lh);
+    }
   }
 
   .ap-next-label {
@@ -520,35 +589,17 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     border-top-color: var(--line);
   }
 
-  /* A step less round than its card */
+  /* The step's photo: 4:3, a little less round than its card, cropped round its focal point (data/visuals.ts) */
   .ap-frame {
     min-width: 0;
-  }
-
-  .ap-frame :global(.image-slot) {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: min(var(--radius-m), calc(var(--radius-l) - 0.5rem));
-    font-size: var(--fs-caption);
+    background: rgb(255 255 255 / 0.06);
   }
 
-  /* Placeholders on the dark: a faint fill and a light dashed edge */
-  .ap :global(.image-slot) {
-    border-color: var(--on-dark-3);
-    background: rgb(255 255 255 / 0.04);
-    color: var(--on-dark-2);
-  }
-
-  .ap :global(.image-slot .eyebrow) {
-    color: var(--on-dark-3);
-  }
-
-  .ap .is-you :global(.image-slot) {
-    border-color: var(--text-3);
-    background: var(--page);
-    color: var(--text-2);
-  }
-
-  .ap .is-you :global(.image-slot .eyebrow) {
-    color: var(--text-3);
+  .ap-step.is-you .ap-frame {
+    background: var(--page-alt);
   }
 
   /* ---------- Where you decide ---------- */
@@ -597,6 +648,18 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
     }
   }
 
+  /* One decision (the live site, until more are confirmed): centred under the heading, at a reading width */
+  .ap-decide-list.is-single {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 32rem);
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .ap-decide-list.is-single li {
+    justify-items: center;
+  }
+
   .ap-end {
     display: grid;
     justify-items: center;
@@ -638,7 +701,8 @@ const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURICompo
       color: #000;
     }
 
-    .ap-frame {
+    .ap-frame,
+    .ap-icon {
       display: none;
     }
 

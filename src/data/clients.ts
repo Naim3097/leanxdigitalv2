@@ -1,14 +1,34 @@
 // Client work: real work the team has done for clients, shown on /work/.
-// Source: the owner's portfolio (nexova-portfolio.vercel.app), its client pages read on 2 December 2026.
-// Only client work was taken from it: the clients, what was done for each, the live sites and the real
+// Sources: the owner's portfolio (nexova-portfolio.vercel.app), its client pages read on 2 December 2026, and the
+// owner's showroom (leanx-digital-showroom.vercel.app), read on 4 December 2026.
+// From the portfolio only client work was taken: the clients, what was done for each, the live sites and the real
 // posts. Its cover photos are stock (Unsplash) and were left out, as was everything else on that site.
 // Two clients on it, The Temenggor and Katimas, were marked "Onboarding Process" with no work yet, so they are not
 // here; add them when there is work to show.
-// The images are in src/assets/work/<client>/ (posts) and src/assets/work/logos/.
+// From the showroom came six more clients (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor, Saiboss
+// Enterprise and Ceritera), BYKI's live site and the One X site, each with the showroom's own captures of the live
+// site (src/assets/work/sites/) and the logo from the client's site. Jom Kaki Motor's and First Class Credit's
+// captures were retaken from their live sites on 4 December 2026, of their hero sections, at the owner's request (the
+// desktop at 1440 x 900, the phone at 390 x 844, both at twice the pixels). One X's were taken on 5 December 2026
+// from the address the owner gave (onex-jet.vercel.app/ms), the showroom's having shown an older version: its hero
+// as a visitor first sees it once the opening promo is closed (desktop 1440 x 900, phone 390 x 844 at twice the pixels). Its other projects are not clients: Mission X
+// (an unofficial MIHAS game), Nexova and DISCOVA (Lean X Digital's own products). The showroom states no results,
+// and none are stated here: its product figures (branch counts, prices, sizes) stay out too.
+// The images are in src/assets/work/<client>/ (posts), src/assets/work/sites/ and src/assets/work/logos/. A logo is
+// kept as a square tile, the logo on one of the client's colours, which scripts/client-marks.mjs turns into the white
+// mark the client lists use. Two tiles are not the whole logo: Saiboss's keeps its name and leaves out the trucks
+// drawn above it, which blur into a smudge at a mark's size, and Ceritera, which has sent no logo, has its name set
+// in the site's typeface until one arrives.
 //
-// A client shows on the live site once it is `draft: false`. The owner cleared every client here but Lean.x on
-// 4 December 2026. A new client starts as `draft: true` (previews only, lib/drafts.ts) until the owner confirms the
-// client is happy to appear on leanxdigital.io. More clients will follow from the owner.
+// A client shows on the live site once it is `draft: false`. The owner cleared every portfolio client but Lean.x on
+// 4 December 2026, and asked the same day for the showroom's clients to be added: they are live, but for Ceritera,
+// which waits until the owner confirms it is a client. A new client starts as `draft: true` (previews only,
+// lib/drafts.ts) until the owner confirms the client is happy to appear on leanxdigital.io. More clients will follow
+// from the owner.
+//
+// Every client also has a provisional `story`, written on 4 December 2026 from its brief, the work and its site. The
+// stories show only in previews, each under its client, until the owner confirms them: no figures, results or
+// quotes are in them, and none should be added without the client's say.
 import { showDrafts } from '../lib/drafts';
 
 export interface ClientWork {
@@ -22,7 +42,9 @@ export interface ClientWork {
   work: string[];
   /** Our services this work falls under, by service slug, so the work can link to those pages. */
   services: string[];
-  /** Websites the team built that are live today. */
+  /** Websites the team built that are live today, on the client's own address (never a preview address such as
+   * vercel.app: until a site moves to its own domain, it has no link here, and its screenshots still show). The one
+   * exception is an address the owner gives as the client's site: One X's, on 4 December 2026. */
   sites?: { label: string; url: string }[];
   /** The logo tile, in src/assets/work/logos/. */
   logo: string;
@@ -32,10 +54,17 @@ export interface ClientWork {
   tone?: string;
   /** Real pieces of the work, in the order to show them: files in src/assets/work/<slug>/. */
   samples: { file: string; alt: string }[];
+  /** Short videos the team made, each shown by a frame of it (src/assets/work/<slug>/) in a phone, linking to where it
+   * is posted. The frame is cut from the video, never drawn over. */
+  videos?: { file: string; alt: string; url: string }[];
   /** Shown only in previews until the owner confirms the client agreed to appear here. */
   draft: boolean;
   /** For the owner: what to check or supply for this client. Shown in previews only. */
   check?: string;
+  /** A provisional story for the owner to confirm, in two or three short paragraphs: where the client was, what we
+   * built and why, and what it gives them now. Written from the brief, the work and the live site only, with no
+   * figures, results or quotes. Shown in previews only, under the client's work. */
+  story?: string[];
   /** ISO date this entry last changed. */
   updated: string;
 }
@@ -47,6 +76,7 @@ const pic = (path: string) => path;
 const posts = (slug: string, alts: string[]) => alts.map((alt, i) => ({ file: `${slug}/${i + 1}.jpg`, alt }));
 
 const read = '2026-12-02';
+const showroom = '2026-12-04';
 
 export const clients: ClientWork[] = [
   {
@@ -76,6 +106,11 @@ export const clients: ClientWork[] = [
       'Tropicor Foods post: more than a supplier, a food solutions partner',
     ]),
     draft: false,
+    story: [
+      'Tropicor Foods makes seasonings, sauces and fruit ingredients for kitchens and food manufacturers. To grow in retail and food service, it needed a brand buyers recognise wherever they meet it.',
+      'We made the brand and its packaging, and built the website and product catalogue in the same look. Our team also runs its social media and Meta ads, with posts about the products and how kitchens use them.',
+      'Today a buyer meets the same Tropicor on a pack, in a post and on the website. They can browse the range before asking for a quote.',
+    ],
     updated: read,
   },
   {
@@ -106,6 +141,11 @@ export const clients: ClientWork[] = [
       'AceTeam and Netskope post: hackers evolve, so did we',
     ]),
     draft: false,
+    story: [
+      'AceTeam Networks supplies networking, security and server products to companies, from vendors such as Juniper, Infoblox, HPE and Netskope. It needed a new website, and marketing that reaches the people who buy IT infrastructure.',
+      'We built the new site at aceit.asia and work on its SEO. Our team makes the posts and marketing materials for each vendor’s products, and runs the ads on Meta, Google and LinkedIn.',
+      'AceTeam now presents every vendor in one look, from its website to its ads.',
+    ],
     updated: read,
   },
   {
@@ -126,6 +166,11 @@ export const clients: ClientWork[] = [
       'Enfrasys and Microsoft post: if Copilot only writes emails, you are missing most of it',
     ]),
     draft: false,
+    story: [
+      'Enfrasys is an IT services company that works with Microsoft tools such as Microsoft 365 Copilot. Its posts and printed materials needed one consistent look for the business buyers who read them.',
+      'We run its social media and make the content: posts on AI and Copilot at work, plus banners, newsletters and buntings.',
+      'Every piece now looks like it comes from the same company, online or in print.',
+    ],
     updated: read,
   },
   {
@@ -146,6 +191,11 @@ export const clients: ClientWork[] = [
       'Payright post: sell today, bank it tomorrow',
     ]),
     draft: false,
+    story: [
+      'Payright helps businesses take payments, through payment links and the methods Malaysians use. It needed a brand people recognise, and a voice that stays the same from post to post.',
+      'We made the brand identity, then the content in it: posts on getting set up, getting paid and selling with a payment link. Our team runs its social media.',
+      'Payright now sounds like one company in every post, with one look to match.',
+    ],
     updated: read,
   },
   {
@@ -163,6 +213,7 @@ export const clients: ClientWork[] = [
       'Content creation',
     ],
     services: ['creative-agency', 'seo', 'web-development'],
+    sites: [{ label: 'bykiofficial.com', url: 'https://www.bykiofficial.com/' }],
     logo: pic('logos/byki.png'),
     tone: '#083a2b',
     samples: posts('byki', [
@@ -174,7 +225,12 @@ export const clients: ClientWork[] = [
       'BYKI post in Bahasa Malaysia: the car diagnostic app in three steps',
     ]),
     draft: false,
-    updated: read,
+    story: [
+      'BYKI turns the data from a car’s OBD2 port into a health report any driver can read. It needed a brand, the app itself and a website to explain it.',
+      'We made the brand and built the app, the website at bykiofficial.com and the system the business runs on. The web app connects to a small reader over Bluetooth. It shows a health score, live data and trouble codes in plain words, with a WhatsApp link to book a repair. Our team also makes its posts in Bahasa Malaysia and works on its SEO.',
+      'Drivers can now check their car’s health from a phone browser, and BYKI has one look from its app to its posts.',
+    ],
+    updated: showroom,
   },
   {
     slug: 'jv-auto-lube',
@@ -196,16 +252,23 @@ export const clients: ClientWork[] = [
     draft: false,
     check:
       'The portfolio says “40+ workshop panels”. The number stays off the live page until you confirm it; then it can go back into the brief.',
+    story: [
+      'JV Auto Lube supplies gearbox lubricants and treatments, and works with partner workshops in towns across Malaysia. Each workshop needed local ads, and the brand needed every one of them to look and sound the same.',
+      'We make one set of posts and Meta ads in Bahasa Malaysia, then a version for each partner workshop that names its town. Landing pages give the ads a place to send people.',
+      'Each partner workshop now has its own local ads, in the same JV Auto Lube look as the rest.',
+    ],
     updated: '2026-12-04',
   },
   {
     slug: 'one-x-transmission',
     client: 'One X Transmission',
     industry: 'Automotive: gearbox specialist',
-    need: 'More local gearbox jobs, and proper systems to run the workshop.',
+    // Worded as what One X asked for: on the Web development page it sits under “Sites we built, live today”
+    need: 'Marketing and a website to win more local gearbox jobs, and proper systems to run the workshop.',
     work: [
       'Brand identity',
       'Website',
+      'Campaign landing page',
       'Business operations system',
       'Social media management',
       'Meta ads',
@@ -214,7 +277,8 @@ export const clients: ClientWork[] = [
       'Google Business Profile',
     ],
     services: ['creative-agency', 'paid-advertising', 'seo', 'web-development'],
-    sites: [{ label: 'specialistbmw.com', url: 'https://www.specialistbmw.com/' }],
+    // The owner gave this address as One X's website on 4 December 2026
+    sites: [{ label: 'onex-jet.vercel.app', url: 'https://onex-jet.vercel.app/ms' }],
     logo: pic('logos/one-x-transmission.png'),
     tone: '#1a1a1a',
     samples: posts('one-x-transmission', [
@@ -227,8 +291,45 @@ export const clients: ClientWork[] = [
     ]),
     draft: false,
     check:
-      'Your portfolio lists www.specialistbmw.com for One X, so it is linked. That site is branded BMW Specialist Malaysia (Alam Impian, Shah Alam, near the Jalan Kebun of One X’s posts) and does not name One X: confirm it is theirs. The other domain listed, onextransmission.com, is parked and for sale, so it is not linked.',
-    updated: read,
+      'The site links to the address you gave on 4 December 2026, onex-jet.vercel.app/ms, and its screenshots were taken there on 5 December 2026, after closing the promo that opens over it. It is a preview address: send One X’s own domain when the site moves, and the link follows. The site linked here before, www.specialistbmw.com, is branded BMW Specialist Malaysia and does not name One X, so it is no longer linked. The other domain your portfolio listed, onextransmission.com, is parked and for sale.',
+    story: [
+      'One X Transmission repairs CVT and automatic gearboxes in Shah Alam. It wanted more local gearbox jobs, and proper systems to run the workshop behind them.',
+      'We made the brand and built a website in Bahasa Malaysia and English around one idea: diagnosis first. Every repair starts from the real cause. A seasonal promotion got its own landing page, with a tie-in to BYKI’s OBD2 reader. Our team runs its social media, Meta and Google ads, SEO and Google Business Profile. We also built the system the workshop runs on.',
+      'One X now tells the same story wherever a driver finds it, from an ad or its Google listing to the website.',
+    ],
+    updated: '2026-12-05',
+  },
+  {
+    slug: 'zakat-selangor',
+    client: 'Zakat Selangor',
+    industry: 'Zakat institution',
+    need: 'Short videos for its TikTok that show a visit to its counters as friendly and easy.',
+    work: ['Short-form video', 'TikTok content'],
+    services: ['creative-agency'],
+    logo: pic('logos/zakat-selangor.png'),
+    tone: '#0b2a55',
+    samples: [],
+    videos: [
+      {
+        file: 'zakat-selangor/video-1.jpg',
+        alt: 'Zakat Selangor TikTok video in Bahasa Malaysia: a counter staff member on a Friday',
+        url: 'https://www.tiktok.com/@zakatselangor/video/7686407486701767944',
+      },
+      {
+        file: 'zakat-selangor/video-2.jpg',
+        alt: 'Zakat Selangor TikTok video in Bahasa Malaysia: staff and visitor greet each other warmly',
+        url: 'https://www.tiktok.com/@zakatselangor/video/7695696503007890695',
+      },
+    ],
+    draft: false,
+    check:
+      'Added on your word of 4 December 2026 that Zakat Selangor is a client, with the two TikTok videos you sent. The brief line is our reading of the videos: correct it if their brief was different. Each video shows as a frame cut from it, the second cut above its caption to leave out a door sticker with a number. Send more videos from their account if you want them here.',
+    story: [
+      'Lembaga Zakat Selangor collects and distributes zakat in Selangor. On TikTok it speaks to the public in short, light videos in Bahasa Malaysia.',
+      'We made short videos for its account: everyday moments at its counters, told as quick point-of-view sketches with the caption on screen. Each ends with an invitation to come by or ask.',
+      'Its counters now come across on TikTok as friendly places to bring a question about zakat.',
+    ],
+    updated: '2026-12-04',
   },
   {
     slug: 'ftech',
@@ -242,7 +343,144 @@ export const clients: ClientWork[] = [
     tone: '#2c2724',
     samples: [],
     draft: false,
+    story: [
+      'FTECH Lightings designs lighting for industrial and commercial spaces. It needed a website that presents its lighting solutions properly.',
+      'We built ftechlighting.com as an editorial site: full-width photos, its services from concept to commissioning, and a project portfolio its team updates itself.',
+      'FTECH can now send a buyer one link that shows what it does and the projects behind it.',
+    ],
     updated: read,
+  },
+  {
+    slug: 'mna-dynamic-torque',
+    client: 'MNA Dynamic Torque',
+    industry: 'Automotive: CVT specialist',
+    need: 'A way to show customers what happens inside a CVT gearbox, and what goes wrong.',
+    work: ['3D CVT simulator', 'Diagnostic tool'],
+    services: ['web-development'],
+    sites: [{ label: 'mnadynamictorque.my', url: 'https://www.mnadynamictorque.my/sim.html' }],
+    logo: pic('logos/mna-dynamic-torque.png'),
+    tone: '#0c2633',
+    samples: [],
+    draft: false,
+    check:
+      'The link opens the simulator on MNA’s own site (mnadynamictorque.my/sim.html), as your showroom does. Tell us if we built the rest of their site too, so it can join what we delivered.',
+    story: [
+      'MNA Dynamic Torque repairs and rebuilds CVT gearboxes. The belt and pulleys inside a CVT are hard to picture. MNA wanted to show customers what goes on inside, and what goes wrong.',
+      'We built SXAN, a 3D simulator of a steel-belt CVT that runs in the browser. A customer can shift gears, press the throttle and watch the pulleys turn, with live readings beside the model. They can add a known fault, then take the gearbox apart, cut it open or see it as a wireframe.',
+      'MNA can now show a customer the inside of a gearbox on a screen, before any repair starts.',
+    ],
+    updated: showroom,
+  },
+  {
+    slug: 'bina-plus',
+    client: 'BINA+',
+    industry: 'Home design and build',
+    need: 'A bilingual website that shows its homes and brings in quote requests.',
+    work: [
+      'Website in English and Bahasa Malaysia',
+      'Project catalogue',
+      'Quote requests',
+      'Content management system',
+    ],
+    services: ['web-development'],
+    sites: [{ label: 'binaplusdesign.my', url: 'https://www.binaplusdesign.my/' }],
+    logo: pic('logos/bina-plus.png'),
+    tone: '#2e1712',
+    samples: [],
+    draft: false,
+    story: [
+      'BINA+ is a design-and-build studio in Shah Alam. It plans, designs and builds homes in the Klang Valley, and needed a website in English and Bahasa Malaysia that brings in quote requests.',
+      'We built binaplusdesign.my in both languages, with its packages, a catalogue of projects, financing options and a form to request a quote. Its team edits all of it in a content management system, so new projects go up without waiting for us.',
+      'A family can now see BINA+’s homes, packages and financing in their own language, and ask for a quote on the same page.',
+    ],
+    updated: showroom,
+  },
+  {
+    slug: 'first-class-credit',
+    client: 'First Class Credit',
+    industry: 'Hire purchase financing',
+    need: 'A bilingual site that sets out its financing plainly and takes applications online.',
+    work: ['Website in English and Bahasa Malaysia', 'Online application form', 'Content management system'],
+    services: ['web-development'],
+    sites: [{ label: 'firstclasscredit.com.my', url: 'https://firstclasscredit.com.my/' }],
+    logo: pic('logos/first-class-credit.png'),
+    tone: '#12224a',
+    samples: [],
+    draft: false,
+    check:
+      'Your showroom calls First Class Credit a licensed financier. That is their claim to make, so it is not repeated here.',
+    story: [
+      'First Class Credit offers hire purchase financing for motorcycles and smartphones. It wanted its rates, margins and fees set out in the open, in English and Bahasa Malaysia, with a simple way to apply.',
+      'We built a site in both languages that lays out the rates and fees for each plan. A short application form, in steps, collects what’s needed for a pre-approval. Its team manages the content in a content management system.',
+      'Applicants can now see what financing costs before they apply, then apply from their phone.',
+    ],
+    updated: showroom,
+  },
+  {
+    slug: 'jom-kaki-motor',
+    client: 'Jom Kaki Motor',
+    industry: 'Automotive: motorcycle dealer',
+    need: 'One place online for its bikes, gear and parts, with every enquiry going to WhatsApp.',
+    work: [
+      'Website',
+      'Product catalogue',
+      'Sell and trade-in pages',
+      'Road tax and insurance renewal',
+      'WhatsApp enquiries',
+    ],
+    services: ['web-development'],
+    logo: pic('logos/jom-kaki-motor.png'),
+    tone: '#36170b',
+    samples: [],
+    draft: false,
+    check:
+      'The site we built, JomKaki Rider, is live only on a preview address (jom-kaki-motor-new.vercel.app). Nothing links to it until it moves to its own domain: send it when it does. Your showroom says five branches and the site names four places, so no number is used. Their site and logo say JomKaki Rider: tell us if they would rather be listed under that name.',
+    story: [
+      'Jom Kaki Motor is a motorcycle dealer with branches in Kuching, Bintulu, Kuala Lumpur and Selangor. It sells new bikes, riding gear and genuine parts, and buys and trades in used bikes too.',
+      'We built JomKaki Rider, its online catalogue of bikes, gear and parts, with prices and financing set out for each. Pages for selling a bike, trading one in and renewing road tax sit alongside. Every page leads to a WhatsApp chat with the sales team.',
+      'A buyer can now browse the range and the financing on a phone, then ask about a bike in one message.',
+    ],
+    updated: showroom,
+  },
+  {
+    slug: 'saiboss-enterprise',
+    client: 'Saiboss Enterprise',
+    industry: 'Waste bin rental',
+    need: 'A site that gives the price of a bin up front and takes bookings on WhatsApp.',
+    work: ['Website in Bahasa Malaysia', 'Instant price checker', 'WhatsApp booking'],
+    services: ['web-development'],
+    logo: pic('logos/saiboss-enterprise.png'),
+    tone: '#16181d',
+    samples: [],
+    draft: false,
+    check:
+      'The site we built (Tong Roro) is live only on a preview address (tongrorobin.vercel.app). Nothing links to it until it moves to its own domain: send it when it does. Its mark in the client lists is the SAIBOSS name alone: the trucks in their logo blur at that size.',
+    story: [
+      'Saiboss Enterprise rents out roll-on roll-off bins in the Klang Valley: it brings the bin, the customer fills it, and Saiboss takes it away. It wanted a site that gives the price up front and takes bookings on WhatsApp.',
+      'We built its Tong Roro site in Bahasa Malaysia. A customer picks a bin size, their area and how long they need it, sees the price at once, then books over WhatsApp.',
+      'Customers can now check the price for their bin on a phone and book it in the same visit.',
+    ],
+    updated: showroom,
+  },
+  {
+    slug: 'ceritera',
+    client: 'Ceritera',
+    industry: 'Retail: books',
+    need: 'An online store for Malay books that people explore like a place.',
+    work: ['3D online store', 'Online checkout (FPX, cards and DuitNow)'],
+    services: ['web-development'],
+    logo: pic('logos/ceritera.png'),
+    tone: '#172033',
+    samples: [],
+    draft: true,
+    check:
+      'Ceritera stays a draft until you confirm it is a real client and not a concept. ceritera.io did not answer on 4 December 2026, and the build is live only on a preview address (bukku-beige.vercel.app), so nothing links to it. It has no logo yet: its name is set in type in the client lists until you send one.',
+    story: [
+      'Ceritera sells Malay books online. It wanted a store that feels like a place to explore.',
+      'We built it as a 3D world in the browser, grown from an open book. Readers walk from one district to the next, pick a book off the shelf and open it. The checkout takes FPX, cards and DuitNow.',
+      'Ceritera has a bookshop people can wander through on a screen, with the checkout built in.',
+    ],
+    updated: showroom,
   },
   {
     slug: 'kalima',
@@ -256,6 +494,10 @@ export const clients: ClientWork[] = [
     samples: [],
     draft: false,
     check: 'The portfolio has no real images for Kalima (its photo is stock). Supply ad samples to show here.',
+    story: [
+      'Kalima is a corporate and retail business. It came to us to plan its ad budgets around return on ad spend: what each ringgit of advertising brings back.',
+      'Our team manages its ads and sets each budget by that measure.',
+    ],
     updated: read,
   },
   {
@@ -270,6 +512,11 @@ export const clients: ClientWork[] = [
     samples: [],
     draft: false,
     check: 'The portfolio shows only stock photos for Buana Kita. Supply real posts to show here.',
+    story: [
+      'Buana Kita runs a glamping site that also hosts events. It wanted social content that shows the campsite at its best and brings bookings straight to it.',
+      'We run its social media and make the content, with posts built around the stays, the setting and its events.',
+      'People can now see what a stay at Buana Kita looks like before they ask about dates.',
+    ],
     updated: read,
   },
   {
@@ -292,6 +539,10 @@ export const clients: ClientWork[] = [
     draft: true,
     check:
       'Lean.x is a sister company. Its other posts promote Nexova, one with an old free offer, so only these two are shown. Decide whether Lean.x appears as a client at all.',
+    story: [
+      'Lean.x is a payments company, and a sister company of Lean X Digital. While it built its payments product, it needed people to hear about it and sign up.',
+      'We made its content and ran its social media, SEO, and Meta and Google ads. Our team also worked on the product itself.',
+    ],
     updated: read,
   },
 ];

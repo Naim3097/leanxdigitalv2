@@ -18,6 +18,8 @@ interface Props {
   intro?: boolean;
   /** A photo across the whole opening, darkened under the words (data/visuals.ts). */
   bg?: VisualKey;
+  /** The opening is in the page's first screen (Products), so its photo loads first, not when scrolled near. */
+  bgPriority?: boolean;
   /** Eyebrow above the name in the opening. */
   eyebrow?: string;
   titleId?: string;
@@ -34,6 +36,7 @@ const nexova = products[0];
 const {
   intro = true,
   bg,
+  bgPriority = false,
   eyebrow = `Product · ${nexova.category}`,
   titleId = 'nexova-title',
   siteLabel = nexova.website ? `Build on ${nexova.website.label}` : undefined,
@@ -90,6 +93,8 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
               widths={[640, 960, 1280, 1600, 1920, 2400]}
               sizes="(max-width: 47.99rem) 220vw, (max-width: 63.99rem) 130vw, 100vw"
               quality={40}
+              loading={bgPriority ? 'eager' : 'lazy'}
+              fetchpriority={bgPriority ? 'high' : undefined}
             />
           </div>
         )}
@@ -220,6 +225,13 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         }
       </div>
     </div>
+    {/* If the tabs never start (the site script failed to load or stopped early), the held-back photos show, as
+        they do without JavaScript. Module scripts run before the load event, so this only acts when they failed. */}
+    <script is:inline>
+      addEventListener('load', () => {
+        for (const s of document.querySelectorAll('.stage[data-tabs]:not(.tabs-ready)')) s.classList.add('tabs-off');
+      });
+    </script>
     {
       rest.length > 0 && (
         <div class="container rest">
@@ -576,6 +588,13 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     content-visibility: hidden;
   }
 
+  /* So do the later panels' photos before the tabs script runs (the html's .js class says it will), so they never
+     load with the page only to be hidden. Without JavaScript every panel shows, photos and all, and so it does if
+     the script never sets up the tabs (.tabs-off, from the inline script after the stage). */
+  :global(.js) .stage:not(.tabs-ready):not(.tabs-off) .tab-panel + .tab-panel .tab-visual {
+    content-visibility: hidden;
+  }
+
   .rest {
     display: grid;
     gap: 1rem;
@@ -718,6 +737,14 @@ const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   }
 
   @media (forced-colors: active) {
+    /* High-contrast themes keep the opening's night photo, so the marks and label icons on it stay white, as its
+       logo does (a light theme would turn them black on the night) */
+    .has-bg .works-mark,
+    .has-bg :global(.label-icon) {
+      forced-color-adjust: none;
+      color: #fff !important;
+    }
+
     .tablist button {
       border: 1px solid ButtonText;
     }

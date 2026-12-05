@@ -281,27 +281,38 @@ what it shows, its focal point and, for a stand-in, where it came from), and `Vi
 WebP in the widths the spot needs, lazy-loaded. Real client work (posts, live-site screenshots) is not a stand-in:
 it lives in `src/assets/work/` with its client in `src/data/clients.ts` and shows only once the client is cleared.
 
-- **Nexova's demo store.** Real captures of demo.nexova.my (4 December 2026) hold three spots since that day: the
-  dashboard in Nexova's page head, the product list synced from Shopee in the Smart inventory tab, and the demo
-  store's own website on the E-commerce CMS card. `demo: true` in `visuals.ts` makes `Visual.astro` mark each one
-  "Nexova demo store" (`.demo-tag`, over the frame's top left, or its bottom left in the tabs, where a screen keeps
-  its title). Only store tools that exist today: never Autopilot or the work it will do (content, Meta ads, SEO),
-  never the menu (it still says Autopilot is coming soon), the sales tiles, Orders or Analytics. Captures are cut,
-  never painted over or redrawn. Dewi Botanica is the demo's made-up brand, never shown as a client.
-- **Nexova Autopilot (previews only).** Its section on Nexova's page (`NexovaAutopilot.astro`, words in
-  `src/data/autopilot.ts`), its questions, the service pages' agent cards and the home's lines stay drafts until the
-  owner approves them. Every Autopilot visual is a dashed `ImageSlot` naming the real material to send, and the
-  Auto content, Auto Meta ads and Auto SEO tabs show the same frames in previews: no capture, mock-up or stand-in
-  of Autopilot's work, by the owner's rule. The team diagram is words and hairlines only, so it can never be taken
-  for Nexova's interface. The one approval stated as fact is the platform's own: the seller approves every ad spend.
+- **The owner's own images.** Since 4 December 2026 the home page's Two ways cards (Nexo by a planet's edge for
+  Nexova, in its own spot `two-ways-nexova` so the Nexova cards elsewhere keep theirs; the team as astronauts in the
+  space-station lounge, its sky trimmed so the four sit above the card's fade) and the four path cards (in their 4:3
+  frames, centred) are the owner's own images (`standIn: false`, `source`). They are used as supplied: no crop beyond
+  the frame, nothing painted over.
+- **Head photos.** The Nexova, Services and Work heads each have a stock photo that fits the page and blends into
+  what follows (the owner's choice, 4 December 2026, over drawn elements): Nexova, the Earth's edge from near space
+  behind nexova.my; Services, a bright empty studio office; Work, a gallery. See "Page heads".
+- **No demo captures.** By the owner's brief of 4 December 2026, every photo is the one it was before the Nexova
+  demo was shared, and the E-commerce CMS card keeps its photo. Nexova's page head shows nexova.my itself
+  (`src/assets/nexova/`, captured from the public site on 4 December 2026: the home page in a dark browser frame,
+  its phone view over the corner). Captures are cut, never painted over or redrawn.
+- **Nexova Autopilot (live since 4 December 2026).** Its section on Nexova's page (`NexovaAutopilot.astro`, words in
+  `src/data/autopilot.ts`), its questions, the service pages' agent cards and the home's lines are live, by the
+  owner's word that the feature is ready. No capture, mock-up or sketch of Autopilot's work, by the owner's rule.
+  Each step card opens on a stock photo of the batik example in a rounded 4:3 frame (the owner's request of 5
+  December 2026: batik cloths on a rack, a planner, a maker photographing her work, hands typing, a hand tapping a
+  phone), scenes of the seller's side only, never a screen of Autopilot or Nexova and no one who could be taken for an
+  AI agent; then its agent's line icon (the icon of the Nexova feature whose work it does: chat, megaphone, content,
+  search; the seller's step a check on ink). Real material from one Autopilot run can replace the photos. The agent
+  cards on the service pages keep their feature tab's stock photo live, the dashed frame in previews. The team diagram is words and hairlines only, so it can never be taken for Nexova's interface.
+  The one approval stated as fact is the platform's own: the seller approves every ad spend. What the owner has not
+  confirmed (which plans include it, how articles are approved) shows in previews only. On laptops the five step
+  cards sit three then two, the short row centred; on tablets two, two, one; on phones a strip that swipes.
 
 - **Stand-ins.** Today every photo is a free stock photo (Unsplash licence) marked `standIn: true`. They hold
   the look until the brand's own photos, captures and work exist (the brand asset checklist says what each
   becomes). They are decorative and never proof. Choose them so they never mislead or repeat: no legible
   performance figures (they would read as results), no stock people where the words say "team" (About's head shows
   no photo rather than show strangers; the one exception, by the owner's choice on 4 December 2026,
-  is the home page's Two ways team card: its two colleagues at a laptop stay until the team's own photo, PH-01,
-  replaces them), screens in English or Malay, no photo standing in for two
+  was the home page's Two ways team card, which now shows the owner's own image of the team), screens in English
+  or Malay, no photo standing in for two
   different things (a service's card and its page head share one photo on purpose), each deliverable shown as the
   finished thing rather than the making of it, and neighbouring cards that do not look alike at card size (the
   home page's What we make cards run the web pieces as laptop, phone, tablet, phone, laptop for that reason).
@@ -333,18 +344,23 @@ it lives in `src/assets/work/` with its client in `src/data/clients.ts` and show
   800 KB on a 3x phone.
 - **Clients.** The client loop (`ClientLoop.astro`) shows only clients set `draft: false` in
   `src/data/clients.ts`, and only while at least four are cleared; with fewer, the home page shows the industries.
-  The owner cleared ten on 4 December 2026: every client but Lean.x (a sister company, in previews only).
+  Sixteen are live (4 December 2026); Lean.x (a sister company) and Ceritera stay in previews only.
   Previews show every client. Their logos drift as white marks in a slow loop with faded edges, the language of
   the Nexova "Works with" strip; pointing at one, tapping it or reaching it with the keyboard shows the name and
   industry and holds the loop (with the keyboard it stands still as a centred block, so the focused logo stays in
-  view). A tap or click holds it without leaving a focus ring; Escape (wherever focus is), or the keyboard moving
+  view; still, with reduced motion and in print too, its rows are evened out like the work page's index, so no logo
+  stands alone on the last row, and on phones each name and industry wraps within its column, never past the
+  screen's edge). A tap or click holds it without leaving a focus ring; Escape (wherever focus is), or the keyboard moving
   on out of the band, lets a held logo go. Marks are sized by area, so wordmarks and monograms weigh the same.
   Printed, the marks are black on white.
 - **Client marks.** `npm run client-marks` makes a flat white mark in `src/assets/work/marks/` from each supplied
   logo tile in `src/assets/work/logos/` (the logo is found as what stands apart from the tile's colour). A logo
   drawn in light greys and a colour on a dark tile is listed in `FLAT` in the script: what is lighter than the
   tile turns white and the coloured fills are cut out (JV Auto Lube). A small line of words under a name, too
-  small to read at a mark's size, is left off (`NO_TAGLINE`: Buana Kita, FTECH Lightings). Run it after adding a client; a client
+  small to read at a mark's size, is left off (`NO_TAGLINE`: Buana Kita, FTECH Lightings, MNA Dynamic Torque, Saiboss Enterprise). Zakat Selangor's
+  mark is made by hand: its emblem's calligraphy cut out of the white star, without Majlis Agama Islam Selangor. Saiboss's
+  tile keeps the SAIBOSS name without the trucks above it; Ceritera, with no logo yet, has its name set in the site's
+  typeface as its tile. Run it after adding a client; a client
   without a mark shows its tile. When a client sends its own one-colour logo,
   save it in `marks/` under the same name and do not run the script over it.
 - **The footer** is one dark block with rounded top corners: the invitation ("Tell us what you sell and what
@@ -365,7 +381,18 @@ it lives in `src/assets/work/` with its client in `src/data/clients.ts` and show
 ## Page heads
 
 Inner pages open on the page colour, centred: breadcrumbs, a label only when it adds a fact, the H1 and the
-lede, and the buttons. No colour blobs or gradients behind them. A page whose subject is visual adds one wide
+lede, and the buttons. No colour blobs or drawn figures behind them. Three heads have a stock photo behind them,
+by the owner's choice of 4 December 2026 (the heads felt too plain, and drawn elements were not to the owner's
+liking): each fits its page and blends into what follows, and no word sits on a busy part of it. Services and Work
+use `HeadBackdrop.astro`: the photo fills the head under a veil of the page colour, lightest behind the words, and
+fades to the page colour at the head's foot, so the next section starts on the page with no edge (Services: a
+bright empty studio office, its windows behind the words, drawn from its top and at least 68 rem tall from tablets
+up so the near desk's chairs sit below the words, and its veil fuller round the breadcrumbs, where a window's
+frame sits on phones; Work: a gallery, fading out before its wall of posts). Nexova's head is its night:
+deep navy, the white logo (the top bar turns white over it), and below the words nexova.my in a browser with its
+phone view, on a photo of the Earth's edge from near space whose band of atmosphere lines up with the browser's
+top edge, fading into the navy above and below. All three are gone in print and with forced colours; with more
+contrast asked for, the veil becomes almost opaque (Nexova's photo goes). A page whose subject is visual adds one wide
 photo under its heading (`HeadPhoto.astro`; About shows none for now: the team's own photo can go there once it
 exists, if the owner agrees;
 a case study adds the client's own screenshot once it is shared, and none before, since a stock photo there would
@@ -377,7 +404,10 @@ sellers point to Nexova instead). On phones the service heads set that
 second one as a text link under the WhatsApp button. The service cards on the home page and /services/ use the
 same words on the button that opens each service page, with the service's name added for screen readers. Contact
 opens on the WhatsApp card; on phones shorter than about 800 px its photo band gets shorter (7.5 rem at least), so
-the number loads clear of the nav pill.
+the number loads clear of the nav pill. On phones on their side, too short for a head's buttons above the nav pill,
+a head with buttons starts higher and sets its lines closer, and reaches just past the foot of the screen: its
+words load in the first screen, clear of the pill down to 360 px tall, and its buttons just below it, never under
+the pill, as the service heads do. The 404's head is short enough to keep its three buttons in the first screen.
 
 ## Service pages
 
@@ -386,7 +416,8 @@ with the title, the definition and the buttons over a scrim, so the card a visit
 phones the card is as tall as the screen allows above the nav pill (at most 40 rem), its photo is a band across
 the top that fades into the dark where the words begin, and "See what we deliver" is a text link under the
 WhatsApp button; short phones set the card a little tighter, and on phones on their side its buttons start just
-below the first screen.
+below the first screen. On tablets and laptops the card is as tall as the screen allows with its buttons clear of
+the nav pill (at most 46 rem), so a short window (1024 x 768, 1280 x 720) never loads with a button under it.
 Then "Who it's for" as a statement on the page colour, then the service's own story (`src/components/services/`):
 what it delivers, shown with real client work where a client is cleared (posts, ads, live-site screenshots) and
 with stand-in photos and drawn mock screens where not, each item of the service's `includes` beside the thing that
@@ -416,8 +447,10 @@ parts every service shares, in one style: how it works, prices (the shared price
 ## The work page
 
 - The head: the same centred page head as every inner page (label with the client count, H1, lede, WhatsApp us
-  and "See the work"), then one wide rounded frame in the container, like a page head photo, holding a wall of
-  real client posts in six columns (three on phones) that drift a little as the head scrolls away. The wall leaves
+  and "See the work"), on a stock photo of a gallery (framed works on white walls under a skylight, `HeadBackdrop.astro`,
+  `work-head`) softened behind the words and fading out before the wall's foot; then one wide rounded frame in the
+  container, like a page head photo, holding a wall of real client posts in six columns (three on phones) that drift
+  a little as the head scrolls away, with a soft shadow under it. The wall leaves
   out posts that print a phone number (JV Auto Lube, One X Transmission) and Lean.x until it is confirmed as a
   client; all three keep their chapters below (Lean.x's in previews only). A section's gap of page colour
   separates the wall from the dark client band, so the two dark blocks never press together.
@@ -429,16 +462,20 @@ parts every service shares, in one style: how it works, prices (the shared price
   the left (sticky on laptops) the number, the name, the industry, the brief and what we delivered, the services
   it falls under and the live site; on the right the work on a panel in the client's own tone (`tone` in
   `clients.ts`, always a dark one, marked `data-surface="dark"` like the head's wall, so the nav pill turns light
-  over it): the live site in a browser with the phone view over its corner, and the posts, the first one
-  large. Every post opens full size in a viewer (arrows step through that client's posts, and the caption is read
+  over it): the live site in a browser with the phone view over its corner (a site still on a preview address and
+  without a link shows the client's name in the browser bar), any short videos as frames cut from them in phones
+  side by side, each a link to the video where it is posted (`videos` in `clients.ts`: a round play mark, Watch on
+  TikTok under it, the frame starting under the phone's status bar), and the posts, the first one large. Every post opens full size in a viewer (arrows step through that client's posts, and the caption is read
   out at each step), the post, its arrows and caption grouped in the middle of the screen; on phones held
   sideways the arrows sit either side of the post; the page holds still behind it and focus returns to the post when it closes. A filter choice
   is announced to screen readers. On phones the posts are a strip you swipe.
 - Clients with nothing to show yet are listed once, after the chapters, each keeping its anchor (`/work/#kalima`)
   as the chapters do. Case studies follow when there are any.
-- Live since 4 December 2026, when the owner cleared every client but Lean.x (a sister company, still a draft until
-  the owner decides). A client's `check` note shows only in previews: under its chapter, or beside its name in the
-  list after the chapters.
+- Live since 4 December 2026, when the owner cleared every portfolio client but Lean.x (a sister company, still a draft
+  until the owner decides), added five clients from the showroom (Ceritera waits as a draft until the owner confirms
+  it is a client) and Zakat Selangor with two of its TikTok videos: sixteen live, eighteen in previews. A client's
+  `check` note and its provisional `story` show only in previews: under its chapter, or beside its name in the list
+  after the chapters.
 
 ## Platform marks
 

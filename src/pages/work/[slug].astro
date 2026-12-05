@@ -89,8 +89,8 @@ const schema = [
         <div class="narrow draft-wrap case-draft">
           <DraftNote label="Draft case study: placeholders only">
             <p>
-              Nothing on this page is real yet. Every bracketed line needs a checkable fact from you, and the client’s
-              written permission, before it goes live. Still needed:
+              Nothing on this page is confirmed yet, and no figure on it is real. Every bracketed line needs a
+              checkable fact from you, and the client’s written permission, before it goes live. Still needed:
             </p>
             {c.todo && (
               <ul>
@@ -115,7 +115,7 @@ const schema = [
         <section class="section section-s results" aria-labelledby="results-title">
           <div class="container">
             <Label as="h2" id="results-title" icon="chart">
-              Results
+              {c.draft ? 'Results: placeholders until the real figures arrive' : 'Results'}
             </Label>
             <dl class="stats">
               {c.results.map(([label, value]) => {

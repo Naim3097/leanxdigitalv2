@@ -37,7 +37,8 @@ const crm = include('CRM systems');
 const booking = include('Booking and lead capture');
 const apps = include('Apps');
 
-// Sites we built that are live today, with screenshots of their home page at desktop and phone size
+// Sites we built that are live today, with screenshots of each at desktop and phone size (most show the home page;
+// MNA Dynamic Torque's shows the simulator its link opens)
 const sites = visibleClients.flatMap((c) => {
   const live = c.sites?.[0];
   const desktop = `sites/${c.slug}-desktop.jpg`;
@@ -168,7 +169,7 @@ const events: [string, string][] = [
               <BrowserFrame url={c.live.label} class="web-browser">
                 <Picture
                   src={c.desktop}
-                  alt={`The ${c.live.label} home page in a desktop browser`}
+                  alt={`The ${c.live.label} site in a desktop browser`}
                   formats={['avif', 'webp']}
                   widths={[360, 480, 640, 800, 1080, 1440]}
                   sizes={shotSizes(i === 0)}
@@ -182,7 +183,7 @@ const events: [string, string][] = [
                 <PhoneFrame statusBar>
                   <Picture
                     src={c.phone}
-                    alt={`The ${c.live.label} home page on a phone`}
+                    alt={`The ${c.live.label} site on a phone`}
                     formats={['avif', 'webp']}
                     widths={[120, 180, 240, 360, 480]}
                     sizes={phoneSizes(i === 0)}
@@ -214,7 +215,7 @@ const events: [string, string][] = [
           <DraftNote label="Draft: client sites">
             <p>
               These are the clients in src/data/clients.ts with this service and a live site, shown with screenshots
-              from src/assets/work/sites/ (taken 3 December 2026), and live since you cleared them on 4 December 2026.
+              from src/assets/work/sites/ (taken on 3 and 4 December 2026), and live since you cleared them on 4 December 2026.
               A new client appears once you set draft: false for it; read its note on the{' '}
               <a href="/work/">work page</a> first. Check now and then that each screenshot still shows the site as it
               is today.
@@ -728,17 +729,32 @@ const events: [string, string][] = [
   }
 
   @media (min-width: 64rem) {
+    /* Each site takes two tracks of a doubled grid, so a short last row sits centred under the full ones */
     .web-sites {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: clamp(3.5rem, 2rem + 3vw, 6rem) clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
       margin-inline: 0;
       padding: 0;
       overflow: visible;
     }
 
+    .web-site {
+      grid-column: span 2;
+    }
+
     .web-site.is-featured {
       grid-column: 1 / -1;
+    }
+
+    /* One site left over: in the middle, at the middle column's step. Two left over: centred as a pair. */
+    .web-site:not(.is-featured):last-child:nth-child(3n + 2) {
+      grid-column: 3 / span 2;
+      margin-top: 3.5rem;
+    }
+
+    .web-site:not(.is-featured):nth-child(3n + 2):nth-last-child(2) {
+      grid-column: 2 / span 2;
     }
 
     .is-featured figure {

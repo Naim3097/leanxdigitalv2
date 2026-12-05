@@ -9,6 +9,7 @@ import Icon from '../../components/Icon.astro';
 import ClientLoop from '../../components/ClientLoop.astro';
 import BrowserFrame from '../../components/mock/BrowserFrame.astro';
 import PhoneFrame from '../../components/mock/PhoneFrame.astro';
+import HeadBackdrop from '../../components/HeadBackdrop.astro';
 import { pageTitle, whatsappFor } from '../../data/site';
 import { visibleCaseStudies, liveCaseStudies } from '../../data/work';
 import { visibleClients, liveClients, type ClientWork } from '../../data/clients';
@@ -53,7 +54,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 const chapters = await Promise.all(
   visibleClients
-    .filter((c) => c.samples.length > 0 || site(c))
+    .filter((c) => c.samples.length > 0 || (c.videos?.length ?? 0) > 0 || site(c))
     .map(async (c) => ({
       c,
       site: site(c),
@@ -65,6 +66,8 @@ const chapters = await Promise.all(
           return { ...s, img, full: full.src };
         }),
       ),
+      // Videos: a frame of each, linking to where it is posted
+      videos: (c.videos ?? []).map((v) => ({ ...v, img: workImage(v.file) })),
     })),
 );
 const others = visibleClients.filter((c) => !chapters.some((ch) => ch.c.slug === c.slug));
@@ -112,6 +115,7 @@ const schema = [
 
 <Base title={title} description={description} schema={schema} noindex={!live}>
   <header class="page-head work-head">
+    <HeadBackdrop name="work-head" class="work-backdrop" />
     <div class="container">
       <Breadcrumbs items={crumbs} />
       <Label icon="briefcase">{clientCount}</Label>
@@ -163,11 +167,15 @@ const schema = [
       <div class="container work-note">
         <DraftNote label="Draft: a client not yet cleared">
           <p>
-            These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026),
-            and the site pictures are screenshots of each client's live site, taken on 3 December 2026. Only client
-            work was taken: the portfolio's stock photos and everything else were left out. Every client here has
-            been on the live site since you cleared them on 4 December 2026, except {listOf(draftClientNames)}:
-            previews only. Before a client goes live:
+            These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026)
+            and your showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026). The site pictures are
+            screenshots of each client's site: taken on 3 December 2026 for Tropicor Foods, AceTeam and FTECH,
+            retaken from their hero sections on 4 December 2026 for Jom Kaki Motor and First Class Credit, at your
+            request, taken on 5 December 2026 for One X Transmission from the address you gave, and the showroom's own
+            captures for the rest. Only client work was taken: stock photos and everything else
+            were left out. Every client here is on the live site, as you cleared the portfolio's clients and asked for
+            the showroom's on 4 December 2026, except {listOf(draftClientNames)}: previews only. Before a client goes
+            live:
           </p>
           <ul>
             <li>
@@ -176,6 +184,10 @@ const schema = [
             </li>
             <li>Check the screenshot of their site still shows our work as it is today</li>
             <li>Read the note under each client that has one</li>
+            <li>
+              Read each client's provisional story, under its work, and correct what is not right: the stories stay
+              off the live site until you confirm them
+            </li>
             <li>Send more client work when it is ready: it goes into the same list</li>
           </ul>
         </DraftNote>
@@ -222,7 +234,7 @@ const schema = [
         </div>
 
         <div class="chapters">
-          {chapters.map(({ c, site, posts }, i) => (
+          {chapters.map(({ c, site, posts, videos }, i) => (
             <article
               class="chapter"
               id={c.slug}
@@ -283,10 +295,11 @@ const schema = [
                 <div class="chapter-media" data-surface="dark">
                   {site && (
                     <div class="device-pair">
-                      <BrowserFrame url={c.sites?.[0] ? domain(c.sites[0].url) : ''} class="pair-browser" dark>
+                      {/* The live address, or the client's name for a site still on a preview address */}
+                      <BrowserFrame url={c.sites?.[0] ? domain(c.sites[0].url) : c.client} class="pair-browser" dark>
                         <Picture
                           src={site.desktop}
-                          alt={`The ${c.client} website we built, on a laptop screen`}
+                          alt={`The ${c.client} website we built, in a browser`}
                           formats={['avif', 'webp']}
                           widths={[480, 720, 960, 1280, 1440]}
                           sizes="(min-width: 64rem) 46rem, 90vw"
@@ -311,6 +324,32 @@ const schema = [
                       )}
                     </div>
                   )}
+                  {videos.length > 0 && (
+                    <ul class="videos" aria-label={`Videos for ${c.client}`}>
+                      {videos.map((v) => (
+                        <li>
+                          <a class="video-open" href={v.url} rel="noopener" aria-label={`Watch on TikTok: ${v.alt}`}>
+                            <PhoneFrame screen="dark" statusBar style="--w: clamp(9rem, 6rem + 9vw, 13rem)">
+                              <Picture
+                                src={v.img}
+                                alt={v.alt}
+                                formats={['avif', 'webp']}
+                                widths={[240, 360, 480, 640]}
+                                sizes="(min-width: 64rem) 13rem, 40vw"
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                              />
+                            </PhoneFrame>
+                            <span class="video-play" aria-hidden="true">
+                              <Icon name="play" />
+                            </span>
+                            <span class="video-label" aria-hidden="true">Watch on TikTok</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {posts.length > 0 && (
                     <ul class:list={['posts', `posts-${Math.min(posts.length, 6)}`]} aria-label={`Posts for ${c.client}`}>
                       {posts.map((p, j) => (
@@ -327,7 +366,7 @@ const schema = [
                               src={p.img}
                               alt={p.alt}
                               formats={['avif', 'webp']}
-                              widths={[240, 360, 480, 720, 960]}
+                              widths={[240, 360, 480, 560, 760, 960]}
                               sizes={postSizes(j === 0, posts.length)}
                               loading="lazy"
                               decoding="async"
@@ -340,6 +379,15 @@ const schema = [
                   )}
                 </div>
               </div>
+              {showDrafts && c.story && c.story.length > 0 && (
+                <div class="container chapter-story">
+                  <DraftNote label="Provisional story: for you to confirm">
+                    {c.story.map((p) => (
+                      <p>{p}</p>
+                    ))}
+                  </DraftNote>
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -360,6 +408,15 @@ const schema = [
                     <span class="also-check">
                       {c.draft ? 'Draft note' : 'Live, still to check'}: {c.check}
                     </span>
+                  )}
+                  {showDrafts && c.story && c.story.length > 0 && (
+                    <div class="also-story">
+                      <DraftNote label="Provisional story: for you to confirm">
+                        {c.story.map((p) => (
+                          <p>{p}</p>
+                        ))}
+                      </DraftNote>
+                    </div>
                   )}
                 </li>
               ))}
@@ -584,6 +641,52 @@ const schema = [
 
     .wall-col:nth-child(n + 4) {
       display: grid;
+    }
+  }
+
+  /* ---------- The head: a gallery, then the wall of work ----------
+     A stock photo of a gallery (framed works on white walls under a skylight) behind the words (HeadBackdrop.astro),
+     fading out before the wall's foot, so the wall of real posts reads as the work on show. A soft shadow under the
+     frame lifts it off the page. Every word keeps 4.5:1 or better on what is behind it; nothing of it prints. */
+  .work-head {
+    /* Browsers without clip (none of them runs the wall's drift) hide what spills over instead */
+    overflow: hidden;
+  }
+
+  /* clip, not hidden: no scroll box, so the wall's drift keeps the page as its scroller */
+  @supports (overflow: clip) {
+    .work-head {
+      overflow: clip;
+    }
+  }
+
+  /* The photo covers the words and the top of the wall; its clearing sits behind the words */
+  .work-head :global(.work-backdrop) {
+    --clear-y: 44%;
+    bottom: auto;
+    height: 72%;
+  }
+
+  .work-wall-wrap {
+    position: relative;
+  }
+
+  /* The shadow under the frame */
+  .work-wall-wrap::after {
+    content: '';
+    position: absolute;
+    right: 12%;
+    bottom: -1.5rem;
+    left: 12%;
+    z-index: -1;
+    height: 3rem;
+    background: radial-gradient(50% 50% at 50% 50%, rgb(1 1 1 / 0.18), transparent);
+    pointer-events: none;
+  }
+
+  @media print, (prefers-contrast: more), (forced-colors: active) {
+    .work-wall-wrap::after {
+      display: none;
     }
   }
 
@@ -881,6 +984,21 @@ const schema = [
     max-width: 30rem;
   }
 
+  /* Previews: the client's provisional story, under its work, at a reading width */
+  .chapter-story {
+    margin-top: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  }
+
+  .chapter-story :global(.draft-note),
+  .also-story :global(.draft-note) {
+    max-width: var(--measure-2);
+  }
+
+  .also-story {
+    flex-basis: 100%;
+    margin-block: 0.25rem 1rem;
+  }
+
   /* The work, on a panel in the client's own tone */
   .chapter-media {
     display: grid;
@@ -903,6 +1021,75 @@ const schema = [
     right: 0;
     bottom: 0;
     z-index: 1;
+  }
+
+  /* Videos: a frame of each in a phone, side by side and centred, each a link to the video where it is posted, with
+     a round play mark over its middle and the destination under it */
+  .videos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+    margin: 0;
+    padding: clamp(0.5rem, 0.25rem + 1vw, 1rem) 0 0;
+    list-style: none;
+  }
+
+  .video-open {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.875rem;
+    border-radius: var(--radius-l);
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+
+  .video-play {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: rgb(1 1 1 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    transform: translate(-50%, -50%);
+    backdrop-filter: blur(6px);
+  }
+
+  .video-play :global(svg) {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-left: 0.125rem;
+  }
+
+  .video-label {
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .video-open:focus-visible {
+    outline: 2px solid var(--on-dark);
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .video-open :global(.phone) {
+      transition: transform var(--mid) var(--ease-out);
+    }
+
+    .video-open:hover :global(.phone) {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media print {
+    .video-play {
+      display: none;
+    }
   }
 
   /* Posts: the first one large, the rest in a grid; every post at its own shape */

@@ -24,7 +24,7 @@ import { showDrafts } from '../../lib/drafts';
 import { serviceIcons } from '../../lib/icons';
 import { visibleCaseStudies } from '../../data/work';
 import { priceReferences } from '../../data/review';
-import { serviceAgents } from '../../data/autopilot';
+import { serviceAgentSupply } from '../../data/autopilot';
 
 interface Props {
   service: Service;
@@ -72,16 +72,16 @@ const audienceWords = s.audience.split(' ');
 const stepWord = countWord(s.steps.length);
 const stepCount = stepWord.charAt(0).toUpperCase() + stepWord.slice(1);
 
-// The Nexova feature that does this service's work on its own, with the same photo as its tab on the home page
+// The Nexova Autopilot agent that does this service's work (the service's `automated` entry), with the same photo as
+// its feature's tab on the home page. Its button opens the Autopilot section on Nexova's page. In previews a dashed
+// frame takes the photo's place, naming the agent's real output to send (data/autopilot.ts).
 const autoVisual: Partial<Record<string, VisualKey>> = {
   'creative-agency': 'feature-content',
   'paid-advertising': 'feature-meta-ads',
   seo: 'feature-seo',
 };
 const autoPhoto = autoVisual[s.slug];
-// In previews, the card names the Nexova Autopilot agent that does this service's work (data/autopilot.ts), its
-// button opens the Autopilot section on Nexova's page, and a dashed frame waits for that agent's real output
-const agent = showDrafts ? serviceAgents[s.slug] : undefined;
+const agentSupply = serviceAgentSupply[s.slug];
 
 // Key facts as a bento grid (Facts.astro fills the last row).
 const facts: [string, string][] = [...s.facts, ['Run by', site.name]];
@@ -297,22 +297,20 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
         <div class="section section-s auto">
           <div class="container">
             <NexovaAside
-              label={agent ? `${nexova.name} Autopilot` : undefined}
-              title={agent ? `${nexova.name}’s ${agent.agent}` : `${nexova.name} ${s.automated.feature}`}
+              label={`${nexova.name} Autopilot`}
+              title={`${nexova.name}’s ${s.automated.feature}`}
               titleId="auto-title"
-              text={agent ? agent.text : s.automated.text}
+              text={s.automated.text}
               photo={autoPhoto}
-              placeholder={agent?.supply}
-              href={agent ? `/products/${nexova.slug}/#autopilot` : undefined}
+              placeholder={agentSupply}
+              href={`/products/${nexova.slug}/#autopilot`}
             />
-            {agent && (
+            {showDrafts && agentSupply && (
               <div class="auto-note">
-                <DraftNote label="Draft: the Autopilot agent for this service">
+                <DraftNote label="Draft: the Autopilot agent’s own work">
                   <p>
-                    In previews, this card names the Nexova Autopilot agent that does this service’s work, and its
-                    button opens the Autopilot section on {nexova.name}’s page. The dashed frame waits for that agent’s
-                    real output from one of your own stores. Whether Autopilot is open now waits for your word (the demo
-                    still says coming soon). The live site keeps today’s card until you approve.
+                    The live site shows this card with the stock photo of its feature tab. The dashed frame here waits
+                    for this agent’s real output from one of your own stores, so the photo can make way for it.
                   </p>
                 </DraftNote>
               </div>
@@ -324,7 +322,7 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
 
     <FaqBlock
       faqs={s.faqs}
-      title={`Questions about ${lcFirst(s.name)}`}
+      title={s.slug === 'creative-agency' ? 'Questions about our creative agency' : `Questions about ${lcFirst(s.name)}`}
       id="faq-title"
       whatsapp={whatsappUrl(s)}
       openFirst
@@ -392,9 +390,11 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
     color: var(--on-dark);
   }
 
-  @media (min-height: 50rem) and (min-width: 48rem) {
+  /* Tablets and laptops: as tall as the screen allows with the buttons clear of the nav pill, so a short window
+     (1024 x 768, 1280 x 720) never loads with a button under it. Phones on their side keep the card above. */
+  @media (min-width: 48rem) and (min-height: 30.01rem) {
     .service-hero {
-      min-height: min(46rem, calc(100svh - 10rem));
+      min-height: min(46rem, calc(100svh - 12.5rem));
     }
   }
 

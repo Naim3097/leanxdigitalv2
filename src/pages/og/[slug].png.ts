@@ -25,7 +25,7 @@ const pages: Record<string, { eyebrow: string; headline: string; sub: string }> 
   products: {
     eyebrow: 'Products',
     headline: listOf(products.map((x) => x.name)),
-    sub: `${site.name} makes ${listOf(products.map((x) => x.name))}, a store website that grows itself.`,
+    sub: `${site.name} makes ${listOf(products.map((x) => x.name))}, a store website that grows by itself.`,
   },
   services: {
     eyebrow: 'Services',
@@ -75,7 +75,7 @@ export const GET: APIRoute = async ({ params }) => {
         : await ogImage({
           eyebrow: 'Business solutions tech · Kuala Lumpur',
           headline: site.tagline,
-          sub: `${listOf(products.map((x) => x.name))}, the store website that grows itself. And a team for creative, ads, SEO and development.`,
+          sub: `${listOf(products.map((x) => x.name))}, the store website that grows by itself. And a team for creative, ads, SEO and development.`,
           footLeft: 'leanxdigital.io',
           footRight: 'Kuala Lumpur, Malaysia',
         });

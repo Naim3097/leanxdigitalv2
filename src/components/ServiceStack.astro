@@ -19,11 +19,21 @@ const Title = titleTag;
 
 // On phones a card is 82vh tall and narrower than its landscape photo, so the photo is drawn at 82vh times its
 // own width-to-height ratio; wider screens draw it at the card's width. /services/ (variant full) opens on its
-// first card, so that photo loads at once rather than lazily.
+// first card, so that photo loads at once rather than lazily. There, on phones held upright, the photo is a band
+// 62% of the card's height (below), so it is drawn that much smaller. On a short or narrow phone the card grows past
+// 82vh to fit its words, so the band has a floor: 0.93 times the tallest card's height at 280, 320 and 360 px wide,
+// measured with the current card copy (5 December 2026; measure again if the copy grows).
 const photoSizes = (key: VisualKey) => {
   const image = visualImage(visuals[key].file);
   const phone = Math.round(82 * Math.max(1, image.width / image.height));
-  return `(max-width: 47.99rem) ${phone}vh, (max-width: 63.99rem) 120vw, (min-width: 91.25rem) 88rem, 96vw`;
+  const bandVh = Math.round(phone * 0.62);
+  const band =
+    variant === 'full'
+      ? `(max-width: 19.99rem) and (orientation: portrait) max(${bandVh}vh, 41.5rem), ` +
+        `(max-width: 22.49rem) and (orientation: portrait) max(${bandVh}vh, 38rem), ` +
+        `(max-width: 47.99rem) and (orientation: portrait) max(${bandVh}vh, 33rem), `
+      : '';
+  return `${band}(max-width: 47.99rem) ${phone}vh, (max-width: 63.99rem) 120vw, (min-width: 91.25rem) 88rem, 96vw`;
 };
 ---
 

@@ -5,6 +5,7 @@ import Label from '../../components/Label.astro';
 import DraftNote from '../../components/DraftNote.astro';
 import ServiceStack from '../../components/ServiceStack.astro';
 import NexovaAside from '../../components/NexovaAside.astro';
+import HeadBackdrop from '../../components/HeadBackdrop.astro';
 import { pageTitle, site } from '../../data/site';
 import { showDrafts } from '../../lib/drafts';
 import { services } from '../../data/services';
@@ -41,6 +42,11 @@ const schema = [
 
 <Base title={title} description={description} schema={schema} image="/og/services.png" imageAlt={`Services by ${site.name}`}>
   <header class="page-head">
+    <HeadBackdrop
+      name="services-head"
+      class="services-backdrop"
+      sizes="(min-width: 102rem) 100vw, (min-width: 48rem) 100rem, 100vw"
+    />
     <div class="container">
       <Breadcrumbs items={crumbs} />
       <Label icon="users">Done for you</Label>
@@ -82,10 +88,11 @@ const schema = [
   <div class="section section-s auto">
     <div class="container">
       <NexovaAside
-        label="Automated"
-        title="Want it to run itself?"
+        label={`${nexova.name} Autopilot`}
+        title="Prefer an AI team?"
         titleId="auto-title"
-        text={`${nexova.name} is our self-growing store website. It does the content, Meta ads and SEO work automatically, following the same workflows our team uses with clients.`}
+        text={`${nexova.name} is our self-growing store website. Its AI team, Nexova Autopilot, does the content, Meta ads and SEO work, trained on the workflows our team runs for clients. You approve every ad spend.`}
+        href={`/products/${nexova.slug}/#autopilot`}
         tone="paper"
       />
     </div>
@@ -93,6 +100,28 @@ const schema = [
 </Base>
 
 <style>
+  /* Phones: the head photo's clearing sits higher, from the breadcrumbs down, so the grey current crumb keeps 4.5:1
+     over the windows, and the veil is fuller, where a window's frame sits right behind the crumbs. Wider screens
+     keep the usual clearing, round the words: their crumbs sit on the plain ceiling (below), and the clearing pales
+     the window's frame bars behind the title and lede. */
+  @media (max-width: 47.99rem) {
+    .page-head :global(.services-backdrop) {
+      --clear-y: 40%;
+      --veil-top: 0.8;
+      --veil-upper: 0.72;
+    }
+  }
+
+  /* Tablets and laptops: the photo is drawn at least 68rem tall (102rem wide) from its top, so its windows and
+     walls fill the head behind the words and the near desk's chairs sit below them, in the head's fade. The
+     backdrop's sizes declares 100rem there, so screens at 1x take the 1600w file (2% under the drawn width, which
+     doesn't show) and 2x screens the largest. */
+  @media (min-width: 48rem) {
+    .page-head :global(.services-backdrop img) {
+      height: max(100%, 68rem);
+    }
+  }
+
   /* The stacking service cards follow the page head. Each card opens its service, so the head needs no links of
      its own. */
   .stack-wrap {

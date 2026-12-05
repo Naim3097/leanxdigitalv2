@@ -595,20 +595,6 @@ svg {
   color: var(--on-dark);
 }
 
-/* The same mark on a real capture of Nexova's demo store (data/visuals.ts, `demo`), drawn by Visual.astro over the
-   top left of the picture's frame (a positioned frame); a soft shadow lifts it off a white screen. Frames with a
-   large radius move it in with --tag-at. */
-.demo-tag {
-  position: absolute;
-  top: var(--tag-at, 1rem);
-  left: var(--tag-at, 1rem);
-  z-index: 1;
-  box-shadow:
-    inset 0 0 0 1px var(--line-soft),
-    0 0.25rem 0.75rem -0.25rem rgb(1 1 1 / 0.3);
-  pointer-events: none;
-}
-
 .lede {
   font-size: var(--fs-large);
   letter-spacing: 0;
@@ -1268,15 +1254,34 @@ html.menu-open {
   }
 }
 
-/* Landscape phones (under 480 px tall): the head starts near the top, with a smaller H1 */
+/* Landscape phones (under 480 px tall): the head starts near the top, with a smaller H1 and tight spacing. Too
+   short for the buttons above the nav pill, a head with buttons reaches just past the foot of the screen, as the
+   service heads do: its words load in the first screen, clear of the pill down to 360 px tall, and its buttons
+   just below it, never under the pill. */
 @media (max-height: 30rem) {
   .page-head,
   .page-head:not(:has(.actions)) {
-    padding-top: 4.5rem;
+    padding-top: 4rem;
   }
 
   .page-head h1 {
     font-size: min(2.5rem, 10vh);
+  }
+
+  .page-head .container {
+    gap: 0.375rem;
+  }
+
+  .page-head .container:has(> .actions) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: calc(100vh - 0.75rem);
+    min-height: calc(100svh - 0.75rem);
+  }
+
+  .page-head .container > .actions {
+    margin-top: auto;
   }
 }
 

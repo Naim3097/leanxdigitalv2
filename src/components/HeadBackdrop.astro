@@ -1,0 +1,86 @@
+---
+// A stock photo behind a light page head (the owner's choice, 4 December 2026: a photo that fits the page, never drawn
+// elements). The photo fills the head, softened by a wash of the page colour: strongest behind the words, so every
+// word keeps its contrast, and complete at the head's foot, so the head flows into the next section with no edge.
+// Decorative (aria-hidden). Place it as the head's first child: the head's clip-path makes its own stacking context,
+// so the photo sits over the head's background and under its words. It does not print.
+import Visual from './Visual.astro';
+import type { VisualKey } from '../data/visuals';
+
+interface Props {
+  name: VisualKey;
+  /** A page's own sizing (its height, where the words' clearing sits: --clear-y), set from the page's styles. */
+  class?: string;
+  /** How wide the photo is drawn, for a page whose styles draw it wider than the screen. */
+  sizes?: string;
+}
+const { name, class: className, sizes = '100vw' } = Astro.props;
+---
+
+<div class:list={['head-backdrop', className]} aria-hidden="true">
+  <Visual
+    name={name}
+    widths={[640, 960, 1280, 1600, 2000, 2400]}
+    sizes={sizes}
+    quality={60}
+    loading="eager"
+  />
+</div>
+
+<style>
+  /* The whole backdrop also fades out over the head's last few rem, onto the head's own page colour, so no sliver of
+     the photo can show at the head's edge whatever the rounding */
+  .head-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 7rem), transparent calc(100% - 2px));
+    mask-image: linear-gradient(#000 calc(100% - 7rem), transparent calc(100% - 2px));
+  }
+
+  /* The wash: an even veil of the page colour, a softer clearing round the words (breadcrumbs to buttons) and the
+     page colour itself over the last part, where the next section begins */
+  .head-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 46rem 46% at 50% var(--clear-y, 56%), rgb(249 250 250 / 0.72), rgb(249 250 250 / 0) 100%),
+      linear-gradient(
+        rgb(249 250 250 / 0.5),
+        rgb(249 250 250 / 0.34) 35%,
+        rgb(249 250 250 / 0.5) 62%,
+        var(--page) 96%
+      );
+  }
+
+  /* Phones: the words fill the width, so the veil is even across it. A page whose photo is busy where the
+     breadcrumbs sit raises the top of the veil (--veil-top, --veil-upper) */
+  @media (max-width: 47.99rem) {
+    .head-backdrop::after {
+      background:
+        radial-gradient(ellipse 100% 44% at 50% var(--clear-y, 56%), rgb(249 250 250 / 0.66), rgb(249 250 250 / 0) 100%),
+        linear-gradient(
+          rgb(249 250 250 / var(--veil-top, 0.56)),
+          rgb(249 250 250 / var(--veil-upper, 0.42)) 35%,
+          rgb(249 250 250 / 0.56) 62%,
+          var(--page) 96%
+        );
+    }
+  }
+
+  @media print, (forced-colors: active) {
+    .head-backdrop {
+      display: none;
+    }
+  }
+
+  /* More contrast asked for: the page colour, almost opaque, behind every word */
+  @media (prefers-contrast: more) {
+    .head-backdrop::after {
+      background: rgb(249 250 250 / 0.92);
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 // Reference notes for decisions the owner still has to make. They appear only inside draft notes
 // (lib/drafts.ts), never on the live site.
 import { products, priceLine } from './products';
+import { autopilotToConfirm } from './autopilot';
 
 // Nexova's price as products.ts sets it (undefined once withdrawn), so the notes below follow the switch
 const nexovaPrice = products.find((p) => p.slug === 'nexova')?.price;
@@ -60,27 +61,20 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
   },
   {
     path: '/products/nexova/',
-    name: 'Nexova: Autopilot section and questions',
-    needs:
-      'Your yes to the direction; whether Autopilot is open to every store, and on which plans; how articles are approved; real material from one Autopilot run on your own stores (the AI Account Manager’s message, the plan, the images and video, the article and the approval step); and whether today’s live lines that say Nexova runs its own Meta ads should change, since the platform says you approve every spend.',
-  },
-  {
-    path: '/',
-    name: 'Home: Nexova Autopilot lines',
-    needs:
-      'Your yes to the Two ways line, Nexova’s card and step 04 of the path naming Nexova’s AI team, and whether Autopilot is open now.',
+    name: 'Nexova: what Autopilot still waits for',
+    needs: `${autopilotToConfirm.join('; ')}; and real material from one Autopilot run on your own stores, to replace the stock photos in its five steps (the AI Account Manager’s message, the plan, the images and video, the article and the approval step).`,
   },
   {
     path: '/services/paid-advertising/',
-    name: 'Service pages: the Autopilot agent for each service',
+    name: 'Service pages: each Autopilot agent’s own work',
     needs:
-      'Your yes to naming the agent on the Creative agency, Paid advertising and SEO pages, and each agent’s real output from one of your own stores.',
+      'Each agent’s real output from one of your own stores, for its card on the Creative agency, Paid advertising and SEO pages. Until then the live cards keep their stock photos.',
   },
   {
     path: '/work/',
-    name: 'Work: Lean.x, two checks and the case studies',
+    name: 'Work: drafts, checks, stories and the case studies',
     needs:
-      'Whether Lean.x, a sister company, appears as a client; the number of JV Auto Lube’s partner workshops; that specialistbmw.com is One X Transmission’s site; and case studies with real figures, their dates and written permission.',
+      'Whether Lean.x, a sister company, appears as a client; whether Ceritera is a client; the number of JV Auto Lube’s partner workshops; the live domains of the sites still on preview addresses (One X, Jom Kaki Motor, Saiboss); each client’s provisional story; and case studies with real figures, their dates and written permission.',
   },
   {
     path: '/services/paid-advertising/',
@@ -91,10 +85,12 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
   { path: '/products/', name: 'Products: merge proposal', needs: 'Your decision on keeping a separate products page.' },
   {
     path: '/products/nexova/',
-    name: nexovaPrice ? 'Nexova: screenshot and one price detail' : 'Nexova: screenshot',
-    needs: nexovaPrice
-      ? 'A real screenshot, and a yes that building and previewing a store is free.'
-      : 'A real screenshot.',
+    name: nexovaPrice ? 'Nexova: the head’s picture and the price' : 'Nexova: the head’s picture',
+    needs: `Your OK to show nexova.my’s home page as it was on 5 December 2026 (desktop and phone) in the page head${
+      nexovaPrice
+        ? `; which yearly price is right, since nexova.my/pricing says RM 480 a year and this site says RM ${nexovaPrice.yearly ?? ''}; and a yes that building and previewing a store is free.`
+        : '.'
+    }`,
   },
   {
     path: '/services/paid-advertising/',
@@ -112,7 +108,7 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
 // Open questions about a product page, by product slug.
 export const productNotes: Record<string, string> = nexovaPrice
   ? {
-      nexova: `Price: this page gives the price you confirmed on 4 December 2026. It reads “${priceLine(nexovaPrice)}”. The first-month offer (RM 10, November 2026) is no longer shown. One sentence goes further than what you told us: “Building and previewing a store is free.” It comes from Nexova’s own pricing page. Confirm it, or it comes out.${
+      nexova: `Price: this page gives the price you confirmed on 4 December 2026. It reads “${priceLine(nexovaPrice)}”. Nexova’s own pricing page (nexova.my/pricing, checked 4 December 2026) still says RM 480 a year (RM 40 a month, paid once a year) and RM 10 for the first month, so one of the two should change. The first-month offer is no longer shown here. One sentence goes further than what you told us, so it shows in previews only: “Building and previewing a store is free.” It comes from Nexova’s own pricing page. Confirm it and it goes live. The picture at the top is nexova.my’s home page as it was on 5 December 2026, desktop and phone, with only its floating Need help button left out of the capture.${
         nexovaPrice.firstMonth
           ? ` When the RM ${nexovaPrice.firstMonth} offer ends, tell us so it is removed (one line in src/data/products.ts).`
           : ''

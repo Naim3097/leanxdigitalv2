@@ -135,11 +135,11 @@ export const checkedOn = '2026-12-04';
 
 export const direction: Direction = {
   summary:
-    "One identity from the two things the owner supplied: the logo (ink, a yellow x) and the hero's 3D studio (daylight sky, concrete, amber light). The yellow x, the helmet and the planet already appear in both Lean X's and Nexova's visuals, so light tells them apart: Lean X Digital is the studio by day with its amber lamps; Nexova is navy night with its own icon, used only where Nexova is the subject. Real photos, captures and work carry trust; the 3D world carries mood; drawings explain only what nothing real can show. Recommended palette: A. The palette is the owner's decision. On 3 December 2026 the owner set the home page’s direction: photos fill its cards and sections, Nexova is a galaxy (a large round planet on deep space), and clients replace the industries. Until the real photos, captures and work exist, free stock photos stand in, each listed with its source in src/data/visuals.ts. The same day the owner took the underlines off the site's links, replaced the visible phone number with WhatsApp buttons (the number stays on Contact and Privacy) and turned the clients into a slow loop of white logos like the Nexova strip. A third round the same day brought every page into the home's language: page heads sit on the page colour, some with a wide photo; the service pages open on their photo card and show the work itself (real client work in previews, stock photos and drawn mock screens otherwise); the footer is one dark block that opens with the invitation over Kuala Lumpur at night; the closing band, the pastel panels and the interface sketches outside Two ways are gone. On 4 December 2026 the owner kept the eight sketches round home's Two ways title and the photos in its two cards (the Earth for Nexova, two colleagues for the team until the team's own photo exists), and supplied Nexova's logo, which now names Nexova wherever it is shown as a brand. About's head now waits for the team's own photo rather than show stock people under Meet the team. The same day the owner cleared ten of the eleven clients to appear, so their work shows on the live site too; Lean.x's shows in previews only.",
+    "One identity from the two things the owner supplied: the logo (ink, a yellow x) and the hero's 3D studio (daylight sky, concrete, amber light). The yellow x, the helmet and the planet already appear in both Lean X's and Nexova's visuals, so light tells them apart: Lean X Digital is the studio by day with its amber lamps; Nexova is navy night with its own icon, used only where Nexova is the subject. Real photos, captures and work carry trust; the 3D world carries mood; drawings explain only what nothing real can show. Recommended palette: A. The palette is the owner's decision. On 3 December 2026 the owner set the home page’s direction: photos fill its cards and sections, Nexova is a galaxy (a large round planet on deep space), and clients replace the industries. Until the real photos, captures and work exist, free stock photos stand in, each listed with its source in src/data/visuals.ts. The same day the owner took the underlines off the site's links, replaced the visible phone number with WhatsApp buttons (the number stays on Contact and Privacy) and turned the clients into a slow loop of white logos like the Nexova strip. A third round the same day brought every page into the home's language: page heads sit on the page colour, some with a wide photo; the service pages open on their photo card and show the work itself (real client work in previews, stock photos and drawn mock screens otherwise); the footer is one dark block that opens with the invitation over Kuala Lumpur at night; the closing band, the pastel panels and the interface sketches outside Two ways are gone. On 4 December 2026 the owner kept the eight sketches round home's Two ways title and the photos in its two cards, then replaced them with the owner's own images the same evening, and supplied Nexova's logo, which now names Nexova wherever it is shown as a brand. About's head now waits for the team's own photo rather than show stock people under Meet the team. The same day the owner cleared ten of the eleven clients to appear, so their work shows on the live site too. Seven more joined that day: six from the owner's showroom and Zakat Selangor. Lean.x's and Ceritera's work shows in previews only.",
   tension:
-    "The first screen and the rest can still look like two brands: the hero is calm daylight, while the heading wave and the statements' glows run cyan to pink, the peach-lilac mesh still sits behind Nexova's stage, and home's Two ways sketches and the service pages' drawn screens borrow the same spectrum; none of it is in the logo or the scene. The yellow x, shared with Nexova's wordmark (#ffc536), is missing from the interface and reads at 1.42:1 on the light top bar, and the hero's helmets are the ones Nexova's mascot wears, so the two brands can blur. 168 colours are written outside the token block (117 of them in the service pages' drawn screens and frames), and the spectrum is copied 18 times as rgb() values. Since 3 December 35 stock photos from as many photographers and one stock clip hold the photo spots across the site: they give the look the owner asked for, but without one grade they read as stock, and the two colleagues on home's Two ways team card, kept by the owner's choice, stand for the team until PH-01 replaces them.",
+    "The first screen and the rest can still look like two brands: the hero is calm daylight, while the heading wave and the statements' glows run cyan to pink, the peach-lilac mesh still sits behind Nexova's stage, and home's Two ways sketches and the service pages' drawn screens borrow the same spectrum; none of it is in the logo or the scene. The yellow x, shared with Nexova's wordmark (#ffc536), is missing from the interface and reads at 1.42:1 on the light top bar, and the hero's helmets are the ones Nexova's mascot wears, so the two brands can blur. 168 colours are written outside the token block (117 of them in the service pages' drawn screens and frames), and the spectrum is copied 18 times as rgb() values. Since 3 December stock photos (38 today) and one stock clip have held most photo spots across the site: they give the look the owner asked for, but without one grade they read as stock. Since 4 December the owner's own images have filled home's Two ways and path cards.",
   recommendation:
-    "Choose A, Studio daylight, keeping yellow a scarce spark that is never text on light and never in the heading colours. Every colour then traces to the logo or hero, the heading wave runs sky to amber, and navy goes back to Nexova; the heading colours, all large text, stay at 4.4:1 or better. The service colours (amber, sky, concrete, charcoal) now show on no page, since every service card and head is a photo, so they matter only if share images or vignettes use them. First move hard-coded colours into tokens, then swap them, then replace stand-ins as real assets arrive. Nothing is applied until the owner picks A, B or C. For the photos: one session and one grade for the team, path, service and WhatsApp scenes (PH-01, PH-07, PH-08, PH-11), Nexova’s own galaxy art and the owner's image for its cards and opening (3D-07, 3D-08), real pieces for What we make and the service pages (WK-01 to WK-04), and each stand-in replaced as its real one arrives; About's head shows no photo until the team's own (PH-01) exists.",
+    "Choose A, Studio daylight, keeping yellow a scarce spark that is never text on light and never in the heading colours. Every colour then traces to the logo or hero, the heading wave runs sky to amber, and navy goes back to Nexova; the heading colours, all large text, stay at 4.4:1 or better. The service colours (amber, sky, concrete, charcoal) now show on no page, since every service card and head is a photo, so they matter only if share images or vignettes use them. First move hard-coded colours into tokens, then swap them, then replace stand-ins as real assets arrive. Nothing is applied until the owner picks A, B or C. For the photos: one session and one grade for the team, service and WhatsApp scenes (PH-01, PH-08, PH-11), Nexova’s own galaxy art and the owner's image for its cards and opening (3D-07, 3D-08), real pieces for What we make and the service pages (WK-01 to WK-04), and each stand-in replaced as its real one arrives; About's head shows no photo until the team's own (PH-01) exists.",
   palette: [
     {
       name: 'Ink',
@@ -441,7 +441,7 @@ export const direction: Direction = {
   flowRules: [
     "Every page ends in the footer, its one dark block; all but Contact, Privacy and Drafts open it with the invitation over the city photo (GL-07), the guide's in its own words; flows list the sections above the footer.",
     "One hero visual per page at most: home's 3D loop, a service's photo card, a wide photo under a page head or the audit's sample report; other pages open text-first.",
-    "Home is image-led by the owner's choice (3 December 2026): photos in the path, Nexova's opening and features, the services and What we make, with the statement, How we work, facts and questions kept as quiet breaks; Two ways keeps its drawn sketches round the title and photos in its two cards (the owner's choice, 4 December 2026). Since round three each service page shows the work itself in its own story, then quiet sections (steps, prices, questions, key facts). Other pages: at most two imagery features besides the hero, never side by side or straight after the hero; the section before the footer holds no feature.",
+    "Home is image-led by the owner's choice (3 December 2026): photos in the path, Nexova's opening and features, the services and What we make, with the statement, How we work, facts and questions kept as quiet breaks; Two ways keeps its drawn sketches round the title and photos in its two cards (the owner's choice, 4 December 2026). Since round three each service page has shown the work itself in its own story, then quiet sections (steps, prices, questions, key facts). Other pages: at most two imagery features besides the hero, never side by side or straight after the hero; the section before the footer holds no feature.",
     'At least 40% of sections hold no picture (photo, render, capture, work or drawing) on every page but home, where the statement, How we work, facts and questions stay text.',
     "Quiet zones stay text: questions, facts, prices, contacts, steps, explainers, legal and the footer's links (its one photo sits behind the invitation above them); the web page's Nexova explainer is the one exception, a Nexova card.",
     'Never real and drawn pieces in one tile or row; a tile or plate switches from its stand-in (a stock photo or a drawn sample) to the real piece in one move.',
@@ -452,7 +452,7 @@ export const direction: Direction = {
     'A service keeps one picture everywhere: its photo is its card on home and /services/, the head of its page and its compact card wherever services are listed, so a card opens into its page; vignettes only in share pictures, if made.',
     "Nexova is night: its navy, cool light, logo and icon wherever it is the subject, its own product page and the shared Nexova card included; the card turns light (paper) only as a page's last block before the footer (/services/, Contact), so the footer stays the one dark block. Lean X never uses navy.",
     'Never the same capture or work piece twice on one page.',
-    "Stock photos and the stock clip only as stand-ins: listed with their source (src/data/visuals.ts; the clip in CreativeReel.astro), decorative and never presented as proof, and replaced as the real ones arrive (see the open decision); never stock people where the words say team (About's head waits for PH-01), but for one exception the owner chose on 4 December 2026: the stock photo of two colleagues on home's Two ways team card stays until PH-01 replaces it. Client work shows on the live site only for clients cleared in src/data/clients.ts (ten since 4 December 2026); Lean.x's shows in previews only.",
+    "Stock photos and the stock clip only as stand-ins: listed with their source (src/data/visuals.ts; the clip in CreativeReel.astro), decorative and never presented as proof, and replaced as the real ones arrive (see the open decision); never stock people where the words say team (About's head waits for PH-01; home's Two ways team card has shown the owner's own image since 4 December 2026). Client work shows on the live site only for clients cleared in src/data/clients.ts (sixteen since 4 December 2026); Lean.x's and Ceritera's show in previews only.",
   ],
   motionRules: [
     'Pages are complete without motion; all animation sits inside prefers-reduced-motion: no-preference.',
@@ -700,22 +700,22 @@ export const assets: BrandAsset[] = [
   },
   {
     id: 'PH-01',
-    name: 'Team at work (home and About)',
+    name: 'Team at work (About)',
     type: 'Photo',
     family: 'PH',
     brief:
-      "Two to five of the team around one screen at 8trium, mid-conversation, window daylight with a warm lamp behind; people in the central 60% and, for home's band, in its upper part. It replaces the stock photo of two colleagues on home's Two ways team card, kept there by the owner's choice until this photo exists, and can also go in a wide frame under About's heading if the owner agrees. No stand-in shows there, because stock people under Meet the team would read as the team. Its entry in src/data/visuals.ts is ways-team, which home's card shows today; about.astro marks About's spot, where the frame would go back in with the photo.",
+      "Two to five of the team around one screen at 8trium, mid-conversation, window daylight with a warm lamp behind; people in the central 60%. It can go in a wide frame under About's heading, if the owner agrees. No stand-in shows there, because stock people under Meet the team would read as the team; about.astro marks the spot, where the frame would go back in with the photo. (Home's Two ways team card has shown the owner's own image since 4 December 2026.)",
     mustShow: 'Real, consenting staff',
     mustAvoid: 'Stock or AI people; client data on screens',
-    format: 'AVIF, WebP, JPEG; 4000 px master, saved as src/assets/visuals/ways-team.jpg',
+    format: 'AVIF, WebP, JPEG; 4000 px master, saved as src/assets/visuals/about-team.jpg',
     sizes:
-      "Home's Two ways band 675 wide at 1440, taking the room the words leave in the 608 px card, and 358 x 246 on phones (16:11), fading into the card at its foot; About's frame, if used, 1365 x 585 at 1440 (21:9, 2x 2730 x 1170) and 358 x 269 on phones (4:3)",
+      "About's frame, if used, 1365 x 585 at 1440 (21:9, 2x 2730 x 1170) and 358 x 269 on phones (4:3)",
     alt: 'Decorative, as every head photo',
     source: 'owner',
-    status: 'stand-in',
+    status: 'missing',
     priority: 'high',
     dependsOn: 'The photo session; consent',
-    placements: ['HOME-04', 'ABOUT-01'],
+    placements: ['ABOUT-01'],
   },
   {
     id: 'PH-03',
@@ -795,16 +795,15 @@ export const assets: BrandAsset[] = [
     type: 'Photo',
     family: 'PH',
     brief:
-      "Four photos from one session, a hand and a phone at each step: our own content in a feed, an ad or search result being tapped, a store page or WhatsApp chat at checkout, and the seller's side with Nexova on screen.",
+      "One picture per step: our own content in a feed, an ad or search result being tapped, a store page or WhatsApp chat at checkout, and the seller's side with Nexova on screen. The owner's own four images have filled them since 4 December 2026 (src/assets/visuals/path-*.jpg).",
     mustShow: 'Real screens of our own work, one grade',
     mustAvoid: 'Stock in the final; client data; results figures',
     format: 'AVIF, WebP, JPEG; 2400 px masters',
     sizes: '4:3 frames 623 x 467 at 1440 (2x 1246 x 934); 326 x 245 on phones, the phone in the middle',
     alt: 'Decorative',
     source: 'owner',
-    status: 'stand-in',
+    status: 'have',
     priority: 'high',
-    dependsOn: 'The photo session; WK-01, WK-03, WK-04 and UI-04 on the screens',
     placements: ['HOME-06'],
   },
   {
@@ -995,19 +994,19 @@ export const assets: BrandAsset[] = [
     type: '3D render',
     family: '3D',
     brief:
-      "A large round planet on deep space: the band across Nexova's card in home's Two ways, fading into the card above the words, and the picture in the Nexova cards on About, /services/ and the Web development page; the same art as Nexova's key visual on its own pages. The Nexova team's art or a licensed image; a stock photo of the Earth from space stands in.",
+      "A large round planet on deep space: the picture in the Nexova cards on About, /services/ and the Web development page; the same art as Nexova's key visual on its own pages. The Nexova team's art or a licensed image; a stock photo of the Earth from space stands in.",
     mustShow:
-      "A large planet on deep space: whole in a 4:3 frame, and in the upper part of home's band, clear of its fade",
+      'A large planet on deep space, whole in a 4:3 frame',
     mustAvoid: 'Detail behind text; a Lean X redraw; copying files from nexova.my',
     format: 'AVIF and WebP from a 2400 px or larger master',
     sizes:
-      "Home's Two ways band 675 wide at 1440, taking the room the words leave in the 608 px card, and 358 x 246 on phones (16:11), fading into the card at its foot; card frames 584 x 438 (4:3) at 1440, 299 x 224 on phones; key visual 2400 x 1200 and 800 x 800",
+      'Card frames 584 x 438 (4:3) at 1440, 299 x 224 on phones; key visual 2400 x 1200 and 800 x 800',
     alt: 'Decorative',
     source: 'owner',
     status: 'stand-in',
     priority: 'high',
     dependsOn: "The Nexova decision for the team's own art, or a licensed image",
-    placements: ['HOME-03', 'SVC-03', 'WEB-03', 'ABOUT-05'],
+    placements: ['SVC-03', 'WEB-03', 'ABOUT-05'],
   },
   {
     id: '3D-08',
@@ -1082,6 +1081,24 @@ export const assets: BrandAsset[] = [
     priority: 'high',
     dependsOn: 'The demo store with each feature on',
     placements: ['HOME-06', 'HOME-08', 'HOME-13', 'PROD-02', 'NEXOVA-06', 'CRE-03', 'ADS-04', 'SEO-04', 'CONTACT-06'],
+  },
+  {
+    id: 'UI-05',
+    name: 'One Autopilot run, step by step',
+    type: 'Screenshot',
+    family: 'UI',
+    brief:
+      "Material from one real Autopilot run on one of Nexova's own stores, one piece per step of “One job, start to finish” on Nexova's page: the AI Account Manager's message about an opportunity, the AI Digital Marketer's campaign plan, the AI Creative's ad images and a frame of its short video, the AI SEO Specialist's article as it shows on the store, and the step where the seller approves the spend. Until it exists, five stock photos of the batik example stand in (src/data/visuals.ts, job-*), by the owner's request of 5 December 2026: scenes of the seller's side, never screens of Autopilot.",
+    mustShow: 'Output Autopilot really made, and the approval as the seller sees it',
+    mustAvoid: 'Customer names, phone numbers or results; unblurred budgets; mock-ups',
+    format: 'AVIF and WebP; PNG masters, 4:3, at least 1200 x 900',
+    sizes: 'Step frames 4:3, about 390 x 293 at 1440 (2x 780 x 585), 288 x 216 on phones',
+    alt: 'Decorative',
+    source: 'capture',
+    status: 'stand-in',
+    priority: 'high',
+    dependsOn: "One Autopilot run on one of Nexova's own stores; the owner's OK to show it",
+    placements: ['NEXOVA-08'],
   },
   {
     id: 'WK-01',
@@ -1302,7 +1319,7 @@ export const assets: BrandAsset[] = [
     type: 'Graphic',
     family: 'GR',
     brief:
-      "Four pairs keyed by service: Creative agency #8a4718 to #a8571f, Paid advertising #2f5c9f to #3e72bb, SEO #6b6365 to #776f71, Websites #161618 to #2a292b; white text 4.85:1 or better; no stop near Nexova navy. Since round three no page shows them: every service card and head is a photo, and the tokens (--card-1 to 4b, today royal blue, purple, raspberry and teal) colour only a What we make card that has no photo and the poster and sponsored-ad sketches round home's Two ways title. They stay an option for the share images and the vignettes’ light (see the open decision).",
+      "Four pairs keyed by service: Creative agency #8a4718 to #a8571f, Paid advertising #2f5c9f to #3e72bb, SEO #6b6365 to #776f71, Websites #161618 to #2a292b; white text 4.85:1 or better; no stop near Nexova navy. Since round three no page has shown them: every service card and head is a photo, and the tokens (--card-1 to 4b, today royal blue, purple, raspberry and teal) colour only a What we make card that has no photo and the poster and sponsored-ad sketches round home's Two ways title. They stay an option for the share images and the vignettes’ light (see the open decision).",
     mustShow: 'Four clear colours',
     mustAvoid: 'Platform colours; Nexova navy',
     format: 'CSS tokens --card-1 to 4b',
@@ -1496,11 +1513,11 @@ export const assets: BrandAsset[] = [
   },
   {
     id: 'WK-08',
-    name: 'Client logo tiles (11 clients, from your portfolio)',
+    name: 'Client logo tiles (18 clients)',
     type: 'Logo',
     family: 'WK',
     brief:
-      "The logo tile of each client as supplied in your portfolio (Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube, One X Transmission, FTECH Lightings, Kalima, Buana Kita and Lean.x), in src/assets/work/logos/: the source of each client's white mark (WK-11), shown in its place for a client without one, and the logo on the Creative agency page's brand board.",
+      "The logo tile of each client, in src/assets/work/logos/: eleven as supplied in your portfolio (Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube, One X Transmission, FTECH Lightings, Kalima, Buana Kita and Lean.x). Five were made from the logos on the clients' own sites, which your showroom links to (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise, without the trucks above its name). Zakat Selangor's was made from the logo on its official site. Ceritera's is its name set in type until it sends a logo. The source of each client's white mark (WK-11), shown in its place for a client without one, and the logo on the Creative agency page's brand board.",
     mustShow: "The client's own logo and colours, unaltered.",
     mustAvoid: 'Logos of clients who have not agreed; redrawn or recoloured logos.',
     format: 'PNG, 480 px square, in src/assets/work/logos/ (the site makes AVIF and WebP)',
@@ -1510,7 +1527,7 @@ export const assets: BrandAsset[] = [
     status: 'have',
     priority: 'high',
     dependsOn:
-      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026). Each client’s agreement to appear on leanxdigital.io: ten cleared on 4 December 2026; whether Lean.x appears is open.',
+      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026) and showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026). Each client’s agreement to appear on leanxdigital.io: sixteen cleared on 4 December 2026; whether Lean.x and Ceritera appear is open.',
     placements: ['HOME-12', 'CRE-02', 'WORK-02'],
   },
   {
@@ -1519,7 +1536,7 @@ export const assets: BrandAsset[] = [
     type: 'Graphic',
     family: 'WK',
     brief:
-      "Real social posts and ads the team made, six each for Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube and One X Transmission, and two festive posts for Lean.x. Shown as they ran in each client's chapter on /work/ (the first one large) and full size in the viewer; real posts from five of them fill the wall under that page's heading; and on the Creative agency page (posters, a feed, a brand board, recent work) and in the Paid advertising page's feed. All on the live site since 4 December 2026 but Lean.x's, which show in previews only.",
+      "Real social posts and ads the team made, six each for Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube and One X Transmission, and two festive posts for Lean.x. Shown as they ran in each client's chapter on /work/ (the first one large) and full size in the viewer; real posts from five of them fill the wall under that page's heading; and on the Creative agency page (posters, a feed, a brand board, recent work) and in the Paid advertising page's feed. All on the live site since 4 December 2026 but Lean.x's, which show in previews only. Zakat Selangor's chapter shows two of its TikTok videos instead, as covers taken from the videos (src/assets/work/zakat-selangor/; the second cropped to leave out a sticker with a number) that open them on TikTok.",
     mustShow: 'Each piece exactly as published, uncropped.',
     mustAvoid:
       'Stock photos presented as work; regrading or cropping; old offers presented as current (the other Lean.x posts were left out for this reason).',
@@ -1531,7 +1548,7 @@ export const assets: BrandAsset[] = [
     status: 'have',
     priority: 'high',
     dependsOn:
-      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026). Each client’s agreement to appear on leanxdigital.io: ten cleared on 4 December 2026; whether Lean.x appears is open.',
+      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026). Each client’s agreement to appear on leanxdigital.io: all but Lean.x cleared on 4 December 2026; whether Lean.x appears is open.',
     placements: ['CRE-02', 'CRE-07', 'ADS-07', 'WORK-05', 'WORK-03'],
   },
   {
@@ -1558,7 +1575,7 @@ export const assets: BrandAsset[] = [
     type: 'Logo',
     family: 'WK',
     brief:
-      "Each client's logo in white for home's client loop, the work page's index and the SEO page's client strip, made from the supplied tiles by scripts/client-marks.mjs (npm run client-marks) and sized by area, so a long wordmark and a monogram look equally heavy. Where a tile pairs the name with a tagline too small to read at mark size (Buana Kita, FTECH Lightings), the mark keeps the name alone. Printed, the marks are black (the SEO page prints the names only). A client's own one-colour logo replaces its made one.",
+      "Each client's logo in white for home's client loop, the work page's index and the SEO page's client strip, made from the logo tiles by scripts/client-marks.mjs (npm run client-marks) and sized by area, so a long wordmark and a monogram look equally heavy. Zakat Selangor's was made separately, as the script keeps its small line and fills its emblem. Do not remake it with --force. Five marks stop above a small line of words under the name, too small to read at mark size (Buana Kita, FTECH Lightings, MNA Dynamic Torque, Saiboss Enterprise, Zakat Selangor). One X Transmission's and JV Auto Lube's still keep theirs. Printed, the marks are black (the SEO page prints the names only). A client's own one-colour logo replaces its made one.",
     mustShow: "The client's own logo shape, unchanged but for colour",
     mustAvoid: 'Redrawn logos; marks for clients who have not agreed',
     format: 'PNG on transparent, in src/assets/work/marks/ (the site makes AVIF and WebP)',
@@ -1569,7 +1586,7 @@ export const assets: BrandAsset[] = [
     source: 'code',
     status: 'stand-in',
     priority: 'medium',
-    dependsOn: "Each client's agreement (ten cleared on 4 December 2026; whether Lean.x appears is open); their official one-colour logos",
+    dependsOn: "Each client's agreement (sixteen cleared on 4 December 2026; whether Lean.x and Ceritera appear is open); their official one-colour logos",
     placements: ['HOME-12', 'SEO-08', 'WORK-02'],
   },
   {
@@ -1578,7 +1595,7 @@ export const assets: BrandAsset[] = [
     type: 'Screenshot',
     family: 'WK',
     brief:
-      "Screenshots of the live sites the team built, each at desktop and phone size, taken on 3 December 2026: tropicorfoods.com, aceit.asia, specialistbmw.com (One X Transmission) and ftechlighting.com, plus this website's own home page (src/assets/own-site/). They show in a browser and a phone drawn in code: on /work/ in each client's chapter, on the Web development page and the Creative agency page's Landing pages plate (the client sites, on the live site since 4 December 2026; this website only while no client's site is cleared).",
+      "Screenshots of the sites the team built, each at desktop and phone size. The team took six: tropicorfoods.com, aceit.asia and ftechlighting.com on 3 December 2026; Jom Kaki Motor's site and firstclasscredit.com.my, at their hero sections, on 4 December 2026; and One X Transmission's, from the address the owner gave (onex-jet.vercel.app/ms, its opening promo closed), on 5 December 2026. The other five are your showroom's own captures, fetched on 4 December 2026: bykiofficial.com, mnadynamictorque.my (its simulator), binaplusdesign.my and the sites of Saiboss Enterprise and Ceritera. Four sites are still on preview addresses: One X Transmission's, linked as the owner asked, and Jom Kaki Motor's, Saiboss Enterprise's and Ceritera's, not linked. This website's own home page has a pair too (src/assets/own-site/). They show in a browser and a phone drawn in code: on /work/ in each client's chapter (Ceritera's in previews only), eight on the Web development page, and on the Creative agency page's Landing pages plate (the client sites, on the live site since 4 December 2026; this website only while no client's site is cleared).",
     mustShow: 'Each site as it is live today: the part we built, at the top of the page',
     mustAvoid: 'Sites we did not build; cookie banners or pop-ups; out-of-date captures',
     format:
@@ -1590,7 +1607,7 @@ export const assets: BrandAsset[] = [
     status: 'have',
     priority: 'high',
     dependsOn:
-      "Each client's agreement to appear on leanxdigital.io, like the posts (all four cleared on 4 December 2026; whether specialistbmw.com is One X Transmission's site is still to confirm); a new capture whenever a site changes",
+      "Each client's agreement to appear on leanxdigital.io, like the posts (all but Ceritera cleared on 4 December 2026); the live domains of the sites still on preview addresses; a new capture whenever a site changes",
     placements: ['CRE-02', 'WEB-02', 'WORK-04'],
   },
   {
@@ -1893,10 +1910,10 @@ export const placements: Placement[] = [
     section: 'Two ways: Nexova card',
     selector: '.over .ways .way-nexova',
     weight: 'support',
-    now: "A dark photo card, by the owner's choice (4 December 2026): a stock photo of the Earth from space with a glowing blue rim as a band across the card's top, fading into the ink card above the words; then the label Automated, Nexova's own logo in white as the title (0.8 of the title size tall), a short text with its price, and See how it works.",
-    assets: ['3D-07', 'LG-06', 'GR-04'],
+    now: "A dark photo card, by the owner's choice (4 December 2026): the owner's own image of Nexo, Nexova's astronaut, waving beside a planet's lit edge, as a band across the card's top, fading into the ink card above the words; then the label Automated, Nexova's own logo in white as the title (0.8 of the title size tall), a short text with its price, and See how it works.",
+    assets: ['LG-06', 'GR-04'],
     guidance:
-      "Nexova's galaxy art (3D-07) replaces the stock Earth in the band: the planet in its upper part, nothing important where it fades into the card. The supplied logo stays the title, and under palette A the card turns Nexova navy (GR-04).",
+      "The owner's own image fills the band: nothing important where it fades into the card. The supplied logo stays the title, and under palette A the card turns Nexova navy (GR-04).",
     source: 'index.astro:309',
     measured:
       'Card 675 x 608 at 1440, band 675 x 309 (the room the words leave), logo 159 x 26; phones 358 x 554, band 358 x 246 (16:11), logo 121 x 19',
@@ -1907,10 +1924,10 @@ export const placements: Placement[] = [
     section: 'Two ways: team card',
     selector: '.over .ways .way-team',
     weight: 'support',
-    now: "A white photo card, by the owner's choice (4 December 2026): a stock photo of two colleagues at a laptop in a bright open office as a band across the card's top, fading into the card above the words; then the label Done for you, the title Our team, a short text on what the team does, and See the services.",
-    assets: ['PH-01'],
+    now: "A white photo card, by the owner's choice (4 December 2026): the owner's own image of the team as four astronauts on bean bags in a space-station lounge as a band across the card's top, fading into the card above the words; then the label Done for you, the title Our team, a short text on what the team does, and See the services.",
+    assets: [],
     guidance:
-      "The stock photo stays by the owner's choice until the team's own photo (PH-01) replaces it: the one exception to no stock people where the words say team. Then the people sit in the band's upper part, nothing important where it fades into the card; the same photo can also go under About's heading, if the owner agrees.",
+      "The owner's own image fills the band: the team sit in its upper part, nothing important where it fades into the card.",
     source: 'index.astro:334',
     measured:
       'Card 675 x 608 at 1440, band 675 x 327 (the room the words leave); phones 358 x 515, band 358 x 246 (16:11)',
@@ -1934,10 +1951,10 @@ export const placements: Placement[] = [
     section: 'Path panel photos',
     selector: '.over .path .path-art',
     weight: 'feature',
-    now: 'One stock photo per step in a rounded 4:3 frame: hands scrolling a feed of food posts, a finger tapping a post beside a coffee cup, hands typing a chat message, a seller checking an order among parcels.',
+    now: 'The owner’s own image per step in a rounded 4:3 frame (4 December 2026): a brand’s social profile on a phone among content cards, a laptop on a Google search with a sponsored result, a product page and a WhatsApp order on two phones, and a laptop on a Nexova store dashboard among parcels.',
     assets: ['PH-07', 'WK-01', 'WK-03', 'WK-04', 'UI-04', 'GR-04'],
     guidance:
-      "One session, one grade: a hand and a phone at each step with our own work on screen, panel 04 the seller's side with Nexova on its navy panel. The frames keep 4:3 at every width.",
+      'The owner’s own images, centred in their 4:3 frames at every width, with no crop beyond the frame.',
     source: 'index.astro:391',
     measured: 'Frames 623 x 467 (4:3) at 1440; 326 x 245 on phones',
   },
@@ -2013,7 +2030,7 @@ export const placements: Placement[] = [
     section: 'Our clients',
     selector: '.over .clients .loop-set:first-child .loop-item, .over .dark-grid .words',
     weight: 'support',
-    now: "Eleven clients' logos as white marks drifting in one unbroken loop on a dark band, like the Nexova strip; pointing at one, focusing it or tapping it shows the name and industry and holds the loop; Escape lets it go. The owner cleared ten of them on 4 December 2026, so the live site shows the loop too; Lean.x's mark shows in previews only.",
+    now: "Eighteen clients' logos as white marks drifting in one unbroken loop on a dark band, like the Nexova strip; pointing at one, focusing it or tapping it shows the name and industry and holds the loop; Escape lets it go. The owner cleared sixteen of them on 4 December 2026, so the live site shows the loop too; Lean.x's and Ceritera's marks show in previews only.",
     assets: ['WK-11', 'WK-08'],
     guidance:
       'Marks only for clients who agreed; white and area-matched; one slow loop, held on point or tap and standing still for the keyboard. The industries come back as type (no tiles or icons) only if fewer than four clients are cleared.',
@@ -2054,7 +2071,7 @@ export const placements: Placement[] = [
     section: 'Head: the Nexova logo and its label',
     selector: '.product-head .product-logo-title, .product-head .container > .label',
     weight: 'support',
-    now: "Nexova's own logo, in blue, is the page's heading, under a store-icon label with its category.",
+    now: "Nexova's own logo, in white on the head's night (as nexova.my is), is the page's heading, under a store-icon label with its category.",
     assets: ['LG-06', 'LG-05'],
     guidance: "Keep the supplied logo as the heading; Nexova's icon may replace the label's store icon once approved.",
     source: 'products/[slug].astro:117, 114',
@@ -2063,13 +2080,13 @@ export const placements: Placement[] = [
   {
     id: 'NEXOVA-03',
     pages: ['/products/nexova/'],
-    section: 'Head picture: the store and its dashboard',
-    selector: '.product-head .head-photo',
+    section: 'Head picture: nexova.my itself',
+    selector: '.product-head .head-horizon',
     weight: 'hero',
-    now: "A wide rounded frame under the heading holds a stock photo of a night sky full of stars (Nexova's opening photo), standing in for a screenshot of a real Nexova store beside its dashboard.",
+    now: "Under the heading, nexova.my's home page as it was on 5 December 2026 (its floating Need help button left out of the capture), in a dark browser frame, with its phone view over the lower right corner, over a stock photo of the Earth's edge from near space whose band of atmosphere meets the frame's top edge.",
     assets: ['UI-01', 'UI-02'],
     guidance:
-      "The real store beside Nexova's dashboard, from the demo store (the draft note asks for 1600 x 1000): it also replaces the text card as the page's main image in search. The phone view of the same store for the 4:3 crop on phones.",
+      "Refresh the two captures (src/assets/nexova/site-desktop.jpg, 2880 x 1800, and site-phone.jpg, 780 x 1688) whenever nexova.my's home page changes, with its floating help button hidden. The owner confirms showing it.",
     source: 'products/[slug].astro:142',
     measured: '1365 x 585 at 1440 (21:9); 358 x 269 on phones (4:3)',
   },
@@ -2114,6 +2131,19 @@ export const placements: Placement[] = [
     measured: '880 x 136 at 1440; 358 x 179 on phones',
   },
   {
+    id: 'NEXOVA-08',
+    pages: ['/products/nexova/'],
+    section: 'Nexova Autopilot: One job, start to finish',
+    selector: '.ap-steps .ap-frame',
+    weight: 'support',
+    now: "Five step cards on the night navy, each opening on a stock photo of the batik example in a rounded 4:3 frame, by the owner's request of 5 December 2026: batik cloths on a rack, a planner reading Marketing Strategy, a maker photographing her work, hands typing, and a hand tapping a phone. Then the agent's icon and the step.",
+    assets: ['UI-05'],
+    guidance:
+      "Real material from one Autopilot run on one of Nexova's own stores, one piece per step, in the same 4:3 frames. Until then, scenes of the seller's side only: never screens of Autopilot or Nexova, and no one who could be taken for an AI agent.",
+    source: 'NexovaAutopilot.astro:106',
+    measured: 'Frames about 390 x 293 at 1440; 288 x 216 on phones, in a strip that swipes',
+  },
+  {
     id: 'SVC-02',
     pages: ['/services/'],
     section: 'Service photo cards',
@@ -2132,7 +2162,7 @@ export const placements: Placement[] = [
     section: 'Nexova card',
     selector: '.auto .nexova-aside',
     weight: 'support',
-    now: "“Want it to run itself?”, labelled Automated: the shared Nexova card in its light (paper) tone, as the page's last block before the footer, its button See Nexova (the title does not name it), beside the stock photo of the Earth from space in a rounded 4:3 frame.",
+    now: "“Prefer an AI team?”, labelled Nexova Autopilot: the shared Nexova card in its light (paper) tone, as the page's last block before the footer, its button See Nexova (the title does not name it) opening the Autopilot section, beside the stock photo of the Earth from space in a rounded 4:3 frame.",
     assets: ['3D-07', 'LG-05'],
     guidance: "Nexova's galaxy art in the frame, as on About; its icon may replace the label's spark once approved.",
     source: 'services/index.astro:84',
@@ -2206,13 +2236,13 @@ export const placements: Placement[] = [
   {
     id: 'CRE-03',
     pages: ['/services/creative-agency/'],
-    section: 'Nexova card (Auto content)',
+    section: 'Nexova card (Autopilot’s AI Creative)',
     selector: '.auto .nexova-aside',
     weight: 'support',
-    now: '“Nexova auto content” under the label “Prefer it automated?”: the shared dark Nexova card, its button See how it works (the title already names Nexova), the words on the left and, on the right, a stock photo (a phone on a tripod filming products) in a rounded 4:3 frame, the same photo as the Auto content tab on home; stacked on phones.',
+    now: '“Nexova’s AI Creative” under the label “Nexova Autopilot”: the shared dark Nexova card, its button See how it works (the title already names Nexova) opening the Autopilot section on Nexova’s page, the words on the left and, on the right, a stock photo (a phone on a tripod filming products) in a rounded 4:3 frame, the same photo as the Auto content tab on home; stacked on phones.',
     assets: ['UI-04', 'GR-04', 'LG-05'],
     guidance:
-      "Nexova's real capture of its Auto content output (a poster, a video frame, a post) in the 4:3 frame; the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
+      "The AI Creative's own work for one of Nexova's stores (a poster, a video frame, a post) in the 4:3 frame (previews show the dashed frame now); the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
     source: 'ServicePage.astro:295',
     measured: 'Card 1365 x 571, photo 584 x 438 at 1440; card 358 x 591, photo 299 x 224 on phones',
   },
@@ -2297,13 +2327,13 @@ export const placements: Placement[] = [
   {
     id: 'ADS-04',
     pages: ['/services/paid-advertising/'],
-    section: 'Nexova card (Auto Meta ads)',
+    section: 'Nexova card (Autopilot’s AI Digital Marketer)',
     selector: '.auto .nexova-aside',
     weight: 'support',
-    now: "“Nexova auto Meta ads” under the label “Prefer it automated?”: the shared dark Nexova card, its button See how it works (the title already names Nexova), the words on the left and, on the right, a stock photo (Facebook's ads page on a laptop) in a rounded 4:3 frame, the same photo as the Auto Meta ads tab on home; stacked on phones.",
+    now: "“Nexova’s AI Digital Marketer” under the label “Nexova Autopilot”: the shared dark Nexova card, its button See how it works (the title already names Nexova) opening the Autopilot section on Nexova’s page, the words on the left and, on the right, a stock photo (Facebook's ads page on a laptop) in a rounded 4:3 frame, the same photo as the Auto Meta ads tab on home; stacked on phones.",
     assets: ['UI-04', 'GR-04', 'LG-05'],
     guidance:
-      "Nexova's real capture of its Auto Meta ads output (an ad and its campaign summary) in the 4:3 frame; the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
+      "The AI Digital Marketer's own plan for one of Nexova's stores (an ad and its campaign plan, budgets blurred if wanted) in the 4:3 frame (previews show the dashed frame now); the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
     source: 'ServicePage.astro:295',
     measured: 'Card 1365 x 571, photo 584 x 438 at 1440; card 358 x 609, photo 299 x 224 on phones',
   },
@@ -2388,13 +2418,13 @@ export const placements: Placement[] = [
   {
     id: 'SEO-04',
     pages: ['/services/seo/'],
-    section: 'Nexova card (Auto SEO)',
+    section: 'Nexova card (Autopilot’s AI SEO Specialist)',
     selector: '.auto .nexova-aside',
     weight: 'support',
-    now: '“Nexova auto SEO” under the label “Prefer it automated?”: the shared dark Nexova card, its button See how it works (the title already names Nexova), the words on the left and, on the right, a stock photo (a new blog post open in its editor on a laptop, the Publish button above an SEO panel, hands at the keys) in a rounded 4:3 frame, the same photo as the Auto SEO tab on home; the page head keeps the only Google-on-a-phone picture; stacked on phones.',
+    now: '“Nexova’s AI SEO Specialist” under the label “Nexova Autopilot”: the shared dark Nexova card, its button See how it works (the title already names Nexova) opening the Autopilot section on Nexova’s page, the words on the left and, on the right, a stock photo (a new blog post open in its editor on a laptop, the Publish button above an SEO panel, hands at the keys) in a rounded 4:3 frame, the same photo as the Auto SEO tab on home; the page head keeps the only Google-on-a-phone picture; stacked on phones.',
     assets: ['UI-04', 'GR-04', 'LG-05'],
     guidance:
-      "Nexova's real capture of its Auto SEO output (Nexova's check and the page preview) in the 4:3 frame; the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
+      "The AI SEO Specialist's own article for one of Nexova's stores, as it shows on the store, in the 4:3 frame (previews show the dashed frame now); the navy card stays, never the service's look. Nexova's icon may replace the spark in the label once approved.",
     source: 'ServicePage.astro:295',
     measured: 'Card 1365 x 571, photo 584 x 438 at 1440; card 358 x 591, photo 299 x 224 on phones',
   },
@@ -2418,7 +2448,7 @@ export const placements: Placement[] = [
     section: 'Sites we built, live today',
     selector: '.web-sites .web-devices',
     weight: 'feature',
-    now: "Live sites the team built, as screenshots in a drawn browser with the phone view over its corner (the phone keeps a status bar strip above the page), beside each site's name, need and link: tropicorfoods.com large, then aceit.asia, specialistbmw.com (One X Transmission) and ftechlighting.com in a row of three (a sideways row below 1024 px), on the live site since 4 December 2026. This website's own home page takes the same pair only while no client's site is cleared.",
+    now: "Live sites the team built, as screenshots in a drawn browser with the phone view over its corner (the phone keeps a status bar strip above the page), beside each site's name, need and link. On the live site since 4 December 2026: tropicorfoods.com large, then seven more in rows of three that step down the page, the short last row centred (aceit.asia, bykiofficial.com, One X Transmission's site on its preview address, ftechlighting.com, MNA Dynamic Torque's simulator, binaplusdesign.my and firstclasscredit.com.my). This website's own home page takes the same pair only while no client's site is cleared.",
     assets: ['WK-12'],
     guidance:
       'The site as it is live today, the part we built, captured again whenever it changes; the screenshots stay whole and ungraded inside the drawn frames.',
@@ -2692,7 +2722,7 @@ export const placements: Placement[] = [
     section: 'Head: a wall of real posts',
     selector: '.work-head .work-wall',
     weight: 'feature',
-    now: "Under the heading, a wide rounded frame on a dark ground holds real posts in six staggered columns (three on phones), a different client beside and below each one, cropped by the frame; the columns drift a little as the head scrolls away. JV Auto Lube's and One X Transmission's posts (their phone numbers show) and Lean.x's are left out.",
+    now: "Under the heading (on a stock photo of a gallery that fades out before it), a wide rounded frame on a dark ground holds real posts in six staggered columns (three on phones), a different client beside and below each one, cropped by the frame; the columns drift a little as the head scrolls away. JV Auto Lube's and One X Transmission's posts (their phone numbers show) and Lean.x's are left out.",
     assets: ['WK-09'],
     guidance:
       "Real posts only, from clients who agreed; the frame crops the columns, so each post's subject sits in its middle.",
@@ -2705,7 +2735,7 @@ export const placements: Placement[] = [
     section: 'Client index: white marks',
     selector: '.clients-index .loop-item',
     weight: 'support',
-    now: "“Who we have worked with”: the eleven clients' white marks on a dark band, standing still, each with its name and industry; nine link down to their chapter. On the live site since 4 December 2026: ten marks, eight of them linked, as Lean.x's shows in previews only.",
+    now: "“Who we have worked with”: the eighteen clients' white marks on a dark band, standing still, each with its name and industry; sixteen link down to their chapter. On the live site since 4 December 2026: sixteen marks, fourteen of them linked, as Lean.x's and Ceritera's show in previews only.",
     assets: ['WK-11', 'WK-08'],
     guidance:
       "Marks only for clients who agreed, the same white marks as home's loop: an index, not a badge wall. A client's own one-colour logo replaces its made mark.",
@@ -2718,7 +2748,7 @@ export const placements: Placement[] = [
     section: 'Live-site screenshots',
     selector: '.chapter .device-pair',
     weight: 'feature',
-    now: "Four clients' live sites (Tropicor Foods, AceTeam Networks, One X Transmission, FTECH Lightings) as screenshots in a drawn dark browser with the phone view over its corner, its status bar strip above the page, at the top of their chapter's panel.",
+    now: "Ten clients' sites (Tropicor Foods, AceTeam Networks, BYKI, One X Transmission, FTECH Lightings, MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise; Ceritera's too in previews) as screenshots in a drawn dark browser with the phone view over its corner, its status bar strip above the page, at the top of their chapter's panel.",
     assets: ['WK-12'],
     guidance:
       'The site as it is live today, the part we built; a fresh capture whenever the site changes. The frames are drawn in code; the screenshot inside stays whole and ungraded.',
@@ -2731,7 +2761,7 @@ export const placements: Placement[] = [
     section: "Client posts, in each client's chapter",
     selector: '.chapter .posts .post',
     weight: 'feature',
-    now: "44 real posts and ads from eight clients, on a panel in each client's own tone beside the brief and what we delivered: the first post large, the rest in a grid; each opens full size in a viewer. FTECH Lightings shows its site only; Kalima and Buana Kita are listed under Also with. All on the live site since 4 December 2026 but Lean.x's two posts, which show in previews only.",
+    now: "44 real posts and ads from eight clients, on a panel in each client's own tone beside the brief and what we delivered: the first post large, the rest in a grid; each opens full size in a viewer. Zakat Selangor's chapter shows two of its TikTok videos as covers that open them on TikTok. FTECH Lightings and the showroom clients show their sites only. Kalima and Buana Kita are listed under Also with. All on the live site since 4 December 2026 but Lean.x's two posts and Ceritera's site, which show in previews only.",
     assets: ['WK-09', 'WK-10'],
     guidance:
       "The work as it ran, at its own shape and uncropped; no device frames, tilts or regrading. The panel's tone comes from the client's own colours (tone in src/data/clients.ts).",
@@ -2840,7 +2870,7 @@ export const flows: PageFlow[] = [
         weight: 'support',
         action: 'replace',
         placements: ['HOME-02', 'HOME-03', 'HOME-04'],
-        note: "Sketches round the title and photos in the cards, by the owner's choice (4 December 2026): the sketches take the palette; Nexova's card keeps its logo, turns navy under A and takes its galaxy art (3D-07); the team card keeps its stock photo until PH-01.",
+        note: "Sketches round the title and photos in the cards, by the owner's choice (4 December 2026): the sketches take the palette; both cards show the owner's own images, and Nexova's keeps its logo and turns navy under A.",
       },
       {
         section: 'Statement',
@@ -2962,7 +2992,7 @@ export const flows: PageFlow[] = [
     sequence: [
       {
         section: 'Page head',
-        surface: 'Page colour, a wide night picture under the heading',
+        surface: 'Night navy: nexova.my in a browser and on a phone, on a stock photo of the Earth’s edge from near space',
         weightNow: 'hero',
         weight: 'hero',
         action: 'replace',
@@ -2976,6 +3006,15 @@ export const flows: PageFlow[] = [
         weight: 'support',
         action: 'restyle',
         placements: ['NEXOVA-05'],
+      },
+      {
+        section: 'Nexova Autopilot',
+        surface: 'Night navy: the team diagram, five step cards with a photo each, then where you decide',
+        weightNow: 'support',
+        weight: 'support',
+        action: 'replace',
+        placements: ['NEXOVA-08'],
+        note: "Stock scenes of the batik example stand in for one Autopilot run on one of Nexova's own stores.",
       },
       {
         section: 'What Nexova does',
@@ -3027,7 +3066,7 @@ export const flows: PageFlow[] = [
     sequence: [
       {
         section: 'Page head',
-        surface: 'Page colour, type',
+        surface: 'A stock photo of a bright studio office under a page-colour veil, fading into the page',
         weightNow: 'support',
         weight: 'support',
         action: 'keep',
@@ -3762,7 +3801,7 @@ export const flows: PageFlow[] = [
     sequence: [
       {
         section: 'Page head',
-        surface: 'Page colour, a wall of real posts',
+        surface: 'A stock photo of a gallery under a page-colour veil, then a wall of real posts',
         weightNow: 'feature',
         weight: 'feature',
         action: 'keep',
@@ -3796,7 +3835,7 @@ export const flows: PageFlow[] = [
         placements: ['WORK-01'],
       },
     ],
-    note: "Real work only: posts and live-site screenshots from your portfolio and the clients' sites, live since 4 December 2026 for every client but Lean.x (previews only); the case studies stay drafts until you document them.",
+    note: "Real work only: posts from your portfolio, Zakat Selangor's TikTok videos as covers, and screenshots of the clients' sites (six from your showroom), live since 4 December 2026 for every client but Lean.x and Ceritera (previews only); the case studies stay drafts until you document them.",
   },
   {
     page: '/work/online-seller-own-store/',
@@ -3841,7 +3880,7 @@ export const flows: PageFlow[] = [
   },
   {
     page: '/work/google-ads-enquiries/',
-    pageName: 'Case: services firm',
+    pageName: 'Case: One X Transmission (draft)',
     build: 'draft',
     sequence: [
       {
@@ -4048,9 +4087,9 @@ export const openDecisions: Decision[] = [
   },
   {
     question: 'Which real work may we show?',
-    why: "Client work needs written permission. Eleven clients, 44 posts and screenshots of four live sites from your portfolio are on /work/ and in the service pages' stories; the owner cleared ten of the clients on 4 December 2026, so all but Lean.x's show on the live site, and the case studies stay drafts.",
+    why: "Client work needs written permission. Eighteen clients are on /work/: from your portfolio, your showroom and Zakat Selangor, with 44 posts, two TikTok videos and screenshots of eleven sites. Twelve of them are also in the service pages' stories. The owner cleared sixteen of them on 4 December 2026, so all but Lean.x's and Ceritera's show on the live site, and the case studies stay drafts.",
     options:
-      "Decided on 4 December 2026: confirm each client, then set it live (draft: false in src/data/clients.ts); every client but Lean.x is live. Still open: whether Lean.x appears (see below), JV Auto Lube's number of partner workshops, whether specialistbmw.com is One X Transmission's site, and the case studies and anonymised reports, which need real figures with their dates and written permission.",
+      "Decided on 4 December 2026: confirm each client, then set it live (draft: false in src/data/clients.ts); every client but Lean.x and Ceritera is live. Still open: whether Lean.x appears and whether Ceritera is a client (see below), JV Auto Lube's number of partner workshops, the live domains of One X Transmission's, Jom Kaki Motor's and Saiboss Enterprise's sites, and the case studies and anonymised reports, which need real figures with their dates and written permission.",
     blocks: [
       'WK-01',
       'WK-02',
@@ -4077,19 +4116,18 @@ export const openDecisions: Decision[] = [
   },
   {
     question: 'When is the photo session, and who appears?',
-    why: "One session covers the team, office, path, service and WhatsApp photos, and can take the footer's city at night: it replaces most stock stand-ins.",
+    why: "One session covers the team, office, service and WhatsApp photos, and can take the footer's city at night: it replaces most stock stand-ins.",
     options: 'A photographer (recommended) or in-house; two strategists or more; building OK.',
-    blocks: ['PH-01', 'PH-03', 'PH-04', 'PH-05', 'PH-07', 'PH-08', 'PH-09', 'PH-11'],
+    blocks: ['PH-01', 'PH-03', 'PH-04', 'PH-05', 'PH-08', 'PH-09', 'PH-11'],
   },
   {
     question: 'When do the stock stand-ins come down?',
-    why: "Thirty-five stock photos (src/data/visuals.ts) and one stock clip stand in across the site. One stands for the team, by the owner's choice: the two colleagues on home's Two ways team card, until PH-01 replaces them; About's head waits for PH-01.",
+    why: "Thirty-eight stock photos (src/data/visuals.ts) and one stock clip stand in across the site; About's head waits for PH-01.",
     options:
       "Replace each as its real photo arrives: decorative stand-ins may stay after launch, and About's head stays without a photo until the team's own exists (recommended); or replace every stand-in before launch.",
     blocks: [
       'PH-01',
       'PH-05',
-      'PH-07',
       'PH-08',
       'PH-09',
       'PH-10',
@@ -4097,6 +4135,7 @@ export const openDecisions: Decision[] = [
       '3D-07',
       '3D-08',
       'UI-04',
+      'UI-05',
       'WK-01',
       'WK-02',
       'WK-03',
@@ -4160,9 +4199,15 @@ export const openDecisions: Decision[] = [
   },
   {
     question: 'Should Lean.x appear as a client?',
-    why: 'It is a sister company. Most of its posts on the portfolio promote Nexova, one with an old free offer, so only its two festive posts are shown. Its mark and posts show in previews only; the other ten clients have been live since 4 December 2026.',
+    why: 'It is a sister company. Most of its posts on the portfolio promote Nexova, one with an old free offer, so only its two festive posts are shown. Its mark and posts show in previews only; sixteen other clients have been live since 4 December 2026.',
     options: 'Keep it with the two festive posts; keep the logo without posts; or leave it out.',
     blocks: ['WK-08', 'WK-09', 'WK-11'],
+  },
+  {
+    question: 'Is Ceritera a client?',
+    why: "It is in your showroom, but ceritera.io did not answer on 4 December 2026 and the build we made is live only on a preview address, so it could be a concept. Its name, set in type, and its site show in previews only.",
+    options: 'Confirm it, with its logo and live domain if it has them; or leave it out.',
+    blocks: ['WK-08', 'WK-11', 'WK-12'],
   },
 ];
 
@@ -4170,7 +4215,7 @@ export const phases: Phase[] = [
   {
     name: 'Launch blockers',
     when: 'Now, before the domain moves',
-    why: "Licensed fonts, official platform marks, the old PDF address and approved logo files are needed to launch. No team photo blocks the move now: the stock photo on home's Two ways team card stays by the owner's choice until PH-01 replaces it, and About's head shows no photo until then.",
+    why: "Licensed fonts, official platform marks, the old PDF address and approved logo files are needed to launch. No team photo blocks the move now: home's Two ways team card has shown the owner's own image since 4 December 2026, and About's head shows no photo until PH-01 exists.",
     assets: ['FT-01', 'IC-03', 'DOC-01', 'LG-01', 'LG-03', 'LG-04', 'GR-06', 'LG-02', '3D-01'],
   },
   {
@@ -4183,7 +4228,7 @@ export const phases: Phase[] = [
     name: 'Nexova captures',
     when: "Before launch for the head of Nexova's page, then the rest",
     why: "The biggest proof the company controls: one capture set fills every Nexova spot (the stage's tabs and cards, the Nexova cards on the service pages and Contact, the head of Nexova's page). The owner's image fills the Nexova opening on home and /products/ (3D-08), and the galaxy art Nexova's cards (3D-07).",
-    assets: ['UI-01', 'UI-02', 'LG-05', 'UI-04', 'LG-06', '3D-07', '3D-08'],
+    assets: ['UI-01', 'UI-02', 'LG-05', 'UI-04', 'UI-05', 'LG-06', '3D-07', '3D-08'],
   },
   {
     name: 'Photo session at 8trium',

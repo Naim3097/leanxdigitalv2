@@ -63,7 +63,7 @@ export const GET: APIRoute = () => {
     '',
     '## Team',
     '',
-    ...people.map((m) => `- ${m.fullName}: ${m.role} (${m.focus.toLowerCase()})`),
+    ...people.map((m) => `- ${m.fullName}: ${m.role} (${m.focus})`),
     `- Our strategists also share how they work at ${listOf(
       people.flatMap((m) => (m.ownSite ? [`${m.ownSite.brand} (${m.ownSite.url})`] : [])),
     )}. ${people.flatMap((m) => (m.ownSite ? [m.ownSite.disclaimer] : [])).join(' ')}`,

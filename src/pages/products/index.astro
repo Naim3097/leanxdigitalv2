@@ -18,7 +18,7 @@ const count = countWord(products.length);
 const names = listOf(products.map((p) => p.name));
 const title = `Products: ${names} | ${site.name}`;
 const description =
-  'Nexova, from Lean X Digital: a store website that grows itself, with auto content, auto Meta ads and auto SEO, and stock synced to Shopee and TikTok Shop.';
+  'Nexova, from Lean X Digital: a store website that grows by itself, with an AI team for content, Meta ads and SEO, and stock synced to Shopee and TikTok Shop.';
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Products', path],
@@ -53,8 +53,9 @@ const eyebrow = (p: (typeof products)[number], i: number) =>
       <Label icon="store">{products.length === 1 ? 'Our product' : `${count} products`}</Label>
       <h1>Products</h1>
       <p class="lede">
-        Lean X Digital makes {names}, a store website that grows itself. On its own, it runs the same content, Meta ads
-        and SEO workflows our team uses with clients. You run the shop.
+        Lean X Digital makes {names}, a store website that grows by itself. Its AI team, Nexova Autopilot, runs the
+        same content, Meta ads and SEO workflows our team uses with clients. You run the shop and approve every ad
+        spend.
       </p>
       {
         showDrafts && (
@@ -76,7 +77,7 @@ const eyebrow = (p: (typeof products)[number], i: number) =>
     {
       products.map((p, i) =>
         p.slug === staged ? (
-          <NexovaStage intro bg="nexova-bg" eyebrow={eyebrow(p, i)} titleId={`${p.slug}-title`} />
+          <NexovaStage intro bg="nexova-bg" bgPriority={i === 0} eyebrow={eyebrow(p, i)} titleId={`${p.slug}-title`} />
         ) : (
           <section class="section product" aria-labelledby={`${p.slug}-title`}>
             <div class="container">
