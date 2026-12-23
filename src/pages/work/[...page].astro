@@ -28,9 +28,10 @@ export function getStaticPaths() {
 
 const path = '/work/';
 // The title names case studies only while there are some to show
-const title = pageTitle(visibleCaseStudies.length > 0 ? 'Client work and case studies' : 'Client work');
-const description =
-  'What Lean X Digital’s team has done for clients across Malaysia: what each one needed and what we made, shown with their permission.';
+const title = pageTitle(
+  visibleCaseStudies.length > 0 ? 'Client work and case studies' : 'Client work: websites, ads and social media',
+);
+const description = `Websites, ads, social media and systems Lean X Digital’s team has made for ${liveClients.length} clients across Malaysia: each brief, what we delivered and the work itself.`;
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Work', path],
@@ -38,6 +39,28 @@ const crumbs: [string, string][] = [
 const live = liveClients.length + liveCaseStudies.length > 0;
 const updated = [...visibleClients, ...visibleCaseStudies].map((c) => c.updated).sort().at(-1) ?? '';
 const serviceName: Record<string, string> = Object.fromEntries(services.map((s) => [s.slug, s.name]));
+// Each piece of delivered work opens the service page that does it, where there is one (data/focus-services.ts)
+const workPage: Record<string, string> = {
+  'Social media management': 'social-media-management',
+  'Content creation': 'social-media-management',
+  'Meta ads': 'facebook-ads',
+  'Google Ads': 'google-ads',
+  'Ads management': 'paid-advertising',
+  SEO: 'seo',
+  'Google Business Profile': 'seo',
+  Website: 'web-development',
+  'Website in English and Bahasa Malaysia': 'web-development',
+  'Website in Bahasa Malaysia': 'web-development',
+  'App development': 'web-development',
+  'Landing pages': 'landing-pages',
+  'Campaign landing page': 'landing-pages',
+  'Business operations system': 'crm',
+  'Instant price checker': 'automation',
+  'WhatsApp booking': 'automation',
+  '3D online store': 'ecommerce',
+  'Brand identity': 'creative-agency',
+  'Short-form video': 'creative-agency',
+};
 const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.client);
 
 /* ---------- Presentation only: nothing below adds content ---------- */
@@ -140,7 +163,7 @@ const schema = [
       wall.length > 0 && (
         <div class="container work-wall-wrap">
           <div class="work-wall" aria-hidden="true" data-surface="dark">
-            {wall.map((col) => (
+            {wall.map((col, c) => (
               <div class="wall-col">
                 {col.map((p, r) => (
                   <Picture
@@ -149,7 +172,7 @@ const schema = [
                     formats={['avif', 'webp']}
                     widths={[160, 240, 320, 480]}
                     sizes="(min-width: 64rem) 14vw, (min-width: 48rem) 16vw, 31vw"
-                    loading={r === 0 ? 'eager' : 'lazy'}
+                    loading={r === 0 && c < 3 ? 'eager' : 'lazy'}
                     decoding="async"
                     class="wall-post"
                   />
@@ -261,7 +284,10 @@ const schema = [
                       <dd>
                         <ul class="chapter-work">
                           {c.work.map((w) => (
-                            <li>{w}</li>
+                            <li>
+                              {workPage[w] && <a href={`/services/${workPage[w]}/`}>{w}</a>}
+                              {!workPage[w] && w}
+                            </li>
                           ))}
                         </ul>
                       </dd>

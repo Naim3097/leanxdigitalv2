@@ -13,11 +13,15 @@ import Visual from '../Visual.astro';
 import DraftNote from '../DraftNote.astro';
 import ServicePicks from '../ServicePicks.astro';
 import NexovaAside from '../NexovaAside.astro';
+import ServiceParts from './ServiceParts.astro';
+import RelatedReading from '../insights/RelatedReading.astro';
 import { site, formatDate, pageTitle } from '../../data/site';
-import { whatsappUrl, type Service } from '../../data/services';
+import { findService, partsOf, serviceName, servicePath, whatsappUrl, type Service } from '../../data/services';
+import type { FocusService } from '../../data/focus-services';
 import { products } from '../../data/products';
-import { serviceVisual, type VisualKey } from '../../data/visuals';
+import { servicePhoto, type VisualKey } from '../../data/visuals';
 import { webPage, breadcrumbs, serviceNodes, faqPage, serviceId } from '../../lib/schema';
+import { searchImages } from '../../lib/search-images';
 import { workRows } from '../../lib/rows';
 import { lcFirst, countWord } from '../../lib/text';
 import { showDrafts } from '../../lib/drafts';
@@ -27,21 +31,31 @@ import { priceReferences } from '../../data/review';
 import { serviceAgentSupply } from '../../data/autopilot';
 
 interface Props {
-  service: Service;
+  service: Service | FocusService;
 }
 
 const { service: s } = Astro.props;
-const path = `/services/${s.slug}/`;
+const path = servicePath(s);
 const title = pageTitle(s.seoTitle);
+// A part of a service (data/focus-services.ts) sits under it: in the breadcrumbs, in its label, and at the foot,
+// where it points back to it and to the parts beside it
+const parent = s.parent ? findService(s.parent) : undefined;
+const beside = 'related' in s ? s.related : undefined;
+const hasParts = partsOf(s.slug).length > 0;
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Services', '/services/'],
-  [s.name, path],
+  ...(parent ? ([[serviceName(parent), servicePath(parent)]] as [string, string][]) : []),
+  [serviceName(s), path],
 ];
 const nexova = products[0];
 const image = `/og/${s.slug}.png`;
 const related = visibleCaseStudies.filter((c) => c.services.includes(s.slug));
 const quote = related.find((c) => c.quote)?.quote;
+
+// For search results the structured data names the service's photo, not the text card (lib/search-images.ts)
+const searchPhoto = servicePhoto(s.slug);
+const searchImage = searchPhoto ? (await searchImages(searchPhoto))[0] : image;
 
 const schema = [
   webPage({
@@ -51,7 +65,7 @@ const schema = [
     updated: s.updated,
     hasBreadcrumb: true,
     about: serviceId(s),
-    image,
+    image: searchImage,
   }),
   breadcrumbs(path, crumbs),
   ...serviceNodes(s),
@@ -63,7 +77,7 @@ const schema = [
 // The head is the same photo as this service's card on the home page and /services/, so the card a visitor
 // chose opens into its page. Each service then tells its own story (the slot), and the parts every service
 // shares (how it works, prices, the automated version, questions, key facts) follow in one style.
-const photo = serviceVisual(s.slug);
+const photo = servicePhoto(s.slug);
 
 // The audience line inks in word by word as it scrolls into view.
 const audienceWords = s.audience.split(' ');
@@ -79,12 +93,20 @@ const autoVisual: Partial<Record<string, VisualKey>> = {
   'creative-agency': 'feature-content',
   'paid-advertising': 'feature-meta-ads',
   seo: 'feature-seo',
+  'facebook-ads': 'job-approve',
+  ecommerce: 'ways-nexova',
+  'ai-solutions': 'path-nexova',
 };
 const autoPhoto = autoVisual[s.slug];
 const agentSupply = serviceAgentSupply[s.slug];
 
 // Key facts as a bento grid (Facts.astro fills the last row).
-const facts: [string, string][] = [...s.facts, ['Run by', site.name]];
+// Where we are goes on every service page, so the page says it in its own words, not only in the footer
+const facts: [string, string][] = [
+  ...s.facts,
+  ['Run by', site.name],
+  ['Based in', `${site.address.area}, ${site.address.city}. We work with businesses across ${site.address.countryName}`],
+];
 const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
 ---
 
@@ -122,7 +144,7 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
           }
           <div class="service-hero-copy">
             <Label icon={serviceIcons[s.slug] ?? 'layers'} class="service-hero-label">Service · {s.category}</Label>
-            <h1>{s.name}</h1>
+            <h1>{s.heading ?? s.name}</h1>
             <p class="lede">{s.definition}</p>
             <div class="actions head-actions">
               <a class="btn btn-primary" href={whatsappUrl(s)} data-magnetic>
@@ -182,6 +204,16 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
         }
       </slot>
     </div>
+
+    {
+      hasParts && (
+        <ServiceParts
+          service={s}
+          title="Go straight to what you need"
+          text="Each has a page of its own, with what’s included, how it works and what moves the price."
+        />
+      )
+    }
 
     <section class="section section-white" aria-labelledby="steps-title">
       <div class="container duo how">
@@ -298,7 +330,7 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
           <div class="container">
             <NexovaAside
               label={`${nexova.name} Autopilot`}
-              title={`${nexova.name}’s ${s.automated.feature}`}
+              title={s.automated.title ?? `${nexova.name}’s ${s.automated.feature}`}
               titleId="auto-title"
               text={s.automated.text}
               photo={autoPhoto}
@@ -322,7 +354,7 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
 
     <FaqBlock
       faqs={s.faqs}
-      title={s.slug === 'creative-agency' ? 'Questions about our creative agency' : `Questions about ${lcFirst(s.name)}`}
+      title={s.faqTitle ?? `Questions about ${lcFirst(s.name)}`}
       id="faq-title"
       whatsapp={whatsappUrl(s)}
       openFirst
@@ -343,22 +375,37 @@ const hasProof = Boolean(s.pricing || showDrafts || related.length > 0);
     </aside>
   </article>
 
-  <section class="section others" aria-labelledby="others-title">
+  <RelatedReading service={s.slug} />
+
+  <section class="section section-white others" aria-labelledby="others-title">
     <div class="container">
       <div class="intro">
-        <h2 id="others-title" data-split>Other services</h2>
+        <h2 id="others-title" data-split>{parent ? 'Works well with' : 'Other services'}</h2>
         <p>
-          Also from {site.name}. Selling online? <a href={`/products/${nexova.slug}/`}>See {nexova.name}</a>.
+          {
+            parent && (
+              <>
+                This is part of our <a href={servicePath(parent)}>{lcFirst(parent.name)}</a> service.{' '}
+              </>
+            )
+          }
+          {!parent && <>Also from {site.name}. </>}
+          Selling online? <a href={`/products/${nexova.slug}/`}>See {nexova.name}</a>.
         </p>
       </div>
       <div class="others-picks">
-        <ServicePicks exclude={s.slug} />
+        <ServicePicks exclude={s.slug} slugs={beside} />
       </div>
     </div>
   </section>
 </Base>
 
 <style>
+  /* With no article to read between them, the key facts and the services share one white section: one gap, not two */
+  article + .others {
+    padding-top: 0;
+  }
+
   /* ---------- Head: the service's photo as a large card, the words at its foot ---------- */
   .service-head {
     padding: clamp(5.5rem, 4.5rem + 3vw, 7.5rem) 0 0;

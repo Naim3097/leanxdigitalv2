@@ -28,6 +28,10 @@ interface Props {
   footerJoin?: boolean;
   /** WhatsApp link for this page's call to action and footer, pre-filled for the page's topic. */
   whatsapp?: string;
+  /** An Insights article: its dates and topic, for the share tags. */
+  article?: { published: string; updated: string; section: string };
+  /** Point feed readers to the Insights feed. Articles do so without being asked. */
+  feed?: boolean;
 }
 
 const {
@@ -41,6 +45,8 @@ const {
   invitation,
   footerJoin = false,
   whatsapp = whatsappFor(Astro.url.pathname),
+  article,
+  feed = Boolean(article),
 } = Astro.props;
 
 const canonical = absoluteUrl(Astro.url.pathname);
@@ -79,8 +85,18 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    {feed && <link rel="alternate" type="application/rss+xml" title={`${site.name} Insights`} href="/insights/rss.xml" />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={`${article.published}T00:00:00+08:00`} />
+          <meta property="article:modified_time" content={`${article.updated}T00:00:00+08:00`} />
+          <meta property="article:section" content={article.section} />
+        </>
+      )
+    }
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content={site.ogLocale} />
     <meta property="og:title" content={title} />

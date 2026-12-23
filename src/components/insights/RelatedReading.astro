@@ -1,0 +1,32 @@
+---
+// Insights articles that support a service, on that service's page: what buyers read before they ask. Nothing shows
+// while no article names the service.
+import Label from '../Label.astro';
+import ArticleGrid from './ArticleGrid.astro';
+import { articlesFor } from '../../lib/insights';
+
+interface Props {
+  /** The service's slug. */
+  service: string;
+  title?: string;
+  tone?: 'page' | 'white';
+}
+const { service, title = 'Worth reading first', tone = 'page' } = Astro.props;
+const articles = await articlesFor(service);
+---
+
+{
+  articles.length > 0 && (
+    <section class:list={['section', { 'section-white': tone === 'white' }]} aria-labelledby="reading-title">
+      <div class="container">
+        <div class="intro">
+          <Label icon="book">Insights</Label>
+          <h2 id="reading-title" data-split>
+            {title}
+          </h2>
+        </div>
+        <ArticleGrid articles={articles} />
+      </div>
+    </section>
+  )
+}

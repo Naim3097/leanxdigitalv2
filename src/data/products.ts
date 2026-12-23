@@ -64,10 +64,10 @@ export const rm = (amount: number | string) => `RM ${amount}`;
 /** "From RM 79 a month" */
 export const priceShort = (price: Price) => `From ${rm(price.monthly)} a month`;
 
-/** The yearly option, said so it can never read as a monthly price: "or RM 490 a year, billed annually" */
+/** The yearly option, said so it can never read as a monthly price: "or RM 480 a year, billed annually" */
 export const priceYearly = (price: Price) => (price.yearly ? `or ${rm(price.yearly)} a year, billed annually` : '');
 
-/** The price as one dated line: "From RM 79 a month, or RM 490 a year, billed annually (December 2026)". */
+/** The price as one dated line: "From RM 79 a month, or RM 480 a year, billed annually (December 2026)". */
 export const priceLine = (price: Price) =>
   [
     price.yearly ? `${priceShort(price)}, ${priceYearly(price)}` : priceShort(price),
@@ -75,13 +75,13 @@ export const priceLine = (price: Price) =>
     ` (${price.asOf})`,
   ].join('');
 
-// Nexova's price. From the owner on 4 December 2026: from RM 79 a month, or RM 490 when billed annually for one
-// year. (The earlier offer of RM 10 for the first month, dated November 2026, is no longer shown.) To show no price
+// Nexova's price. From the owner on 4 December 2026: from RM 79 a month. On 21 December 2026 the owner confirmed
+// RM 480 a year, billed annually, as nexova.my/pricing says, and asked that its RM 10 first month stay off this site. To show no price
 // at all, set nexovaPrice to undefined. Every place that shows the price follows, this file's facts, cost answer
 // and description too. (Written with `as`, so the code below still type-checks when the value is undefined.)
 const nexovaPrice = {
   monthly: 79,
-  yearly: 490,
+  yearly: 480,
   asOf: 'December 2026',
   url: 'https://www.nexova.my/pricing',
 } as Price | undefined;

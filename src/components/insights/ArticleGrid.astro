@@ -1,0 +1,61 @@
+---
+// Article cards in a grid: three across on laptops, two on tablets, one on phones. Two cards stay two across, so a
+// row never ends with a gap where a third would be.
+import ArticleCard from './ArticleCard.astro';
+import type { Article } from '../../lib/insights';
+
+interface Props {
+  articles: Article[];
+  titleTag?: 'h2' | 'h3';
+}
+const { articles, titleTag = 'h3' } = Astro.props;
+---
+
+<ul class:list={['article-grid', `article-grid-${Math.min(articles.length, 3)}`]} role="list">
+  {
+    articles.map((article) => (
+      <li>
+        <ArticleCard article={article} titleTag={titleTag} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .article-grid {
+    display: grid;
+    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+
+  .article-grid li {
+    display: grid;
+    min-width: 0;
+  }
+
+  .article-grid-1 {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 45rem) {
+    .article-grid-2,
+    .article-grid-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Three cards on a tablet: the last one takes the row rather than leaving half of it empty */
+    .article-grid-3 li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .article-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .article-grid-3 li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+</style>

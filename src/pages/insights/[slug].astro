@@ -1,0 +1,578 @@
+---
+// One Insights article, made from its Markdown file (src/content/insights/). The answer comes first, then the article
+// with its contents list beside it, then who wrote it and where the figures come from, the service that does the
+// work, the questions and more to read. Everything above and below the words comes from the file's own facts.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Label from '../../components/Label.astro';
+import HeadPhoto from '../../components/HeadPhoto.astro';
+import FaqBlock from '../../components/FaqBlock.astro';
+import DraftNote from '../../components/DraftNote.astro';
+import ArticleGrid from '../../components/insights/ArticleGrid.astro';
+import ServiceCard from '../../components/insights/ServiceCard.astro';
+import type { Invitation } from '../../components/Footer.astro';
+import { site, pageTitle, formatDate, whatsappFor } from '../../data/site';
+import { findService, people, whatsappUrl } from '../../data/services';
+import { topics } from '../../data/topics';
+import type { VisualKey } from '../../data/visuals';
+import { searchImages } from '../../lib/search-images';
+import { showDrafts } from '../../lib/drafts';
+import { articlePath, minutesToRead, relatedTo, visibleArticles, type Article } from '../../lib/insights';
+import { webPage, breadcrumbs, blogPosting, faqPage, serviceId } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await visibleArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props as { article: Article };
+const a = article.data;
+const path = articlePath(article);
+const { Content, headings } = await render(article);
+
+// The services it supports must exist: a wrong slug stops the build rather than linking nowhere
+const services = a.services.map((slug) => {
+  const s = findService(slug);
+  if (!s) throw new Error(`Insights: no service "${slug}" in data/services.ts (${article.id})`);
+  return s;
+});
+const [main, ...more] = services;
+const author = a.author ? people.find((p) => p.slug === a.author) : undefined;
+if (a.author && !author) throw new Error(`Insights: no person "${a.author}" in data/services.ts (${article.id})`);
+
+const topic = topics[a.topic];
+const minutes = minutesToRead(article);
+const contents = headings.filter((h) => h.depth === 2);
+const related = await relatedTo(article);
+
+const title = pageTitle(a.seoTitle);
+const image = `/og/insights-${article.id}.png`;
+const crumbs: [string, string][] = [
+  ['Home', '/'],
+  ['Insights', '/insights/'],
+  [a.subject, path],
+];
+// The structured data names the article's photo in three shapes, not the text card: see lib/search-images.ts
+const photos = await searchImages(a.photo as VisualKey);
+const words = (article.body ?? '').split(/\s+/).filter(Boolean).length;
+
+const schema = [
+  webPage({
+    path,
+    title,
+    description: a.description,
+    updated: a.updated,
+    hasBreadcrumb: true,
+    about: serviceId(main),
+    mainEntity: `${site.url}${path}#article`,
+    image: photos[0],
+  }),
+  breadcrumbs(path, crumbs),
+  blogPosting({
+    path,
+    headline: a.title,
+    description: a.description,
+    published: a.published,
+    updated: a.updated,
+    images: photos,
+    section: topic.name,
+    about: services.map(serviceId),
+    author,
+    sources: a.sources,
+    words,
+  }),
+  faqPage(path, a.faqs),
+];
+
+const ask = `I read your article on ${a.subject}. Here’s my business: `;
+const whatsapp = whatsappFor(path, ask);
+const invitation: Invitation = {
+  title: 'Want a straight answer for your own business?',
+  text: 'Send us your website or page on WhatsApp, with what you have tried so far. We reply in English or Bahasa Malaysia, whichever is easier for you.',
+  actions: [
+    { label: 'WhatsApp us', href: whatsapp, icon: 'whatsapp' },
+    { label: 'See our services', href: '/services/' },
+  ],
+};
+---
+
+<Base
+  title={title}
+  description={a.description}
+  image={image}
+  imageAlt={a.title}
+  schema={schema}
+  whatsapp={whatsapp}
+  invitation={invitation}
+  noindex={a.draft}
+  article={{ published: a.published, updated: a.updated, section: topic.name }}
+>
+  <article class="insight">
+    <header class="page-head insight-head">
+      <div class="container">
+        <Breadcrumbs items={crumbs} />
+        <Label icon={topic.icon}>{topic.name}</Label>
+        <h1>{a.title}</h1>
+        <p class="lede">{a.lede}</p>
+        <p class="byline">
+          <span>By {author ? author.fullName : site.name}</span>
+          {a.updated !== a.published && (
+            <span>
+              Published <time datetime={a.published}>{formatDate(a.published)}</time>
+            </span>
+          )}
+          <span>
+            {a.updated === a.published ? 'Published' : 'Updated'}
+            <time datetime={a.updated}>{formatDate(a.updated)}</time>
+          </span>
+          <span>{minutes} min read</span>
+        </p>
+      </div>
+      <HeadPhoto name={a.photo as VisualKey} class="insight-photo" />
+    </header>
+
+    {
+      showDrafts && a.draft && (
+        <div class="narrow insight-draft">
+          <DraftNote label="Draft article: not on the live site">
+            <p>
+              Set <code>draft: false</code> in src/content/insights/{article.id}.md once it has been read through and every
+              figure has its source.
+            </p>
+          </DraftNote>
+        </div>
+      )
+    }
+
+    <div class="section insight-body">
+      <div class="container insight-grid">
+        <div class="answer" data-rise>
+          <p class="eyebrow">The short answer</p>
+          <p class="answer-text">{a.answer}</p>
+        </div>
+
+        {
+          contents.length > 2 && (
+            <nav class="toc" aria-labelledby="toc-title">
+              <p class="eyebrow" id="toc-title">
+                In this article
+              </p>
+              <ol>
+                {contents.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+                <li>
+                  <a href="#faq-title">Questions</a>
+                </li>
+              </ol>
+            </nav>
+          )
+        }
+
+        <div class="insight-words">
+          <div class="prose">
+            <Content />
+          </div>
+
+          <div class="about-article">
+            <div>
+              <p class="eyebrow">Who wrote this</p>
+              <p>
+                {
+                  author ? (
+                    <>
+                      {author.fullName}, {author.role}. <a href="/about/#team">About the team</a>.
+                    </>
+                  ) : (
+                    <>
+                      The team at {site.name}. We run ads, SEO and social media for businesses across Malaysia, and build
+                      their websites and systems, from our office in <span class="nowrap">Kuala Lumpur</span>.{' '}
+                      <a href="/about/">About us</a>.
+                    </>
+                  )
+                }
+              </p>
+            </div>
+            {
+              a.sources.length > 0 && (
+                <div>
+                  <p class="eyebrow">Sources</p>
+                  <ul class="sources">
+                    {a.sources.map((s) => (
+                      <li>
+                        <a href={s.url} rel="noopener">
+                          {s.title}
+                        </a>{' '}
+                        <span>read {formatDate(s.checked)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section-s insight-service" aria-labelledby="do-title">
+      <div class="container">
+        <ServiceCard service={main} more={more} titleId="do-title" whatsapp={whatsappUrl(main, path)} />
+      </div>
+    </section>
+
+    <FaqBlock faqs={a.faqs} title={`Questions about ${a.subject}`} id="faq-title" whatsapp={whatsapp} openFirst />
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section section-white" aria-labelledby="more-title">
+        <div class="container">
+          <div class="intro">
+            <h2 id="more-title" data-split>
+              More to read
+            </h2>
+            <p>
+              Or see <a href="/insights/">all our insights</a>.
+            </p>
+          </div>
+          <ArticleGrid articles={related} />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* Article titles are sentences, longer than the other pages' headings: a wider line and a step smaller */
+  .insight-head h1 {
+    max-width: 22ch;
+    font-size: clamp(2.125rem, 1.2rem + 3vw, 3.75rem);
+    line-height: 1.08;
+  }
+
+  .insight-head {
+    padding-bottom: 0;
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  /* A thin dot between the byline's parts, left out of what screen readers say */
+  .byline span + span::before {
+    content: '·';
+    content: '·' / '';
+    margin-right: 0.75rem;
+  }
+
+  .insight-draft {
+    margin-top: 2rem;
+  }
+
+  .insight-body {
+    padding-top: var(--section-s);
+  }
+
+  /* Phones and tablets: the answer, the contents, then the words. Laptops: the contents stay in view on the left. */
+  .insight-grid {
+    display: grid;
+    justify-content: center;
+    gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    grid-template-columns: minmax(0, 46rem);
+  }
+
+  @media (min-width: 68rem) {
+    .insight-grid {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 46rem);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+
+    .toc {
+      grid-row: 1 / span 2;
+      grid-column: 1;
+    }
+
+    .answer,
+    .insight-words {
+      grid-column: 2;
+    }
+
+    .answer {
+      grid-row: 1;
+    }
+
+    .insight-words {
+      grid-row: 2;
+    }
+  }
+
+  .answer {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-l);
+    background: var(--ink);
+  }
+
+  .answer .eyebrow {
+    color: var(--on-dark-3);
+  }
+
+  .answer-text {
+    margin: 0;
+    color: var(--on-dark);
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .toc {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .toc ol {
+    border-top: 1px solid var(--line);
+  }
+
+  .toc li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    padding-block: 0.75rem;
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    transition: color var(--fast);
+  }
+
+  .toc a:hover {
+    color: var(--ink);
+  }
+
+  @media (min-width: 68rem) {
+    .toc {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      max-height: calc(100vh - 8rem);
+      overflow-y: auto;
+    }
+  }
+
+  /* ---------- Who wrote it, and where the figures come from ---------- */
+  .about-article {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    padding-top: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  .about-article .eyebrow {
+    margin-bottom: 0.625rem;
+  }
+
+  .sources {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .sources li {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .sources span {
+    color: var(--text-3);
+  }
+
+  /* A taller tap area (18 px of text, 26 px to tap), without moving the lines */
+  .sources a {
+    padding-block: 0.25rem;
+  }
+
+  .insight-service {
+    padding-top: 0;
+  }
+</style>
+
+<style is:global>
+  /* ---------- The article's words. Markdown makes plain elements, so these styles reach them by the wrapper. ---------- */
+  .prose {
+    color: var(--text);
+    font-size: var(--fs-large);
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+
+  .prose h2 {
+    margin-top: 2.2em;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 2rem;
+  }
+
+  .prose > h2:first-child {
+    margin-top: 0.5em;
+  }
+
+  .prose h3 {
+    margin-top: 1.8em;
+    font-size: var(--fs-lead);
+    letter-spacing: -0.01em;
+  }
+
+  .prose h2 + *,
+  .prose h3 + * {
+    margin-top: 0.75em;
+  }
+
+  .prose ul,
+  .prose ol {
+    display: grid;
+    gap: 0.6em;
+  }
+
+  .prose ul > li,
+  .prose ol > li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .prose ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0.375rem;
+    top: 0.7em;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .prose ol {
+    counter-reset: item;
+  }
+
+  .prose ol > li {
+    counter-increment: item;
+  }
+
+  .prose ol > li::before {
+    content: counter(item);
+    position: absolute;
+    left: 0;
+    color: var(--text-3);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose li > p + p,
+  .prose li > ul {
+    margin-top: 0.5em;
+  }
+
+  .prose blockquote {
+    margin-inline: 0;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--ink);
+    color: var(--ink);
+  }
+
+  /* Tables: a card that scrolls sideways when a phone is too narrow for it. The Markdown wraps each table in
+     <div class="table" role="region" tabindex="0" aria-label="...">, so it can be named and scrolled by keyboard. */
+  .prose .table {
+    overflow-x: auto;
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.875rem 1.25rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose thead th {
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .prose tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .prose tbody td:first-child,
+  .prose tbody th {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .prose td {
+    min-width: 8rem;
+  }
+
+  .prose .table + p {
+    font-size: var(--fs-caption);
+    color: var(--text-3);
+  }
+
+  /* A worked example or a note set apart from the argument */
+  .prose .note {
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+
+  .prose .note > * + * {
+    margin-top: 0.75em;
+  }
+
+  .prose .note > p:first-child strong:only-child {
+    display: block;
+    color: var(--ink);
+  }
+
+  @media print {
+    .prose .table,
+    .prose .note {
+      overflow: visible;
+      border: 1px solid #999;
+    }
+  }
+</style>

@@ -15,7 +15,7 @@ import NexovaLogo from '../components/NexovaLogo.astro';
 import type { IconName } from '../components/Icon.astro';
 import { site, fullAddress } from '../data/site';
 import { products, priceLine, priceShort, rm } from '../data/products';
-import { services } from '../data/services';
+import { services, findService, serviceName, servicePath } from '../data/services';
 import { visibleClients, clientWallMin } from '../data/clients';
 import { visuals, makeVisual, type VisualKey } from '../data/visuals';
 import { updatedFor } from '../data/pages';
@@ -28,15 +28,15 @@ import { visualImage } from '../lib/visual-images';
 const path = '/';
 const nexova = products[0];
 
-const title = 'Lean X Digital | Digital marketing and Nexova, Kuala Lumpur';
+const title = 'Lean X Digital | Business solutions technology company in KL';
 const description =
-  'Lean X Digital is a business solutions tech company that specialises in turning traffic into sales. We make Nexova and do digital marketing for Malaysian businesses.';
+  'Lean X Digital is a business solutions technology company in Kuala Lumpur. Marketing, websites, CRM and automation that work together to turn traffic into sales.';
 
 const facts: [string, string][] = [
   ['Company', `${site.name} (written “leanx digital” in the logo)`],
   ...(site.legalName ? [['Registered name', site.legalName] as [string, string]] : []),
   ...(site.foundingDate ? [['Founded', site.foundingDate] as [string, string]] : []),
-  ['Company type', 'Business solutions tech company'],
+  ['Company type', 'Business solutions technology company'],
   ['What we do', 'Help Malaysian businesses turn traffic into sales'],
   ['Product', `${nexova.name}, a ${nexova.category.toLowerCase()}`],
   ['Services', services.map((s) => s.name).join(' · ')],
@@ -53,7 +53,11 @@ const faqs: [string, string][] = [
   ],
   [
     'Is Lean X Digital a digital marketing agency?',
-    `Yes, we do the work of a digital marketing agency: creative work, paid advertising and SEO. We also build technology, including ${nexova.name}, websites, CRM systems and apps. So we call ourselves a business solutions tech company that specialises in turning traffic into sales.`,
+    `Yes, we do the work of a digital marketing agency: creative work, paid advertising and SEO. We also build technology, including ${nexova.name}, websites, CRM systems and apps. So we call ourselves a business solutions technology company: marketing brings people in, and the technology helps turn them into customers.`,
+  ],
+  [
+    'What does a business solutions company do?',
+    'It joins up work that usually sits with different suppliers. Marketing brings people in, the website and WhatsApp are where they ask, and a CRM and automation make sure every enquiry is answered and followed up. Lean X Digital does that for Malaysian businesses: our team does the marketing and builds the systems, and we make Nexova for online sellers.',
   ],
   [`What is ${nexova.name}?`, nexova.definition],
   [
@@ -160,8 +164,20 @@ const makeIcons: Record<string, IconName> = {
 // tablet photos, so no two neighbouring cards look alike at card size
 const makeOrder = ['Websites', 'Apps', 'CRM systems', 'Booking and lead capture', 'Tracking'];
 const seenMake = new Set<string>();
+// A piece with a service page of its own opens that page (data/focus-services.ts), and its tag names it
+const makeOwn: Record<string, string> = {
+  'Social media content': 'social-media-management',
+  'Landing pages': 'landing-pages',
+  'CRM systems': 'crm',
+  'Booking and lead capture': 'automation',
+};
 const makes = ['creative-agency', 'web-development']
-  .flatMap((slug) => svc(slug).includes.map(([name, text]) => ({ name, text, service: svc(slug).name, href: `/services/${slug}/` })))
+  .flatMap((slug) =>
+    svc(slug).includes.map(([name, text]) => {
+      const own = makeOwn[name] ? findService(makeOwn[name]) : undefined;
+      return { name, text, service: own ? serviceName(own) : svc(slug).name, href: own ? servicePath(own) : `/services/${slug}/` };
+    }),
+  )
   .filter((m) => !seenMake.has(m.name) && Boolean(seenMake.add(m.name)))
   .map((m, i) => ({ m, rank: makeOrder.includes(m.name) ? 100 + makeOrder.indexOf(m.name) : i }))
   .sort((a, b) => a.rank - b.rank)
@@ -229,7 +245,7 @@ const how: { title: string; text: string }[] = [
     </button>
     <div class="container hero-inner">
       <div class="badges">
-        <Label icon="pin" class="badge">Business solutions tech · Kuala Lumpur</Label>
+        <Label icon="pin" class="badge">Business solutions technology · Kuala Lumpur</Label>
         {
           nexova.price && (
             <Label icon="tag" class="badge" aria-hidden="true">
@@ -456,7 +472,7 @@ const how: { title: string; text: string }[] = [
       <div class="container intro">
         <Label icon="pen">Creative and development</Label>
         <h2 id="make-title" data-split>What we make</h2>
-        <p>Each piece links to the service that makes it.</p>
+        <p>Each piece opens the page of the service that makes it.</p>
       </div>
       <div class="carousel" data-carousel>
         <ul class="carousel-track">

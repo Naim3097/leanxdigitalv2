@@ -1,0 +1,104 @@
+---
+// Insights: the articles, newest first after the one that leads. The section, its menu link and its place in the
+// sitemap appear once there is something to read (lib/insights.ts).
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Label from '../../components/Label.astro';
+import HeadBackdrop from '../../components/HeadBackdrop.astro';
+import ArticleCard from '../../components/insights/ArticleCard.astro';
+import ArticleGrid from '../../components/insights/ArticleGrid.astro';
+import ServicePicks from '../../components/ServicePicks.astro';
+import { pageTitle, site } from '../../data/site';
+import { articlePath, visibleArticles } from '../../lib/insights';
+import { webPage, breadcrumbs, insightsBlog, INSIGHTS_ID } from '../../lib/schema';
+
+const path = '/insights/';
+const title = pageTitle('Insights: marketing costs, ads, SEO and websites');
+const description =
+  'Plain answers for Malaysian business owners: what marketing costs, how to choose an agency, Google Ads or Meta ads, SEO, websites and CRM, with sources.';
+const crumbs: [string, string][] = [
+  ['Home', '/'],
+  ['Insights', path],
+];
+const articles = await visibleArticles();
+const [lead, ...rest] = articles;
+const updated = articles.map((a) => a.data.updated).sort().at(-1) ?? '2026-12-18';
+
+const schema = [
+  webPage({
+    path,
+    title,
+    description,
+    updated,
+    type: 'CollectionPage',
+    hasBreadcrumb: true,
+    mainEntity: INSIGHTS_ID,
+    image: '/og/insights.png',
+  }),
+  breadcrumbs(path, crumbs),
+  insightsBlog({ description, articles: articles.map((a) => ({
+      path: articlePath(a),
+      title: a.data.title,
+      published: a.data.published,
+      updated: a.data.updated,
+    })) }),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  schema={schema}
+  image="/og/insights.png"
+  imageAlt={`${site.name} Insights`}
+  noindex={articles.length === 0}
+  feed
+>
+  <header class="page-head insights-head">
+    <HeadBackdrop name="job-plan" class="insights-backdrop" />
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <Label icon="book">Insights</Label>
+      <h1>Straight answers before you spend</h1>
+      <p class="lede">
+        What marketing, websites and systems cost in Malaysia, how to choose who does the work, and what to check
+        first. Written for business owners, with every figure sourced and dated.
+      </p>
+    </div>
+  </header>
+
+  <section class="section insights-list" aria-labelledby="latest-title">
+    <div class="container">
+      <h2 id="latest-title" class="visually-hidden">Articles</h2>
+      {lead && <ArticleCard article={lead} lead />}
+      {
+        rest.length > 0 && (
+          <div class="insights-grid">
+            <ArticleGrid articles={rest} />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section-white" aria-labelledby="do-title">
+    <div class="container">
+      <div class="intro">
+        <Label icon="users">Done for you</Label>
+        <h2 id="do-title" data-split>Rather have it done?</h2>
+        <p>Our team does the work these articles describe. You agree the price for each job before work starts.</p>
+      </div>
+      <ServicePicks />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .insights-list {
+    padding-top: 0;
+  }
+
+  .insights-grid {
+    margin-top: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+</style>

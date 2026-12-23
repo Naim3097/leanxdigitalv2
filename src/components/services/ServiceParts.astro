@@ -1,0 +1,192 @@
+---
+// The pages about each part of a service, linked from the service's own page: a photo card a part, with its name and
+// what it is. The grid fits the number of parts, so no row ends with a gap: one part is a wide card, five go two
+// then three.
+import Label from '../Label.astro';
+import Visual from '../Visual.astro';
+import { partsOf, servicePath, serviceName, type Service } from '../../data/services';
+import { servicePhoto } from '../../data/visuals';
+
+interface Props {
+  service: Service;
+  title: string;
+  text?: string;
+  tone?: 'page' | 'white';
+}
+const { service, title, text, tone = 'page' } = Astro.props;
+const parts = partsOf(service.slug);
+---
+
+{
+  parts.length > 0 && (
+    <section class:list={['section', { 'section-white': tone === 'white' }]} aria-labelledby="parts-title">
+      <div class="container">
+        <div class="intro">
+          <Label icon="layers">{serviceName(service)}</Label>
+          <h2 id="parts-title" data-split>
+            {title}
+          </h2>
+          {text && <p>{text}</p>}
+        </div>
+        <ul class:list={['parts', `parts-${Math.min(parts.length, 6)}`]} role="list">
+          {parts.map((p, i) => {
+            const photo = servicePhoto(p.slug);
+            return (
+              <li class="part" data-rise>
+                <a href={servicePath(p)}>
+                  {photo && (
+                    <span class="part-photo" aria-hidden="true">
+                      <Visual
+                        name={photo}
+                        widths={[360, 480, 640, 800, 1080, 1440]}
+                        sizes={parts.length === 1 || (parts.length === 5 && i < 2) ? '(min-width: 91.25rem) 46rem, (min-width: 64rem) 50vw, 94vw' : '(min-width: 91.25rem) 30rem, (min-width: 64rem) 32vw, (min-width: 45rem) 47vw, 94vw'}
+                      />
+                    </span>
+                  )}
+                  <div class="part-copy">
+                    <h3 class="part-name">{serviceName(p)}</h3>
+                    <p class="part-text">{p.summary}</p>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .parts {
+    display: grid;
+    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+
+  .part {
+    display: grid;
+    min-width: 0;
+  }
+
+  .part a {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 0.75rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .section-white .part a {
+    background: var(--page);
+  }
+
+  .part-photo {
+    display: block;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: calc(var(--radius-xl) - 0.75rem);
+    background: var(--page-alt);
+  }
+
+  .part-copy {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.25rem 0.875rem 0.875rem;
+  }
+
+  .part-name {
+    font-size: var(--fs-lead);
+    letter-spacing: -0.015em;
+    transition: opacity var(--fast);
+  }
+
+  .part a:hover .part-name {
+    opacity: 0.68;
+  }
+
+  .part-text {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  .part a:focus-visible {
+    border-radius: var(--radius-xl);
+  }
+
+  /* One part: a wide card, its photo beside the words */
+  @media (min-width: 48rem) {
+    .parts-1 .part a {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-items: center;
+    }
+
+    .parts-1 .part-copy {
+      gap: 0.875rem;
+      padding: 1.5rem clamp(1.5rem, 1rem + 2vw, 3.5rem);
+    }
+
+    .parts-1 .part-name {
+      font-size: var(--fs-h3);
+    }
+
+    .parts-1 .part-text {
+      font-size: var(--fs-large);
+    }
+  }
+
+  /* Tablets: two across, and an odd last card takes the whole row */
+  @media (min-width: 45rem) and (max-width: 63.99rem) {
+    .parts:not(.parts-1) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .parts:not(.parts-1) .part:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .parts:not(.parts-1) .part:last-child:nth-child(odd) .part-photo {
+      aspect-ratio: 2.4;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .parts-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .parts-3,
+    .parts-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .parts-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Five: two wide cards, then three. The wide photos are cut shorter, so the two rows stand about as tall. */
+    .parts-5 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .parts-5 .part {
+      grid-column: span 2;
+    }
+
+    .parts-5 .part:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+
+    .parts-5 .part:nth-child(-n + 2) .part-photo {
+      aspect-ratio: 2.2;
+    }
+  }
+
+  @media print {
+    .part-photo {
+      display: none;
+    }
+  }
+</style>

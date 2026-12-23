@@ -1,15 +1,16 @@
 import { products } from './products';
-import { services, people, profileReady } from './services';
+import { allServices, people, profileReady, servicePath } from './services';
 import { liveCaseStudies } from './work';
 import { liveClients } from './clients';
 
-// Every indexable page and the date its content last changed.
+// Every indexable page and the date its content last changed. The Insights articles keep their own dates, in their
+// files (src/content/insights/); the sitemap adds them.
 // The sitemap's <lastmod> comes from here, so only bump a date when the page really changed.
 export const staticPages = [
-  { path: '/', updated: '2026-12-05' },
+  { path: '/', updated: '2026-12-18' },
   { path: '/products/', updated: '2026-12-05' },
-  { path: '/services/', updated: '2026-12-04' },
-  { path: '/about/', updated: '2026-12-04' },
+  { path: '/services/', updated: '2026-12-18' },
+  { path: '/about/', updated: '2026-12-18' },
   { path: '/contact/', updated: '2026-11-17' },
 ];
 
@@ -18,7 +19,7 @@ const aboutUpdated = staticPages.find((p) => p.path === '/about/')?.updated ?? s
 export const allPages = [
   ...staticPages,
   ...products.map((p) => ({ path: `/products/${p.slug}/`, updated: p.updated })),
-  ...services.map((s) => ({ path: `/services/${s.slug}/`, updated: s.updated })),
+  ...allServices.map((s) => ({ path: servicePath(s), updated: s.updated })),
   // Case studies and profile pages join only once they are live, never as drafts.
   ...(liveCaseStudies.length + liveClients.length > 0
     ? [{ path: '/work/', updated: [...liveCaseStudies, ...liveClients].map((c) => c.updated).sort().at(-1) ?? aboutUpdated }]

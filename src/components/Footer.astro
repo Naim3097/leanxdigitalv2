@@ -11,12 +11,13 @@ import type { IconName } from './Icon.astro';
 import Visual from './Visual.astro';
 import { site, fullAddress, whatsappFor } from '../data/site';
 import { products } from '../data/products';
-import { services } from '../data/services';
+import { services, partsOf, serviceName, servicePath } from '../data/services';
 import { visuals, type VisualKey } from '../data/visuals';
 import { hasPublicFile } from '../lib/files';
 import { visibleCaseStudies } from '../data/work';
 import { visibleClients } from '../data/clients';
 import { showDrafts } from '../lib/drafts';
+import { visibleArticles } from '../lib/insights';
 
 /** A button in the invitation. The first is the main one; an icon only where it says something (WhatsApp, mail). */
 export interface InvitationAction {
@@ -56,6 +57,10 @@ const year = new Date().getFullYear();
 const showPdf = hasPublicFile(site.companyProfilePdf);
 // The privacy notice is a draft until src/pages/privacy/index.astro exists. The link appears from then on.
 const hasPrivacy = showDrafts || Object.keys(import.meta.glob('../pages/privacy/index.astro')).length > 0;
+const hasInsights = (await visibleArticles()).length > 0;
+// The parts of the services people look for by name, in two groups: what brings customers in, then what we build
+const marketing = ['paid-advertising', 'creative-agency'].flatMap(partsOf);
+const technology = partsOf('web-development');
 const company = site.legalName || site.name;
 // The SSM number has brackets of its own, so it gets its own sentence, not a second pair around it
 const reg = site.registrationNumber ? ` Registration no. ${site.registrationNumber}.` : '';
@@ -115,7 +120,7 @@ const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg
     </div>
 
     <div class="footer-cols">
-      <nav aria-labelledby="footer-products">
+      <nav class="footer-product" aria-labelledby="footer-products">
         <p class="footer-label" id="footer-products">Product</p>
         <ul>
           {
@@ -157,11 +162,39 @@ const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg
         </ul>
       </nav>
 
+      {
+        (
+          [
+            ['Marketing', 'footer-marketing', marketing],
+            ['Technology', 'footer-technology', technology],
+          ] as const
+        ).map(
+          ([label, id, parts]) =>
+            parts.length > 0 && (
+              <nav aria-labelledby={id}>
+                <p class="footer-label" id={id}>
+                  {label}
+                </p>
+                <ul>
+                  {parts.map((s) => (
+                    <li>
+                      <a href={servicePath(s)} data-roll>
+                        {serviceName(s)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ),
+        )
+      }
+
       <nav aria-labelledby="footer-company">
         <p class="footer-label" id="footer-company">Company</p>
         <ul>
           <li><a href="/about/" data-roll>About</a></li>
           {visibleCaseStudies.length + visibleClients.length > 0 && <li><a href="/work/" data-roll>Work</a></li>}
+          {hasInsights && <li><a href="/insights/" data-roll>Insights</a></li>}
           <li><a href="/contact/" data-roll>Contact</a></li>
           {hasPrivacy && <li><a href="/privacy/" data-roll>Privacy</a></li>}
           {
@@ -397,19 +430,32 @@ const copyright = `© ${year} ${company}${company.endsWith('.') ? '' : '.'}${reg
     gap: 2.5rem 1.5rem;
   }
 
-  /* On phones the contact column takes the full width, so the email address fits on one line */
+  /* On phones the product's two links share one line, and the contact column takes the full width, so the email
+     address stays whole */
+  .footer-product,
   .footer-cols > div:last-child {
     grid-column: 1 / -1;
   }
 
-  /* The contact column is as wide as its longest entry, so the email stays whole */
+  .footer-product ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  /* Wider screens: two rows of three. Every column is wide enough for the email. */
   @media (min-width: 48rem) {
     .footer-cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    .footer-product,
     .footer-cols > div:last-child {
       grid-column: auto;
+    }
+
+    .footer-product ul {
+      display: block;
     }
   }
 

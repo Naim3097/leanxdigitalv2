@@ -1,0 +1,303 @@
+---
+// The middle of a page about one part of a service (data/focus-services.ts): what you get, the explainers people
+// search for (costs, comparisons, how it works), then clients we have done it for. The shared service page
+// (ServicePage.astro) puts its head above this, and the steps, questions and key facts below.
+import Label from '../Label.astro';
+import Icon from '../Icon.astro';
+import ClientCards from '../ClientCards.astro';
+import { visibleClients } from '../../data/clients';
+import type { FocusService } from '../../data/focus-services';
+
+interface Props {
+  service: FocusService;
+}
+const { service: s } = Astro.props;
+const proof = s.proof && s.proof.picks.some((p) => visibleClients.some((c) => c.slug === p.slug)) ? s.proof : undefined;
+// On phones, a comparison written in sentences reads as one block a row, each cell under its column's name. One of
+// figures and short words keeps its columns, which still fit.
+const wordy = (rows: string[][]) => rows.some(([, ...cells]) => cells.some((c) => c.length > 24));
+---
+
+<section class="section section-white" aria-labelledby="includes-title">
+  <div class="container">
+    <div class="intro">
+      <Label icon="layers">{s.menu}</Label>
+      <h2 id="includes-title" data-split>{s.includesTitle}</h2>
+    </div>
+    <ul class="gets" role="list">
+      {
+        s.includes.map(([name, text], i) => (
+          <li class="get" data-rise>
+            <span class="icon-tile">
+              <Icon name={s.icons[i] ?? 'check'} />
+            </span>
+            <div>
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section explains" aria-label={`About ${s.menu}`}>
+  <div class="container explain-list">
+    {
+      s.sections.map((sec, i) => (
+        <section class="duo duo-card" aria-labelledby={`explain-${i + 1}`}>
+          <div class="duo-head">
+            <h2 id={`explain-${i + 1}`}>{sec.title}</h2>
+          </div>
+          <div class="duo-body">
+            {sec.body.map((p) => (
+              <p set:html={p} />
+            ))}
+            {sec.points && (
+              <dl class="points">
+                {sec.points.map(([term, text]) => (
+                  <div>
+                    <dt>{term}</dt>
+                    <dd set:html={text} />
+                  </div>
+                ))}
+              </dl>
+            )}
+            {sec.table && (
+              <>
+                {/* The roles repeat what a table already is, because a browser forgets it once phones stack the rows */}
+                <div
+                  class:list={['compare', { 'is-wordy': wordy(sec.table.rows) }]}
+                  role="region"
+                  tabindex="0"
+                  aria-label={sec.table.label}
+                >
+                  <table role="table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        {sec.table.head.map((h) =>
+                          h ? (
+                            <th scope="col" role="columnheader">
+                              {h}
+                            </th>
+                          ) : (
+                            <td role="cell" />
+                          ),
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      {sec.table.rows.map(([first, ...cells]) => (
+                        <tr role="row">
+                          <th scope="row" role="rowheader">
+                            {first}
+                          </th>
+                          {cells.map((c, j) => (
+                            <td role="cell">
+                              <span class="compare-col" aria-hidden="true">
+                                {sec.table!.head[j + 1]}
+                              </span>
+                              {c}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {sec.table.note && <p class="compare-note" set:html={sec.table.note} />}
+              </>
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+{
+  proof && (
+    <section class="section proof-work" aria-labelledby="proof-title">
+      <div class="container">
+        <div class="intro">
+          <Label icon="briefcase">Client work</Label>
+          <h2 id="proof-title" data-split>
+            {proof.title}
+          </h2>
+          <p>{proof.text}</p>
+        </div>
+        <ClientCards picks={proof.picks} />
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* What you get: two columns of plain items with an icon, hairlines between the rows. Text, not cards: the cards
+     below are the explainers and the clients. */
+  .gets {
+    display: grid;
+    gap: 0 clamp(2rem, 1rem + 4vw, 6rem);
+  }
+
+  .get {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .get h3 {
+    font-size: var(--fs-lead);
+    letter-spacing: -0.015em;
+  }
+
+  .get p {
+    max-width: 46ch;
+    margin-top: 0.375rem;
+    color: var(--text-2);
+  }
+
+  @media (min-width: 48rem) {
+    .gets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Points inside an explainer: a term, then its line */
+  .points {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+
+  .points div {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .points div:last-child {
+    padding-bottom: 0;
+  }
+
+  .points dt {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .points dd {
+    color: var(--text-2);
+  }
+
+  @media (min-width: 48rem) {
+    .points div {
+      grid-template-columns: minmax(9rem, 0.5fr) minmax(0, 1fr);
+    }
+  }
+
+  /* The clients share the explainers' background, so one gap parts them, not two */
+  .proof-work {
+    padding-top: 0;
+  }
+
+  /* A comparison: scrolls sideways where a phone is too narrow for it, and takes keyboard focus so it can */
+  .compare {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+    border-radius: var(--radius-m);
+    background: var(--page);
+  }
+
+  .compare table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+
+  .compare :is(th, td) {
+    min-width: 8rem;
+    padding: 0.875rem 1.125rem;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+
+  .compare thead th {
+    color: var(--text-3);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+  }
+
+  .compare tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .compare tbody th {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .compare-col {
+    display: none;
+  }
+
+  /* Phones: a comparison in sentences turns into one block a row, so nothing is cut off at the side */
+  @media (max-width: 39.99rem) {
+    .compare :is(th, td) {
+      min-width: 0;
+      padding-inline: 0.875rem;
+    }
+
+    .is-wordy :is(table, tbody, tr, th, td) {
+      display: block;
+    }
+
+    .is-wordy thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .is-wordy tbody tr {
+      padding: 1.125rem;
+    }
+
+    .is-wordy tbody tr:first-child {
+      border-top: 0;
+    }
+
+    .is-wordy tbody :is(th, td) {
+      padding: 0;
+    }
+
+    .is-wordy tbody th {
+      font-size: var(--fs-body);
+    }
+
+    .is-wordy tbody td {
+      margin-top: 0.75rem;
+    }
+
+    .compare-col {
+      color: var(--text-3);
+      font-size: var(--fs-caption);
+      font-weight: 500;
+    }
+
+    .is-wordy .compare-col {
+      display: block;
+    }
+  }
+
+  .duo-body .compare-note {
+    font-size: var(--fs-caption);
+    color: var(--text-3);
+  }
+</style>

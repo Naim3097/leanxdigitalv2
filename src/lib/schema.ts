@@ -2,7 +2,7 @@
 // so these read from the same data files the pages render.
 import { site, absoluteUrl } from '../data/site';
 import { products, type Product } from '../data/products';
-import { services, whatsappUrl, type Service, type Person } from '../data/services';
+import { allServices, whatsappUrl, type Service, type Person } from '../data/services';
 
 type Node = Record<string, unknown>;
 
@@ -72,7 +72,7 @@ export function organization(): Node {
       areaServed: 'MY',
       availableLanguage: site.languages,
     },
-    makesOffer: services.map((s) => ({
+    makesOffer: allServices.map((s) => ({
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
@@ -302,8 +302,8 @@ export function serviceList(path: string): Node {
     '@type': 'ItemList',
     '@id': `${absoluteUrl(path)}#services`,
     name: `Services run by ${site.name}`,
-    numberOfItems: services.length,
-    itemListElement: services.map((s, i) => ({
+    numberOfItems: allServices.length,
+    itemListElement: allServices.map((s, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       url: absoluteUrl(`/services/${s.slug}/`),
@@ -324,5 +324,84 @@ export function productList(path: string): Node {
       url: absoluteUrl(`/products/${p.slug}/`),
       name: p.name,
     })),
+  };
+}
+
+/* ---------- Insights ---------- */
+export const INSIGHTS_ID = absoluteUrl('/insights/#insights');
+
+/** A date as search engines ask for it: with the time zone, at midnight in Malaysia. */
+const myDate = (day: string) => `${day}T00:00:00+08:00`;
+
+/** The Insights section as a whole, for its index page. */
+export function insightsBlog(opts: {
+  description: string;
+  articles: { path: string; title: string; published: string; updated: string }[];
+}): Node {
+  return {
+    '@type': 'Blog',
+    '@id': INSIGHTS_ID,
+    name: `${site.name} Insights`,
+    description: opts.description,
+    url: absoluteUrl('/insights/'),
+    inLanguage: site.locale,
+    publisher: { '@id': ORG_ID },
+    // Named in full, so that no reference on this page is left unexplained
+    blogPost: opts.articles.map((a) => ({
+      '@type': 'BlogPosting',
+      '@id': `${absoluteUrl(a.path)}#article`,
+      headline: a.title,
+      url: absoluteUrl(a.path),
+      datePublished: myDate(a.published),
+      dateModified: myDate(a.updated),
+    })),
+  };
+}
+
+/** One article. The author is the person who signs it, or the company when nobody does. */
+export function blogPosting(opts: {
+  path: string;
+  headline: string;
+  description: string;
+  published: string;
+  updated: string;
+  images: string[];
+  section: string;
+  about: string[];
+  author?: Person;
+  sources: { title: string; url: string }[];
+  words: number;
+}): Node {
+  const url = absoluteUrl(opts.path);
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: opts.headline,
+    description: opts.description,
+    url,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    isPartOf: { '@type': 'Blog', '@id': INSIGHTS_ID, name: `${site.name} Insights`, url: absoluteUrl('/insights/') },
+    inLanguage: site.locale,
+    datePublished: myDate(opts.published),
+    dateModified: myDate(opts.updated),
+    image: opts.images.map((src) => absoluteUrl(src)),
+    articleSection: opts.section,
+    wordCount: opts.words,
+    about: opts.about.map((id) => ({ '@id': id })),
+    author: opts.author
+      ? {
+          '@type': 'Person',
+          '@id': personId(opts.author),
+          name: opts.author.fullName,
+          jobTitle: opts.author.role,
+          url: absoluteUrl('/about/#team'),
+          ...(opts.author.sameAs && { sameAs: opts.author.sameAs }),
+        }
+      : // The company by the same address as its own entry
+        { '@type': 'Organization', '@id': ORG_ID, name: site.name, url: absoluteUrl('/') },
+    publisher: { '@id': ORG_ID },
+    ...(opts.sources.length > 0 && {
+      citation: opts.sources.map((x) => ({ '@type': 'CreativeWork', name: x.title, url: x.url })),
+    }),
   };
 }

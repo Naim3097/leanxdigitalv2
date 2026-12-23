@@ -35,11 +35,6 @@ export const draftPages: { path: string; name: string; needs: string }[] = [
     name: 'Bandar Sri Damansara office page',
     needs: 'Office hours, directions, a local client story and office photos.',
   },
-  {
-    path: '/guides/website-traffic-no-sales/',
-    name: 'Guide: website traffic but no sales',
-    needs: 'An author, a title checked against keyword data, and a decision on adding a calculator.',
-  },
   { path: '/about/izzad-iskandar/', name: 'Profile: Izzad Iskandar', needs: 'A headshot and a LinkedIn link.' },
   { path: '/about/muhammad-danisy/', name: 'Profile: Muhammad Danisy', needs: 'A headshot and a LinkedIn link.' },
   {
@@ -85,10 +80,10 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
   { path: '/products/', name: 'Products: merge proposal', needs: 'Your decision on keeping a separate products page.' },
   {
     path: '/products/nexova/',
-    name: nexovaPrice ? 'Nexova: the head’s picture and the price' : 'Nexova: the head’s picture',
+    name: nexovaPrice ? 'Nexova: the head’s picture and the free preview' : 'Nexova: the head’s picture',
     needs: `Your OK to show nexova.my’s home page as it was on 5 December 2026 (desktop and phone) in the page head${
       nexovaPrice
-        ? `; which yearly price is right, since nexova.my/pricing says RM 480 a year and this site says RM ${nexovaPrice.yearly ?? ''}; and a yes that building and previewing a store is free.`
+        ? '; and a yes that building and previewing a store is free.'
         : '.'
     }`,
   },
@@ -108,7 +103,7 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
 // Open questions about a product page, by product slug.
 export const productNotes: Record<string, string> = nexovaPrice
   ? {
-      nexova: `Price: this page gives the price you confirmed on 4 December 2026. It reads “${priceLine(nexovaPrice)}”. Nexova’s own pricing page (nexova.my/pricing, checked 4 December 2026) still says RM 480 a year (RM 40 a month, paid once a year) and RM 10 for the first month, so one of the two should change. The first-month offer is no longer shown here. One sentence goes further than what you told us, so it shows in previews only: “Building and previewing a store is free.” It comes from Nexova’s own pricing page. Confirm it and it goes live. The picture at the top is nexova.my’s home page as it was on 5 December 2026, desktop and phone, with only its floating Need help button left out of the capture.${
+      nexova: `Price: this page gives the price you confirmed on 21 December 2026, the same as nexova.my/pricing. It reads “${priceLine(nexovaPrice)}”. Nexova’s own page also offers RM 10 for the first month, which you asked us to leave off this site. One sentence goes further than what you told us, so it shows in previews only: “Building and previewing a store is free.” It comes from Nexova’s own pricing page. Confirm it and it goes live. The picture at the top is nexova.my’s home page as it was on 5 December 2026, desktop and phone, with only its floating Need help button left out of the capture.${
         nexovaPrice.firstMonth
           ? ` When the RM ${nexovaPrice.firstMonth} offer ends, tell us so it is removed (one line in src/data/products.ts).`
           : ''

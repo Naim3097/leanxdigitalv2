@@ -314,7 +314,9 @@ if (!reduceMotion && canScrollTimeline) {
         for (const ch of Array.from(part)) {
           const span = document.createElement('span');
           span.className = 'ch';
-          span.textContent = ch;
+          // The letter is drawn from the attribute (.ch::before in global.css), so the heading's text is in the page
+          // once, in the copy for screen readers, and search engines don't read every animated heading twice
+          span.dataset.ch = ch;
           span.style.setProperty('--i', String(index));
           span.style.setProperty('--accent', accentAt(index / Math.max(1, total - 1)));
           index++;

@@ -4,6 +4,7 @@
 // When a fact changes, edit it here and bump `updated` to the date of the change.
 import { whatsappLink, pageRef, withRef } from './site';
 import { showDrafts } from '../lib/drafts';
+import { focusServices } from './focus-services';
 
 export interface Person {
   /** Used in URLs and JSON-LD ids. */
@@ -24,9 +25,23 @@ export interface Person {
   updated: string;
 }
 
+/** A section that explains something: paragraphs, then, where they help, short points or a table. */
+export interface Explainer {
+  title: string;
+  body: string[];
+  points?: [string, string][];
+  table?: { label: string; head: string[]; rows: string[][]; note?: string };
+}
+
 export interface Service {
   slug: string;
   name: string;
+  /** The page's H1, where it should say more than the name: the words people search for. Menus and cards keep the name. */
+  heading?: string;
+  /** The service this one is a part of, by slug. Parts have pages of their own (data/focus-services.ts). */
+  parent?: string;
+  /** For menus, lists and breadcrumbs, where the full name runs long: "Google Ads". */
+  menu?: string;
   /** For running text and lists, where commas in the name would confuse. */
   short: string;
   category: string;
@@ -41,14 +56,21 @@ export interface Service {
   /** Pre-filled WhatsApp text. Follows "Hi Lean X Digital! ". */
   whatsappAsk: string;
   /** The Nexova feature that does this work automatically, if there is one. */
-  automated?: { feature: string; text: string };
+  automated?: {
+    feature: string;
+    text: string;
+    /** The card's title, where "Nexova’s <feature>" reads wrong. */
+    title?: string;
+  };
   facts: [string, string][];
   includesTitle: string;
   includes: [string, string][];
   stepsTitle: string;
   steps: string[];
-  sections: { title: string; body: string[] }[];
+  sections: Explainer[];
   faqs: [string, string][];
+  /** The heading over the questions, where "Questions about <name>" reads wrong. */
+  faqTitle?: string;
   /** Starting price, only once decided. Never estimate. e.g. { from: 'RM 2,500', per: 'month', asOf: 'November 2026' } */
   pricing?: { from: string; per: string; asOf: string };
   /** ISO date this page's content last changed. */
@@ -136,10 +158,11 @@ export const services: Service[] = [
       'Lean X Digital’s creative agency makes ad posters, short videos, social media content and brand identity for Malaysian businesses.',
     audience:
       'Businesses that need ads and social posts people stop scrolling for, or a brand that looks the same everywhere it appears.',
-    seoTitle: 'Creative agency Malaysia: ad posters, video and brand identity',
+    seoTitle: 'Creative agency Malaysia: ads, video, branding',
     metaDescription:
-      'Lean X Digital’s creative agency makes ad posters, Reels, social media content and brand identity for Malaysian businesses, in English and Bahasa Malaysia.',
+      'Lean X Digital’s creative agency makes ad posters, short videos, product photos and brand identity for Malaysian businesses, in English and Bahasa Malaysia.',
     whatsappAsk: 'I’m interested in your creative services. Here’s my business: ',
+    faqTitle: 'Questions about our creative agency',
     automated: {
       feature: 'AI Creative',
       text: 'Nexova’s AI Creative makes ad images, visuals and short videos from your own products, following the workflows our creative team runs for clients. It is one of four AI agents in Nexova Autopilot.',
@@ -181,7 +204,7 @@ export const services: Service[] = [
         'Yes. If you sell products online, you can have Nexova’s AI Creative make ad images, visuals and short videos from your own products.',
       ],
     ],
-    updated: '2026-12-05',
+    updated: '2026-12-18',
   },
 
   {
@@ -195,9 +218,9 @@ export const services: Service[] = [
       'Lean X Digital’s paid advertising service plans, runs and fixes Google Ads and Meta ads (Facebook and Instagram ads) for Malaysian businesses. Each platform has its own specialist on our team.',
     audience:
       'Malaysian businesses that already run ads, are about to start, or are spending on ads without knowing what comes back.',
-    seoTitle: 'Google Ads and Meta ads management in Malaysia',
+    seoTitle: 'Paid ads and performance marketing in Malaysia',
     metaDescription:
-      'Lean X Digital plans and runs Google Ads and Meta ads (Facebook and Instagram ads) for Malaysian businesses, with a specialist for each platform.',
+      'Google Ads, Meta ads or both? Lean X Digital plans and runs paid ads for Malaysian businesses, with a specialist for each platform and a budget you agree first.',
     whatsappAsk: 'I’d like help with my ads. Here’s my business: ',
     automated: {
       feature: 'AI Digital Marketer',
@@ -247,6 +270,13 @@ export const services: Service[] = [
           'Meta ads are paid ads on Facebook, Instagram, Messenger and Meta’s Audience Network, all run from Meta Ads Manager. An ad can send people to your website, to a form, or straight into a WhatsApp chat.',
         ],
       },
+      {
+        title: 'What is performance marketing?',
+        body: [
+          'Performance marketing is advertising you judge by what it brings in: enquiries, bookings and sales, not how many people saw it. That’s how we report on paid ads. Each campaign is shown against what it brought in.',
+          'On a small budget, start with one platform and do it properly. If people already search for what you sell, that’s usually Google. If they need to see it before they want it, that’s usually Meta.',
+        ],
+      },
     ],
     faqs: [
       [
@@ -258,16 +288,25 @@ export const services: Service[] = [
         'No. Send us your website or page, even if you’re only thinking about ads.',
       ],
       [
-        'How much does it cost?',
+        'How much do you charge for paid ads?',
         'There are two parts: your ad budget, which goes to the ad platform, and our fee. We agree both with you before anything runs.',
       ],
+      [
+        'Should I start with Google Ads or Meta ads?',
+        'If people already search for what you sell, start with Google Ads. If they need to see it before they know they want it, start with Meta ads. On a small budget, pick one and do it properly before adding the other.',
+      ],
+      [
+        'Whose name should the ad account be in?',
+        'Your business’s. Ask whoever runs your ads, us included, to work inside an account you own. Then the account and its history stay with you if you ever change supplier.',
+      ],
     ],
-    updated: '2026-12-05',
+    updated: '2026-12-18',
   },
 
   {
     slug: 'seo',
     name: 'Search engine optimisation',
+    heading: 'SEO services',
     short: 'SEO',
     category: 'Organic search',
     serviceType: 'Search engine optimisation (SEO) audit, strategy and tracking',
@@ -276,10 +315,11 @@ export const services: Service[] = [
       'Lean X Digital’s search engine optimisation (SEO) service works on getting your website found in Google’s unpaid results for the searches your customers make.',
     audience:
       'Businesses whose website gets little traffic from Google, or that rely on ads and want customers who arrive without a cost per click.',
-    seoTitle: 'SEO Malaysia: rankings, keywords and strategy',
+    seoTitle: 'SEO services in Malaysia',
     metaDescription:
-      'Lean X Digital’s SEO service gets Malaysian business websites found on Google: rankings, on-page issues, keyword research, traffic and tracking.',
+      'SEO services for Malaysian businesses: rankings, on-page fixes, keyword research and tracking in Search Console and GA4, with the scope and price agreed first.',
     whatsappAsk: 'I’d like help with my SEO. Here’s my website: ',
+    faqTitle: 'Questions about SEO',
     automated: {
       feature: 'AI SEO Specialist',
       text: 'Nexova’s AI SEO Specialist finds what shoppers search for, plans your content and writes the articles that answer it. It follows the workflows our team runs for clients. It is one of four AI agents in Nexova Autopilot.',
@@ -320,31 +360,40 @@ export const services: Service[] = [
         'It takes months. Ads can bring visitors the day they go live, while SEO builds up over time. We tell you what to fix first, so the early work counts.',
       ],
       [
-        'How much does SEO cost?',
+        'How much do you charge for SEO?',
         'It depends on the size of the site and what it needs. We agree the scope and price with you before any work starts.',
+      ],
+      [
+        'Do you sell SEO packages?',
+        'Not fixed ones. We look at your site first, then agree what to fix and the price before anything starts. If you’re comparing SEO packages from others, ask what gets done each month, and how you’ll see whether it worked.',
+      ],
+      [
+        'How do I choose an SEO agency in Malaysia?',
+        'Ask what they will change on your site in the first month, and how you’ll see the result in Search Console. Ask for a client’s site and check it on Google yourself. And walk away from anyone who guarantees first place: Google says nobody can.',
       ],
       [
         'What do you need from me?',
         'A link to your website. Access to Google Search Console or GA4 helps if you have it.',
       ],
     ],
-    updated: '2026-12-05',
+    updated: '2026-12-18',
   },
 
   {
     slug: 'web-development',
     name: 'Websites, CRM and apps',
+    heading: 'Website design and development',
     short: 'development',
     category: 'Development',
     serviceType: 'Website, landing page, CRM and app development',
     summary: 'Websites, landing pages, CRM systems and apps, built around how you sell.',
     definition:
-      'Lean X Digital’s development service builds websites, landing pages, CRM systems and apps for Malaysian businesses. It is run by the same team that builds Nexova.',
+      'Lean X Digital designs and builds websites for Malaysian businesses, and the landing pages, CRM systems and apps that go with them. It is run by the same team that builds Nexova.',
     audience:
       'Businesses whose website doesn’t turn visitors into enquiries, or who track leads and customers in spreadsheets and chat threads.',
-    seoTitle: 'Website, CRM and app development in Malaysia',
+    seoTitle: 'Website design and development in Malaysia',
     metaDescription:
-      'Lean X Digital builds websites, landing pages, CRM systems and apps for Malaysian businesses, from the same team that builds Nexova.',
+      'Websites designed and built for Malaysian businesses, in English and Bahasa Malaysia, with tracking set up from day one. See sites we built that are live today.',
     whatsappAsk: 'I’d like to talk about a website, CRM or app. Here’s my business: ',
     facts: [
       ['Service', 'Websites, landing pages, CRM systems and apps'],
@@ -378,16 +427,38 @@ export const services: Service[] = [
     ],
     faqs: [
       [
-        'How much does a website or app cost?',
+        'How much do you charge for a website?',
         'It depends on what it needs to do. We agree the scope and price with you before any work starts.',
+      ],
+      [
+        'Can I update the website myself?',
+        'Yes, if you want to. We can build in an editor for text, photos and new pages. BINA+ and First Class Credit both edit their own sites this way.',
+      ],
+      [
+        'Can the website be in English and Bahasa Malaysia?',
+        'Yes. The sites we built for BINA+ and First Class Credit are in both languages.',
+      ],
+      [
+        'Who should own the domain?',
+        'Your business, registered in the company’s name, with a login you hold yourself. Ask that of any web developer, us included.',
       ],
       [
         'Do you build online stores?',
         'Yes. For most online sellers we suggest Nexova, our own self-growing store website. For anything Nexova doesn’t cover, we build to order.',
       ],
     ],
-    updated: '2026-12-05',
+    updated: '2026-12-18',
   },
 ];
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
+
+/* ---------- The four services and their parts ----------
+   The four above are the menu, the home page and /services/. Each part of one that people search for by name
+   (Google Ads, social media management, CRM...) has a page of its own, in data/focus-services.ts. */
+export const allServices: Service[] = [...services, ...focusServices];
+export const findService = (slug: string) => allServices.find((s) => s.slug === slug);
+export const partsOf = (slug: string) => focusServices.filter((f) => f.parent === slug);
+export const servicePath = (s: Service) => `/services/${s.slug}/`;
+/** The short name where there is one. */
+export const serviceName = (s: Service) => s.menu ?? s.name;

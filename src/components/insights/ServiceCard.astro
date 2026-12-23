@@ -1,0 +1,132 @@
+---
+// The service that does what an article explains: its photo, what it is, the way to ask about it and the way to its
+// page. One dark photo card, the look of the service pages' heads, so the two read as one place. Any other services
+// the article touches follow as plain links.
+import Icon from '../Icon.astro';
+import Label from '../Label.astro';
+import Visual from '../Visual.astro';
+import { servicePath, serviceName, type Service } from '../../data/services';
+import { servicePhoto } from '../../data/visuals';
+
+interface Props {
+  service: Service;
+  more?: Service[];
+  titleId: string;
+  whatsapp: string;
+}
+const { service: s, more = [], titleId, whatsapp } = Astro.props;
+const photo = servicePhoto(s.slug);
+---
+
+<div class="do-card on-dark" data-surface="dark" data-rise>
+  {
+    photo && (
+      <div class="do-photo" aria-hidden="true">
+        <Visual
+          name={photo}
+          widths={[640, 960, 1280, 1600, 2000]}
+          sizes="(min-width: 91.25rem) 88rem, (min-width: 48rem) 96vw, 150vw"
+          quality={50}
+        />
+      </div>
+    )
+  }
+  <div class="do-copy">
+    <Label icon="users">Rather have it done for you?</Label>
+    <h2 id={titleId}>{serviceName(s)}</h2>
+    <p>{s.summary}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={whatsapp} data-magnetic>
+        <Icon name="whatsapp" />
+        WhatsApp us
+      </a>
+      <a class="btn btn-secondary" href={servicePath(s)}>
+        See what we deliver<span class="visually-hidden">: {serviceName(s)}</span>
+      </a>
+    </div>
+    {
+      more.length > 0 && (
+        <p class="do-more">
+          Also part of this:{' '}
+          {more.map((m, i) => (
+            <>
+              <a href={servicePath(m)}>{serviceName(m)}</a>
+              {i < more.length - 1 ? ', ' : '.'}
+            </>
+          ))}
+        </p>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .do-card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: clamp(26rem, 22rem + 10vw, 34rem);
+    padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, #15181d, #0b0d10);
+    color: var(--on-dark);
+  }
+
+  .do-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .do-copy {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.125rem;
+    max-width: 40rem;
+  }
+
+  /* The fade belongs to the words, however many lines they take (as in the service pages' heads) */
+  .do-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8rem -50vw calc(-1 * clamp(1.5rem, 1rem + 3vw, 4rem)) calc(-1 * clamp(1.5rem, 1rem + 3vw, 4rem));
+    background: linear-gradient(to bottom, rgb(1 1 1 / 0), rgb(1 1 1 / 0.72) 8rem, rgb(1 1 1 / 0.86));
+    pointer-events: none;
+  }
+
+  .do-copy :global(.label),
+  .do-copy :global(.label .label-icon),
+  .do-copy h2 {
+    color: var(--on-dark);
+  }
+
+  .do-copy p {
+    margin: 0;
+    max-width: 36rem;
+    color: rgb(255 255 255 / 0.88);
+    font-size: var(--fs-large);
+  }
+
+  .do-copy .actions {
+    margin-top: 0.25rem;
+  }
+
+  .do-copy .do-more {
+    font-size: var(--fs-small);
+  }
+
+  @media print {
+    .do-photo,
+    .do-copy::before {
+      display: none;
+    }
+
+    .do-card {
+      min-height: 0;
+    }
+  }
+</style>

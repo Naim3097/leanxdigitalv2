@@ -1,0 +1,133 @@
+---
+// Every service people look for by name, in two lists of five: what brings customers in, and what turns them into
+// sales. Each row is an icon, the name, one line on what it is, and the way to its page.
+import Icon from '../Icon.astro';
+import Label from '../Label.astro';
+import { findService, serviceName, servicePath, type Service } from '../../data/services';
+import { serviceIcons } from '../../lib/icons';
+
+interface Props {
+  title: string;
+  text?: string;
+  label?: string;
+  tone?: 'page' | 'white';
+}
+const { title, text, label = 'Straight to one part', tone = 'page' } = Astro.props;
+
+const groups: [string, string[]][] = [
+  ['Bring customers in', ['google-ads', 'facebook-ads', 'seo', 'social-media-management', 'lead-generation']],
+  ['Turn them into sales', ['landing-pages', 'ecommerce', 'crm', 'automation', 'ai-solutions']],
+];
+const pick = (slug: string): Service => {
+  const s = findService(slug);
+  if (!s) throw new Error(`ServiceDirectory: no service "${slug}" in data/services.ts`);
+  return s;
+};
+---
+
+<section class:list={['section', { 'section-white': tone === 'white' }]} aria-labelledby="directory-title">
+  <div class="container">
+    <div class="intro">
+      <Label icon="layers">{label}</Label>
+      <h2 id="directory-title" data-split>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
+    <div class="directory">
+      {
+        groups.map(([name, slugs]) => (
+          <div class="directory-group" data-rise>
+            <h3>{name}</h3>
+            <ul role="list">
+              {slugs.map(pick).map((s) => (
+                <li>
+                  <a href={servicePath(s)}>
+                    <span class="icon-tile">
+                      <Icon name={serviceIcons[s.slug] ?? 'layers'} />
+                    </span>
+                    <span class="directory-copy">
+                      <span class="directory-name">{serviceName(s)}</span>
+                      <span class="directory-text">{s.summary}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .directory {
+    display: grid;
+    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .directory-group {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .section-white .directory-group {
+    background: var(--page);
+  }
+
+  .directory-group h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .directory-group ul {
+    display: grid;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .directory-group li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .directory-group a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1.125rem;
+    align-items: start;
+    padding-block: 1.125rem;
+    color: var(--text);
+  }
+
+  .directory-group li:last-child a {
+    padding-bottom: 0.25rem;
+  }
+
+  .directory-copy {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .directory-name {
+    font-size: var(--fs-large);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: opacity var(--fast);
+  }
+
+  .directory-text {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  .directory-group a:hover .directory-name {
+    opacity: 0.68;
+  }
+</style>

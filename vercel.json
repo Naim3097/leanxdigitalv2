@@ -36,16 +36,6 @@
       "permanent": true
     },
     {
-      "source": "/services/google-ads/",
-      "destination": "/services/paid-advertising/",
-      "permanent": true
-    },
-    {
-      "source": "/services/facebook-ads/",
-      "destination": "/services/paid-advertising/",
-      "permanent": true
-    },
-    {
       "source": "/products/byki/",
       "destination": "/products/",
       "permanent": true

@@ -16,4 +16,14 @@ export const serviceIcons: Record<string, IconName> = {
   'paid-advertising': 'target',
   seo: 'search',
   'web-development': 'code',
+  // The parts of those services with pages of their own (data/focus-services.ts)
+  'google-ads': 'target',
+  'facebook-ads': 'megaphone',
+  'lead-generation': 'users',
+  'social-media-management': 'content',
+  'landing-pages': 'layout',
+  ecommerce: 'store',
+  crm: 'layers',
+  automation: 'sync',
+  'ai-solutions': 'spark',
 };

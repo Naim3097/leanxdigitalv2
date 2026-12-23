@@ -13,6 +13,8 @@ import Visual from './Visual.astro';
 import DraftNote from './DraftNote.astro';
 import { autopilot as ap, autopilotLead as lead, autopilotSpecialists, autopilotToConfirm } from '../data/autopilot';
 import { products } from '../data/products';
+import { visuals, type VisualKey } from '../data/visuals';
+import { visualImage } from '../lib/visual-images';
 import { showDrafts } from '../lib/drafts';
 
 const nexova = products[0];
@@ -22,6 +24,15 @@ const helpNumber = nexova.facts.find(([term]) => term === 'Help')?.[1].replace(/
 const helpLink = helpNumber ? `https://wa.me/${helpNumber}?text=${encodeURIComponent(ap.helpMessage)}` : undefined;
 // The live site says only what is confirmed; previews add the items that wait for the owner, in brackets
 const decideItems = ap.decide.items.filter((d) => showDrafts || !('confirm' in d && d.confirm));
+
+// A step photo covers its 4:3 frame, so a wider photo (3:2, 16:9) is drawn wider than the frame. The sizes say the
+// width it is drawn at, so every screen gets a file sharp enough.
+const stepSizes = (key: VisualKey) => {
+  const image = visualImage(visuals[key].file);
+  const wider = Math.max(1, (image.width / image.height) * 0.75);
+  const at = (frame: number) => +(frame * wider).toFixed(1);
+  return `(min-width: 91.25rem) ${at(26)}rem, (min-width: 64rem) ${at(27)}vw, (min-width: 48rem) ${at(40)}vw, ${at(76)}vw`;
+};
 ---
 
 <section class="section section-dark ap" id="autopilot" data-surface="dark" aria-labelledby="autopilot-title">
@@ -110,7 +121,7 @@ const decideItems = ap.decide.items.filter((d) => showDrafts || !('confirm' in d
                 <Visual
                   name={s.visual}
                   widths={[360, 480, 640, 800, 1000, 1200]}
-                  sizes="(min-width: 91.25rem) 26rem, (min-width: 64rem) 27vw, (min-width: 48rem) 40vw, 76vw"
+                  sizes={stepSizes(s.visual)}
                 />
               </div>
               <div class="ap-step-copy">

@@ -8,6 +8,8 @@
 // `position` so every crop keeps the subject in view. The photos are decorative: the words beside each one carry
 // the meaning, so none needs alt text.
 
+import { focusServices } from './focus-services';
+
 export interface VisualEntry {
   /** File name in src/assets/visuals/. */
   file: string;
@@ -369,6 +371,10 @@ const keyOf = (key: string) => (key in visuals ? (key as VisualKey) : undefined)
 
 /** The photo for a service card, by service slug ('creative-agency'). */
 export const serviceVisual = (slug: string) => keyOf(`service-${slug}`);
+
+/** The photo for any service, its parts included: a part names its own in data/focus-services.ts. */
+export const servicePhoto = (slug: string) =>
+  serviceVisual(slug) ?? keyOf(focusServices.find((f) => f.slug === slug)?.photo ?? '');
 
 /** The photo for a "What we make" card, by its name ('Ad posters'). */
 export const makeVisual = (name: string) => keyOf(`make-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);

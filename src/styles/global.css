@@ -2517,6 +2517,11 @@ a:focus-visible .roll-line span {
   display: inline-block;
 }
 
+/* The letter itself (scripts/site.ts keeps it in data-ch, not as text) */
+.ch::before {
+  content: attr(data-ch);
+}
+
 @media (forced-colors: active) {
   .btn,
   .card,

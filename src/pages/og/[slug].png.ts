@@ -1,21 +1,22 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { site } from '../../data/site';
 import { products } from '../../data/products';
-import { services } from '../../data/services';
+import { allServices, serviceName } from '../../data/services';
+import { topics } from '../../data/topics';
+import { visibleArticles } from '../../lib/insights';
 import { listOf } from '../../lib/text';
 import { ogImage, brandImage } from '../../lib/images';
 
-// One 1200x630 share image per product, service and company page, plus /og/default.png for the rest
-// (the home page and the 404).
+// One 1200x630 share image per product, service (its parts included), company page and Insights article, plus
+// /og/default.png for the rest (the home page and the 404).
 
 // Company pages: each image repeats that page's own heading and opening line, so keep them in step
 // with the page. A page listed here sets image="/og/<key>.png" on its layout.
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pages: Record<string, { eyebrow: string; headline: string; sub: string }> = {
   about: {
     eyebrow: 'About',
     headline: site.name,
-    sub: `A business solutions tech company that specialises in turning traffic into sales. Our office is in ${site.address.area}, ${site.address.city}. We make ${products[0].name}, and our team does the same work for you.`,
+    sub: `A business solutions technology company in ${site.address.city}. We turn traffic into sales with marketing, technology and automation that work as one system.`,
   },
   contact: {
     eyebrow: 'Contact',
@@ -29,16 +30,25 @@ const pages: Record<string, { eyebrow: string; headline: string; sub: string }> 
   },
   services: {
     eyebrow: 'Services',
-    headline: 'Our team does the work',
-    sub: `${cap(listOf(services.map((x) => x.short)))}, from the same people who build ${products[0].name}.`,
+    headline: 'Digital marketing and business technology services',
+    sub: 'We do the digital marketing that brings people to you. Then we build the websites, CRM and automation that turn them into customers.',
+  },
+  insights: {
+    eyebrow: 'Insights',
+    headline: 'Straight answers before you spend',
+    sub: 'What marketing, websites and systems cost in Malaysia, how to choose who does the work, and what to check first.',
   },
 };
 
-export const getStaticPaths: GetStaticPaths = () => [
+// An article's image has its file's name after this, so it can never take a page's or a service's address
+const ARTICLE = 'insights-';
+
+export const getStaticPaths: GetStaticPaths = async () => [
   { params: { slug: 'default' } },
   ...Object.keys(pages).map((slug) => ({ params: { slug } })),
   ...products.map((p) => ({ params: { slug: p.slug } })),
-  ...services.map((s) => ({ params: { slug: s.slug } })),
+  ...allServices.map((s) => ({ params: { slug: s.slug } })),
+  ...(await visibleArticles()).map((a) => ({ params: { slug: `${ARTICLE}${a.id}` } })),
 ];
 
 // Nexova's own logo (blue, the card is white) stands in for its name wherever the headline is that name alone
@@ -47,8 +57,19 @@ const onlyNexova = products.length === 1 && products[0].slug === 'nexova';
 
 export const GET: APIRoute = async ({ params }) => {
   const p = products.find((x) => x.slug === params.slug);
-  const s = services.find((x) => x.slug === params.slug);
-  const png = p
+  const s = allServices.find((x) => x.slug === params.slug);
+  const a = params.slug?.startsWith(ARTICLE)
+    ? (await visibleArticles()).find((x) => x.id === params.slug?.slice(ARTICLE.length))
+    : undefined;
+  const png = a
+    ? await ogImage({
+        eyebrow: topics[a.data.topic].name,
+        headline: a.data.title,
+        sub: `${site.name} Insights`,
+        footLeft: 'leanxdigital.io',
+        footRight: 'Kuala Lumpur, Malaysia',
+      })
+    : p
     ? await ogImage({
         eyebrow: p.category,
         headline: p.name,
@@ -60,7 +81,7 @@ export const GET: APIRoute = async ({ params }) => {
     : s
       ? await ogImage({
           eyebrow: s.category,
-          headline: s.name,
+          headline: serviceName(s),
           sub: s.summary,
           footLeft: `A ${site.name} service`,
           footRight: 'leanxdigital.io',
@@ -73,7 +94,7 @@ export const GET: APIRoute = async ({ params }) => {
             footRight: 'Kuala Lumpur, Malaysia',
           })
         : await ogImage({
-          eyebrow: 'Business solutions tech · Kuala Lumpur',
+          eyebrow: 'Business solutions technology · Kuala Lumpur',
           headline: site.tagline,
           sub: `${listOf(products.map((x) => x.name))}, the store website that grows by itself. And a team for creative, ads, SEO and development.`,
           footLeft: 'leanxdigital.io',

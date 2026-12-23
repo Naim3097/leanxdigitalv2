@@ -1,0 +1,214 @@
+---
+// Real client work beside the service it belongs to: each card shows the client's live site or a post we made for
+// them, on a panel in the client's own colour, then who they are and what we did. The words come from the client
+// data (data/clients.ts) and from `did`, which says only what that data lists. Each card opens the client's chapter
+// on the Work page. Clients not cleared to appear are left out on the live site.
+import { Picture } from 'astro:assets';
+import BrowserFrame from './mock/BrowserFrame.astro';
+import { visibleClients } from '../data/clients';
+import { workImage, hasWorkImage } from '../lib/client-images';
+
+export interface ClientPick {
+  /** The client's slug in data/clients.ts. */
+  slug: string;
+  /** What we did for them on this page's subject, in one line. */
+  did: string;
+  /** Show this post (a number in src/assets/work/<slug>/) instead of their site. */
+  post?: number;
+}
+interface Props {
+  picks: ClientPick[];
+  titleTag?: 'h2' | 'h3';
+}
+const { picks, titleTag: Title = 'h3' } = Astro.props;
+
+const cards = picks.flatMap((p) => {
+  const c = visibleClients.find((x) => x.slug === p.slug);
+  if (!c) return [];
+  const sitePath = `sites/${c.slug}-desktop.jpg`;
+  const post = p.post ? c.samples[p.post - 1] : undefined;
+  const site = !post && hasWorkImage(sitePath) ? workImage(sitePath) : undefined;
+  const sample = post ?? (site ? undefined : c.samples[0]);
+  const domain = c.sites?.[0] ? new URL(c.sites[0].url).hostname.replace(/^www\./, '') : c.client;
+  return [
+    {
+      c,
+      did: p.did,
+      site,
+      domain,
+      sample: sample && hasWorkImage(sample.file) ? { image: workImage(sample.file), alt: sample.alt } : undefined,
+    },
+  ];
+});
+---
+
+<ul class:list={['client-cards', `client-cards-${Math.min(cards.length, 3)}`]} role="list">
+  {
+    cards.map(({ c, did, site, domain, sample }) => (
+      <li class="client-card" data-rise>
+        <a href={`/work/#${c.slug}`}>
+          <div class:list={['client-card-art', { 'is-post': !site }]} style={c.tone ? `--tone: ${c.tone}` : undefined}>
+            {site ? (
+              <BrowserFrame url={domain} class="client-card-browser">
+                <Picture
+                  src={site}
+                  alt={`The ${c.client} website we built`}
+                  formats={['avif', 'webp']}
+                  widths={[320, 480, 640, 800, 1080]}
+                  sizes="(min-width: 91.25rem) 25rem, (min-width: 64rem) 27vw, (min-width: 45rem) 40vw, 82vw"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                />
+              </BrowserFrame>
+            ) : (
+              sample && (
+                <Picture
+                  src={sample.image}
+                  alt={sample.alt}
+                  formats={['avif', 'webp']}
+                  widths={[200, 280, 400, 560, 720]}
+                  sizes="(min-width: 64rem) 16rem, (min-width: 45rem) 24vw, 52vw"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="client-card-post"
+                />
+              )
+            )}
+          </div>
+          <div class="client-card-copy">
+            <p class="eyebrow">{c.industry}</p>
+            <Title class="client-card-name">{c.client}</Title>
+            <p class="client-card-did">{did}</p>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .client-cards {
+    display: grid;
+    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+
+  .client-card {
+    display: grid;
+    min-width: 0;
+  }
+
+  .client-cards-1 {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 45rem) {
+    .client-cards-2,
+    .client-cards-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .client-cards-3 .client-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .client-cards-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .client-cards-3 .client-card:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
+  .client-card a {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  :global(.section-white) .client-card a {
+    background: var(--page);
+  }
+
+  /* The site rises from the panel's foot, its lower edge cut off, so every card shows the same part of the page */
+  .client-card-art {
+    display: grid;
+    place-items: start center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    padding: 12% 9% 0;
+    background:
+      radial-gradient(110% 90% at 50% 0%, rgb(255 255 255 / 0.12), transparent 70%),
+      var(--tone, #15181d);
+  }
+
+  .client-card-art :global(.client-card-browser) {
+    width: 100%;
+  }
+
+  .client-card-art :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .client-card-art.is-post {
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  /* A post is shown whole: as tall as the panel allows, at its own shape */
+  .client-card-art.is-post :global(picture) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .client-card-art :global(.client-card-post) {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    border-radius: var(--radius-s);
+    object-fit: contain;
+    box-shadow: 0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.45);
+  }
+
+  .client-card-copy {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+
+  .client-card-copy p {
+    margin: 0;
+  }
+
+  .client-card-name {
+    font-size: var(--fs-lead);
+    letter-spacing: -0.015em;
+    transition: opacity var(--fast);
+  }
+
+  .client-card a:hover .client-card-name {
+    opacity: 0.68;
+  }
+
+  .client-card-did {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  .client-card a:focus-visible {
+    border-radius: var(--radius-xl);
+  }
+</style>

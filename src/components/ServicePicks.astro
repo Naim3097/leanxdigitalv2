@@ -3,18 +3,26 @@
 // photos as the full service cards on the home page and /services/ (data/visuals.ts), with the words at each
 // card's foot on a dark fade that belongs to the words (so it covers them however they wrap).
 import Visual from './Visual.astro';
-import { services } from '../data/services';
-import { serviceVisual, visuals, type VisualKey } from '../data/visuals';
+import { findService, serviceName, servicePath, services } from '../data/services';
+import { servicePhoto, visuals, type VisualKey } from '../data/visuals';
 import { visualImage } from '../lib/visual-images';
 
 interface Props {
   /** Leave this service out (the page's own). */
   exclude?: string;
+  /** Show these services instead, by slug, in this order: the parts of a service too (data/focus-services.ts). */
+  slugs?: readonly string[];
   titleTag?: 'h2' | 'h3';
 }
-const { exclude, titleTag = 'h3' } = Astro.props;
+const { exclude, slugs, titleTag = 'h3' } = Astro.props;
 const Title = titleTag;
-const list = services.filter((s) => s.slug !== exclude);
+const list = slugs
+  ? slugs.map((slug) => {
+      const s = findService(slug);
+      if (!s) throw new Error(`ServicePicks: no service "${slug}" in data/services.ts`);
+      return s;
+    })
+  : services.filter((s) => s.slug !== exclude);
 
 // The cards sit side by side from 48rem when there are three, from 45rem otherwise (the grid below).
 const row = list.length === 3 ? 48 : 45;
@@ -35,10 +43,10 @@ const photoSizes = (key: VisualKey) => {
 <ul class:list={['picks', `picks-${list.length}`]} role="list">
   {
     list.map((s) => {
-      const photo = serviceVisual(s.slug);
+      const photo = servicePhoto(s.slug);
       return (
         <li class="pick">
-          <a href={`/services/${s.slug}/`}>
+          <a href={servicePath(s)}>
             {photo && (
               <span class="pick-photo" aria-hidden="true">
                 <Visual name={photo} widths={[480, 640, 960, 1280]} sizes={photoSizes(photo)} quality={50} />
@@ -46,7 +54,7 @@ const photoSizes = (key: VisualKey) => {
             )}
             <span class="pick-copy">
               <span class="pick-cat">{s.category}</span>
-              <Title class="pick-name">{s.name}</Title>
+              <Title class="pick-name">{serviceName(s)}</Title>
               <span class="pick-text">{s.summary}</span>
             </span>
           </a>

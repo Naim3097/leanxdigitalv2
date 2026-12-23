@@ -18,7 +18,7 @@ export const site = {
   ogLocale: 'en_MY',
   tagline: 'We turn traffic into sales.',
   description:
-    'Lean X Digital is a business solutions tech company that specialises in turning traffic into sales. It is based in Kuala Lumpur, Malaysia, and makes Nexova, a self-growing store website. Its team does digital marketing for Malaysian businesses: creative work, paid advertising and SEO. The team also builds websites, CRM systems and apps.',
+    'Lean X Digital is a business solutions technology company in Kuala Lumpur, Malaysia. It helps businesses turn traffic into sales through one connected system of marketing, technology, automation and business solutions. It makes Nexova, a self-growing store website. Its team does creative work, paid advertising and SEO, and builds websites, CRM systems and apps.',
 
   email: 'sales@nexovadigital.com',
   phone: '+601133095095',
@@ -36,7 +36,8 @@ export const site = {
     country: 'MY',
     countryName: 'Malaysia',
   },
-  geo: { lat: 3.1985, lng: 101.5882 },
+  // 8trium as OpenStreetMap places it (checked 18 December 2026); Google asks for at least five decimals
+  geo: { lat: 3.19775, lng: 101.60964 },
   mapUrl:
     'https://www.google.com/maps/search/?api=1&query=8trium+Tower+1+Bandar+Sri+Damansara+Kuala+Lumpur',
   languages: ['English', 'Malay'],
@@ -134,11 +135,20 @@ const PAGE_REFS: Record<string, string> = {
   '/services/paid-advertising/': 'ADS',
   '/services/seo/': 'SEO',
   '/services/web-development/': 'WEB',
+  '/services/google-ads/': 'GOOGLE-ADS',
+  '/services/facebook-ads/': 'META-ADS',
+  '/services/lead-generation/': 'LEADS',
+  '/services/social-media-management/': 'SOCIAL',
+  '/services/landing-pages/': 'LANDING',
+  '/services/ecommerce/': 'ECOMMERCE',
+  '/services/crm/': 'CRM',
+  '/services/automation/': 'AUTOMATION',
+  '/services/ai-solutions/': 'AI',
+  '/insights/': 'INSIGHTS',
   '/pricing/': 'PRICES',
   '/sales-leak-audit/': 'AUDIT',
   '/online-sellers/': 'SELLERS',
   '/bandar-sri-damansara/': 'LOCAL',
-  '/guides/website-traffic-no-sales/': 'GUIDE',
   '/work/': 'WORK',
   '/work/online-seller-own-store/': 'CASE-STORE',
   '/work/google-ads-enquiries/': 'CASE-GOOGLE',
@@ -149,7 +159,7 @@ const PAGE_REFS: Record<string, string> = {
 
 // Case studies and team profiles are made from the data files, so a new one can go live without anyone
 // opening this file. An unlisted page in these sections still gets a clear reference: this word first.
-const SECTION_REFS: Record<string, string> = { work: 'CASE', about: 'TEAM' };
+const SECTION_REFS: Record<string, string> = { work: 'CASE', about: 'TEAM', insights: 'READ' };
 
 export const pageRef = (path: string) => {
   const clean = path.replace(/\.html$/, '');

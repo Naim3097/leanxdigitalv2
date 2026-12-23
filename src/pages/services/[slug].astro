@@ -1,19 +1,32 @@
 ---
-// Services without a story of their own yet: the shared service page (components/services/ServicePage.astro), which
-// lists what the service includes and explains it plainly. A service with its own story has a route file beside this
-// one that imports only that story, so its page carries only its own styles.
+// The parts of a service that have a page of their own (data/focus-services.ts), each told by FocusStory, and any
+// service without a story of its own yet: the shared service page (components/services/ServicePage.astro), which lists
+// what the service includes and explains it plainly. A service with its own story has a route file beside this one that
+// imports only that story, so its page carries only its own styles.
 import ServicePage from '../../components/services/ServicePage.astro';
+import FocusStory from '../../components/services/FocusStory.astro';
 import { services, type Service } from '../../data/services';
+import { focusServices } from '../../data/focus-services';
 
 export function getStaticPaths() {
   // These have their own route: creative-agency.astro, paid-advertising.astro, seo.astro and web-development.astro
   const ownRoute = new Set(['creative-agency', 'paid-advertising', 'seo', 'web-development']);
-  return services
-    .filter((service) => !ownRoute.has(service.slug))
-    .map((service) => ({ params: { slug: service.slug }, props: { service } }));
+  return [...services.filter((service) => !ownRoute.has(service.slug)), ...focusServices].map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
 }
 
 const { service } = Astro.props as { service: Service };
+const focus = focusServices.find((f) => f.slug === service.slug);
 ---
 
-<ServicePage service={service} />
+{
+  focus ? (
+    <ServicePage service={focus}>
+      <FocusStory service={focus} />
+    </ServicePage>
+  ) : (
+    <ServicePage service={service} />
+  )
+}

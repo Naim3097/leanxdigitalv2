@@ -75,6 +75,28 @@ Keep Nexova's automation claims exactly as strong as they are. Stronger claims w
 - For second-language readers: subject and verb early, one idea per sentence, everyday verbs, jargon explained on
   first use ("conversions, such as leads and sales").
 
+## Articles
+
+The Insights articles are the one place the site sounds like a single person in the trade, because the owner asked
+for depth and real opinions, and for nothing that reads as machine-written (18 December 2026). The rules above
+still hold for the plain-English parts: Malaysian spelling, no em dashes, no banned words, no jokes near prices.
+These replace the sentence lengths and the one-question rule.
+
+- **Take a position and argue it.** Say what we'd do, what we'd refuse, and why. "It depends" is where an argument
+  starts, never where it ends.
+- **Start inside a situation**, such as two quotes on the desk or a quiet Saturday night inbox, not with a definition.
+  The definition can come second.
+- **Show the arithmetic.** RM 3,000 at RM 2.50 a click is 1,200 visitors; say what that buys. Readers trust a sum they
+  can check.
+- **Say when not to spend**, including on us. Say what we don't know, and what would change our mind.
+- **Nothing invented.** No made-up clients, conversations or results. A made-up example is labelled as one. Where a
+  true story would help, leave a note for the owner and use theirs.
+- **Let the rhythm vary.** Long sentences that explain, short ones that land, paragraphs of different lengths,
+  sections that end when the point is made. Sentences can run past 25 words when the thought needs it.
+- **Avoid the tells:** a summary to close, every section ending on a quotable line, lists of three by habit, bold
+  lead-ins on every point, "here's the thing" and question-then-answer as a reflex, and "honestly".
+- **"We" is the team.** The article is signed by the company until a strategist has read it and agreed to sign it.
+
 ## Humour
 
 Devices we use, each followed by a literal line: a familiar scene ("Lots of likes, no sales?"), a two-beat turn

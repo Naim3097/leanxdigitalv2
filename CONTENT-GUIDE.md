@@ -24,16 +24,24 @@ spend money, and check every fact.
 
 ## How we describe the company
 
-Decided by the owner on 19 November 2026. Use the same words everywhere, on the site and off it.
+Decided by the owner on 19 November 2026 and reworded by the owner on 18 December 2026. Use the same words
+everywhere, on the site and off it.
 
-- **What we are:** Lean X Digital is "a business solutions tech company that specialises in turning
-  traffic into sales". Use these words wherever the company is defined. The short form is "business
-  solutions tech company".
+- **What we are:** Lean X Digital is "a business solutions technology company". The owner’s full line is:
+  “We are a Business Solutions Technology Company, helping businesses turn traffic into sales through an
+  integrated ecosystem of marketing, technology, automation and business solutions.” On the site we say the same
+  in plain words: “one connected system of marketing, technology, automation and business solutions”. Use these
+  words wherever the company is defined.
 - **Never an agency.** Don't call the company a "digital marketing agency" or a "digital agency", in a
   title, a description or a sentence. "Creative agency" is the name of one service and stays.
 - **"Digital marketing" names the work.** We still want to be found for those searches, so titles,
-  descriptions and the services pages can say "digital marketing". One answer on the home page says
-  plainly that we do the work of a digital marketing agency, and why we use another name.
+  descriptions and the services pages can say "digital marketing". Two places say plainly that we do the
+  work of a digital marketing agency, and why we use another name: one answer on the home page, and the
+  "Looking for a digital marketing agency?" section on `/services/`, which is the page for people comparing
+  agencies (the owner's brief of 18 December 2026: rank for agency searches without being seen as one).
+- **The word in a customer's question is fine.** People search "Google Ads agency Malaysia", so a service
+  page may ask "How do I choose a Google Ads agency in Malaysia?" and answer it with checks that apply to us
+  too. The answer never says we are one.
 - **Names:** the brand is written Lean X Digital ("leanx digital" in the logo). The registered name is
   Leanx Digital Sdn. Bhd. It appears only where a legal name belongs: the footer, the facts lists on the
   home page and About, and the privacy notice. It is also in `llms.txt` and the structured data, which
@@ -118,6 +126,10 @@ only cite a page they can find, so normal SEO comes first. Once they find the pa
 | The stand-in clip on the Creative agency page (a stock pour until your own reel exists) | `src/assets/reel/` |
 | Nexova's logo, white (for dark and navy backgrounds) and blue (for light ones); replace a file under the same name to update it everywhere | `src/assets/brand/nexova-white.png`, `nexova-blue.png` |
 | Page layouts | `src/pages/` |
+| The parts of a service with a page of their own (Google Ads, social media management, CRM and the rest), one search each | `src/data/focus-services.ts` |
+| Insights articles, one Markdown file each; the file name is the address | `src/content/insights/` |
+| The rules every article must pass to build (lengths, topics, services, sources) | `src/content.config.ts` |
+| Article topics, and the order the Insights page shows them in | `src/data/topics.ts` |
 
 The sitemap, llms.txt, JSON-LD and share images all come from these data files. Edit the data and every
 output stays in sync.
@@ -130,6 +142,22 @@ sitemap entry, llms.txt entry and links from the other pages are created automat
 `src/components/services/` plus a route file of its own beside `[slug].astro` (copy `seo.astro`, which passes the
 story into `ServicePage.astro`), with its slug added to the list in `[slug].astro`. Each page then carries only its
 own story's styles.
+
+**To add an article:** copy an existing file in `src/content/insights/` and give it a new name, which becomes
+its address (`/insights/<name>/`). Keep `draft: true` until it has been read through and every figure checked;
+drafts show in previews only. The build stops if a title, description or answer is the wrong length, a
+service or topic doesn't exist, or a source has no date. Before writing:
+
+- **One search, one page.** Articles answer the market's questions (what things cost in Malaysia, how to
+  choose, which option). Service pages answer ours ("How much do you charge for X?") and own "agency",
+  "services" and "package" searches. Check that no other page already answers the same search.
+- **Every article has a job.** Name the search it is for and the service page it supports (`services`, main
+  one first). The article links to that page in its text, and the page lists the article under it.
+- **The voice is a person's.** See "Articles" in `VOICE-GUIDE.md`: a position argued with the arithmetic shown,
+  where we'd tell someone not to spend, and what we don't know. No invented clients, stories or results.
+- **Prices are dated and sourced.** Each figure from another business has the month it was read and a link in
+  `sources`. Don't print our own prices until the owner has set them.
+- **Change `updated` only when the words change.** Google sees the date.
 
 **Positioning rules for this site:**
 - The site speaks as the company. Service pages say "our team" and use the company WhatsApp number.

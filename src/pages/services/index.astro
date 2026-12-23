@@ -2,24 +2,24 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Label from '../../components/Label.astro';
-import DraftNote from '../../components/DraftNote.astro';
 import ServiceStack from '../../components/ServiceStack.astro';
+import ServiceDirectory from '../../components/services/ServiceDirectory.astro';
 import NexovaAside from '../../components/NexovaAside.astro';
 import HeadBackdrop from '../../components/HeadBackdrop.astro';
 import { pageTitle, site } from '../../data/site';
-import { showDrafts } from '../../lib/drafts';
-import { services } from '../../data/services';
+import { visibleClients } from '../../data/clients';
 import { products } from '../../data/products';
 import { updatedFor } from '../../data/pages';
 import { webPage, breadcrumbs, serviceList } from '../../lib/schema';
-import { countWord } from '../../lib/text';
+import { listOf } from '../../lib/text';
 
 const path = '/services/';
-const count = countWord(services.length);
 const nexova = products[0];
-const title = pageTitle('Digital marketing and development services');
+const title = pageTitle('Digital marketing services in Malaysia');
 const description =
-  'Lean X Digital’s team does digital marketing for you: a creative agency, paid advertising and SEO, plus website, CRM and app development for Malaysian businesses.';
+  'Google Ads, Meta ads, SEO, social media, websites, landing pages, CRM and automation for Malaysian businesses, from one team in Kuala Lumpur.';
+// Three clients by name, for people comparing agencies: the first three cleared to appear
+const named = listOf(visibleClients.filter((c) => !c.draft).slice(0, 3).map((c) => c.client));
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Services', path],
@@ -50,42 +50,47 @@ const schema = [
     <div class="container">
       <Breadcrumbs items={crumbs} />
       <Label icon="users">Done for you</Label>
-      <h1>Services</h1>
+      <h1>Digital marketing and business technology services</h1>
       <p class="lede">
-        You choose. Our team does the work. {count.charAt(0).toUpperCase() + count.slice(1)} digital marketing and development services, from the
-        same people who build {nexova.name}.
+        {site.name} is a business solutions technology company in Kuala Lumpur. We do the digital marketing that brings
+        people to you. Then we build the websites, CRM and automation that turn them into customers.
       </p>
     </div>
   </header>
-
-  {
-    showDrafts && (
-      <div class="narrow draft-wrap">
-        <DraftNote label="Draft: proposed structure, for your decision">
-          <p>
-            The strategy report suggests ordering the services the way a buyer moves, from traffic to conversion to
-            checkout to a store of their own, so the list stops reading like a generalist menu:
-          </p>
-          <ul>
-            <li>Rename Paid advertising to performance marketing, reported in paid orders, and fold Creative agency into it</li>
-            <li>
-              Split Websites, CRM and apps into own store launch, landing pages and funnels, and checkout and payment
-              integration, the last only after the payment lawyer’s answers
-            </li>
-            <li>Reframe SEO as search and AI visibility for online stores, at a lower priority</li>
-            <li>Give the page a more descriptive H1 than “Services”, once you have keyword data</li>
-          </ul>
-          <p>Renamed pages change URLs. Before launch that costs nothing; after launch each one needs a redirect.</p>
-        </DraftNote>
-      </div>
-    )
-  }
 
   <div class="stack-wrap">
     <ServiceStack variant="full" titleTag="h2" />
   </div>
 
-  <div class="section section-s auto">
+  <ServiceDirectory
+    title="Know which part you need?"
+    text="Each of these has a page of its own, with what you get, how the work runs and the questions people ask."
+  />
+
+  {/* For people comparing agencies: on the page colour, so the white Nexova card below keeps its edge */}
+  <section class="section agency" aria-labelledby="agency-title">
+    <div class="container">
+      <div class="intro">
+        <Label icon="search">Comparing agencies</Label>
+        <h2 id="agency-title" data-split>Looking for a digital marketing agency?</h2>
+        <p>
+          We do the work of one: Google Ads, Meta ads, SEO, social media and creative work. We also build the landing
+          page, website and CRM those enquiries land in.
+        </p>
+        <p>
+          One team looks after the whole path, from the ad to the sale. That’s why we call ourselves a business solutions
+          technology company.
+        </p>
+        {named && <p>Our office is in Bandar Sri Damansara, Kuala Lumpur, and our clients include {named}.</p>}
+        <div class="actions">
+          <a class="btn btn-secondary" href="/work/">See their work</a>
+          <a class="btn btn-secondary" href="/insights/best-digital-marketing-agency-malaysia/">How to judge one</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="auto">
     <div class="container">
       <NexovaAside
         label={`${nexova.name} Autopilot`}
@@ -128,14 +133,11 @@ const schema = [
     padding-top: clamp(0.5rem, 1.5vw, 1.5rem);
   }
 
-  .draft-wrap + .stack-wrap {
-    padding-top: 0;
-  }
-
-  /* The Nexova card sits close under the service cards, as an aside to them, and leaves the full section space
-     before the dark footer, as the last section on the other pages does. It is the light card here, so the page
-     ends in one dark block. */
+  /* The Nexova card sits close under the lists, as an aside to them, and leaves the full section space before the
+     dark footer, as the last section on the other pages does. It is the light card here, so the page ends in one
+     dark block. */
   .auto {
+    margin-top: calc(-1 * var(--section) / 2);
     padding-bottom: var(--section);
   }
 </style>
