@@ -13,7 +13,7 @@ services:
 photo: make-tracking
 subject: 'digital marketing costs in Malaysia'
 published: '2026-12-23'
-updated: '2026-12-23'
+updated: '2026-12-24'
 featured: true
 faqs:
   - - 'How much does a digital marketing agency charge in Malaysia?'
@@ -86,7 +86,7 @@ The sum counts your time as free. On a small budget that hardly matters, and by 
 
 ## When a monthly fee is worth paying
 
-At RM 5,000 the bar drops to 1.7. Hashmeta, one of the agencies in the fee table below, starts not far above RM 5,000. In its price guide, the cheapest package plus the ads it recommends comes to RM 5,800 a month before tax.
+Take RM 5,000 a month as an example. At that budget the bar drops to 1.7.
 
 If you've never run an ad and your budget is around RM 5,000, we'd pay the fee. We think a good specialist gets more than 1.7 times what a first-timer gets from the same money, mostly by cutting the searches and placements that never bring a buyer. We haven't measured that, and a year of running your own account, reading the search terms every week, would change our answer. A specialist may not be 1.7 times better than you by then, so keep the money in the ads until a bigger budget lowers the bar.
 

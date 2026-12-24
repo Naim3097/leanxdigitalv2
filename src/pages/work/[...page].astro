@@ -12,7 +12,7 @@ import PhoneFrame from '../../components/mock/PhoneFrame.astro';
 import HeadBackdrop from '../../components/HeadBackdrop.astro';
 import { pageTitle, whatsappFor } from '../../data/site';
 import { visibleCaseStudies, liveCaseStudies } from '../../data/work';
-import { visibleClients, liveClients, type ClientWork } from '../../data/clients';
+import { visibleClients, liveClients, listedClients, liveListedClients, type ClientWork } from '../../data/clients';
 import { services } from '../../data/services';
 import { showDrafts } from '../../lib/drafts';
 import { listOf } from '../../lib/text';
@@ -31,7 +31,7 @@ const path = '/work/';
 const title = pageTitle(
   visibleCaseStudies.length > 0 ? 'Client work and case studies' : 'Client work: websites, ads and social media',
 );
-const description = `Websites, ads, social media and systems Lean X Digital’s team has made for ${liveClients.length} clients across Malaysia: each brief, what we delivered and the work itself.`;
+const description = `Websites, ads, social media and systems Lean X Digital’s team has made for ${liveListedClients.length} clients across Malaysia: each brief, what we delivered and the work itself.`;
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Work', path],
@@ -53,12 +53,16 @@ const workPage: Record<string, string> = {
   'Website in Bahasa Malaysia': 'web-development',
   'App development': 'web-development',
   'Landing pages': 'landing-pages',
+  'Landing page': 'landing-pages',
   'Campaign landing page': 'landing-pages',
+  'Social media posts': 'social-media-management',
   'Business operations system': 'crm',
   'Instant price checker': 'automation',
   'WhatsApp booking': 'automation',
   '3D online store': 'ecommerce',
   'Brand identity': 'creative-agency',
+  'Brand kit': 'creative-agency',
+  Photography: 'creative-agency',
   'Short-form video': 'creative-agency',
 };
 const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.client);
@@ -118,7 +122,8 @@ const wall =
         }),
       )
     : [];
-const clientCount = `${visibleClients.length} client${visibleClients.length === 1 ? '' : 's'} across Malaysia`;
+// Counted from the clients in the client lists: a design draft not confirmed as a client's is not one (data/clients.ts)
+const clientCount = `${listedClients.length} client${listedClients.length === 1 ? '' : 's'} across Malaysia`;
 
 // Posts are drawn at their own shape; the size hints follow the grid, measured from 390 to 1440 px wide. A chapter
 // with three or more posts sets them three across, the first spanning two columns; one with one or two posts sets
@@ -190,15 +195,18 @@ const schema = [
       <div class="container work-note">
         <DraftNote label="Draft: a client not yet cleared">
           <p>
-            These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026)
-            and your showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026). The site pictures are
+            These clients and posts come from your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026),
+            your showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026) and your own word: Zakat Selangor
+            on 4 December, and ROUANG, Lubov and 31 Cafe &amp; Collectibles on 24 December 2026. The site pictures are
             screenshots of each client's site: taken on 3 December 2026 for Tropicor Foods, AceTeam and FTECH,
             retaken from their hero sections on 4 December 2026 for Jom Kaki Motor and First Class Credit, at your
-            request, taken on 5 December 2026 for One X Transmission from the address you gave, and the showroom's own
-            captures for the rest. Only client work was taken: stock photos and everything else
-            were left out. Every client here is on the live site, as you cleared the portfolio's clients and asked for
-            the showroom's on 4 December 2026, except {listOf(draftClientNames)}: previews only. Before a client goes
-            live:
+            request, taken on 5 December 2026 for One X Transmission from the address you gave, taken on 24 December
+            2026 for ROUANG, Lubov and 31 Cafe &amp; Collectibles, and the showroom's own captures for the rest. Only
+            client work was taken: stock photos and everything else were left out. Ceritera and MNA Dynamic Torque's
+            SXAN show as design drafts, as you asked on 24 December 2026, and Ceritera stays out of the client lists
+            until you confirm it is a client. Every client here is on the live site, as you cleared the portfolio's
+            clients and asked for the showroom's on 4 December 2026, except {listOf(draftClientNames)}: previews only.
+            Before a client goes live:
           </p>
           <ul>
             <li>
@@ -219,9 +227,9 @@ const schema = [
   }
 
   {
-    visibleClients.length > 0 && (
+    listedClients.length > 0 && (
       <ClientLoop
-        clients={visibleClients}
+        clients={listedClients}
         index
         linked={chapters.map((ch) => ch.c.slug)}
         title="Who we have worked with"
@@ -274,13 +282,14 @@ const schema = [
                     {c.client}
                   </h3>
                   <p class="eyebrow chapter-industry">{c.industry}</p>
+                  {c.designDraft && <p class="draft-tag chapter-draft">Design draft</p>}
                   <dl class="chapter-facts">
                     <div>
                       <dt>The brief</dt>
                       <dd class="chapter-need">{c.need}</dd>
                     </div>
                     <div>
-                      <dt>What we delivered</dt>
+                      <dt>{c.designDraft ? 'What we made' : 'What we delivered'}</dt>
                       <dd>
                         <ul class="chapter-work">
                           {c.work.map((w) => (
@@ -325,7 +334,7 @@ const schema = [
                       <BrowserFrame url={c.sites?.[0] ? domain(c.sites[0].url) : c.client} class="pair-browser" dark>
                         <Picture
                           src={site.desktop}
-                          alt={`The ${c.client} website we built, in a browser`}
+                          alt={c.designDraft ? `The ${c.client} design draft, in a browser` : `The ${c.client} website we built, in a browser`}
                           formats={['avif', 'webp']}
                           widths={[480, 720, 960, 1280, 1440]}
                           sizes="(min-width: 64rem) 46rem, 90vw"
@@ -338,7 +347,7 @@ const schema = [
                           <PhoneFrame screen="dark" statusBar style="--w: clamp(6.5rem, 4rem + 9vw, 11rem)">
                             <Picture
                               src={site.phone}
-                              alt={`The ${c.client} website on a phone`}
+                              alt={c.designDraft ? `The ${c.client} design draft on a phone` : `The ${c.client} website on a phone`}
                               formats={['avif', 'webp']}
                               widths={[200, 300, 400]}
                               sizes="(min-width: 64rem) 10rem, 25vw"
@@ -887,6 +896,10 @@ const schema = [
 
   .chapter-industry {
     margin-top: 0.25rem;
+  }
+
+  .chapter-draft {
+    margin-top: 0.75rem;
   }
 
   .chapter-facts {

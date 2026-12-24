@@ -29,6 +29,15 @@
 // Every client also has a provisional `story`, written on 4 December 2026 from its brief, the work and its site. The
 // stories show only in previews, each under its client, until the owner confirms them: no figures, results or
 // quotes are in them, and none should be added without the client's say.
+//
+// On 24 December 2026 the owner added three clients and the work done for each: ROUANG (brand kit, website, social
+// media posts, Meta ads, Google Ads and SEO), Lubov (Meta ads and a landing page, for laser hair removal) and 31 Cafe &
+// Collectibles (a landing page, brand kit, photography and social media management). Their screenshots were taken
+// from their live sites that day (desktop 1440 x 900, phone 390 x 844 at twice the pixels), and each logo was captured
+// from the site's own header and set on a tile in the site's colour. They have no posts here yet. The same day the
+// owner asked for Ceritera and SXAN (the simulator in MNA Dynamic Torque's entry), both from the showroom, to show
+// with the website work as design drafts: `designDraft` labels them so wherever they show. Ceritera is not
+// confirmed as a client, so it is also `unlisted`: it stays out of the client lists and counts.
 import { showDrafts } from '../lib/drafts';
 
 export interface ClientWork {
@@ -59,6 +68,12 @@ export interface ClientWork {
   videos?: { file: string; alt: string; url: string }[];
   /** Shown only in previews until the owner confirms the client agreed to appear here. */
   draft: boolean;
+  /** Work shown as a design draft: designed and built by our team, but not a finished site. It is labelled "Design
+   * draft" wherever it shows, and the website page lists it apart from the live sites. */
+  designDraft?: boolean;
+  /** Kept out of the client lists and counts (the logo bands and the number of clients), for work not confirmed as a
+   * client's. It still shows with the website work. */
+  unlisted?: boolean;
   /** For the owner: what to check or supply for this client. Shown in previews only. */
   check?: string;
   /** A provisional story for the owner to confirm, in two or three short paragraphs: where the client was, what we
@@ -332,6 +347,69 @@ export const clients: ClientWork[] = [
     updated: '2026-12-04',
   },
   {
+    slug: 'rouang',
+    client: 'ROUANG',
+    industry: 'Design-led construction',
+    need: 'A brand, a website and marketing that reach people planning a renovation or a new build.',
+    work: ['Brand kit', 'Website', 'Social media posts', 'Meta ads', 'Google Ads', 'SEO'],
+    services: ['creative-agency', 'paid-advertising', 'seo', 'web-development'],
+    sites: [{ label: 'rouang.com', url: 'https://www.rouang.com/' }],
+    logo: pic('logos/rouang.png'),
+    tone: '#141414',
+    samples: [],
+    draft: false,
+    check:
+      'Added on your word of 24 December 2026, with the work you listed. The screenshots are of rouang.com as it was that day, and the logo is from its header. The brief line is our reading of their site: correct it if their brief was different. Send some of the posts and ads we made for ROUANG, and the brand kit, to show here.',
+    story: [
+      'ROUANG is a design-led construction company in Kuala Lumpur and Selangor. It designs, plans and builds homes and restaurants as one process, and needed a brand and a website that show it.',
+      'We made the brand kit and built the website, with its projects, how a project runs, and articles for people planning a space. Our team also makes its social media posts and runs its Meta ads, Google Ads and SEO.',
+      'Someone planning a renovation can now see ROUANG’s projects, read how a job runs and send an enquiry, all on one site.',
+    ],
+    updated: '2026-12-24',
+  },
+  {
+    slug: 'lubov-laser',
+    client: 'Lubov Laser & Aesthetic',
+    industry: 'Laser and aesthetic centre',
+    need: 'Meta ads and a landing page that start WhatsApp chats about laser hair removal.',
+    work: ['Meta ads', 'Landing page'],
+    services: ['paid-advertising', 'web-development'],
+    sites: [{ label: 'lubovlaser.online', url: 'https://www.lubovlaser.online/' }],
+    logo: pic('logos/lubov-laser.png'),
+    tone: '#012841',
+    samples: [],
+    draft: false,
+    check:
+      'Added on your word of 24 December 2026, as Lubov Laser Hair Treatment: the name shown is the one on their own site and logo, Lubov Laser & Aesthetic, so tell us if you want the other. lubovlaser.online opens their laser hair removal page, and the screenshots are of it as it was that day, the logo from its header. The brief line is our reading of the page: correct it if their brief was different. Send a few of the Meta ads we made to show here.',
+    story: [
+      'Lubov is a doctor-led laser and aesthetic centre for women in Mont Kiara, Kuala Lumpur. For laser hair removal, it wanted women to bring their questions to WhatsApp before booking.',
+      'We built a landing page for laser hair removal and run the Meta ads that lead to it. The page answers what people ask first, about the doctor, the lasers and the offer, and its buttons open a chat on WhatsApp.',
+      'A woman who sees an ad can read about the treatment and ask Lubov a question on WhatsApp, with nothing to book first.',
+    ],
+    updated: '2026-12-24',
+  },
+  {
+    slug: '31-cafe',
+    client: '31 Cafe & Collectibles',
+    industry: 'Trading cards and collectibles',
+    need: 'A brand, photos, social media and a page for the launch of its trading card café.',
+    work: ['Landing page', 'Brand kit', 'Photography', 'Social media management'],
+    services: ['creative-agency', 'web-development'],
+    sites: [{ label: '31c.online', url: 'https://www.31c.online/' }],
+    logo: pic('logos/31-cafe.png'),
+    tone: '#1f1a0c',
+    samples: [],
+    draft: false,
+    check:
+      'Added on your word of 24 December 2026, with the work you listed. The screenshots are of 31c.online as it was that day, after the 12 December launch, and the logo is from its header. Their page says some of its photographs are illustrative, so tell us which photos are ours before any go here. The brief line is our reading of the page: correct it if their brief was different. Send some of the photos, posts and the brand kit we made to show here.',
+    story: [
+      '31 Cafe & Collectibles is a trading card shop with a café in Bandar Sri Damansara, a place to play, collect and trade. It opened its doors on 12 December 2026.',
+      'We made its brand kit and photos, run its social media, and built the page for its launch day: what was on, the prizes, and how to find it.',
+      'Anyone who saw a post about the launch could find everything about the day on one page, with a link to the shop online.',
+    ],
+    updated: '2026-12-24',
+  },
+  {
     slug: 'ftech',
     client: 'FTECH Lightings',
     industry: 'Lighting',
@@ -355,21 +433,22 @@ export const clients: ClientWork[] = [
     client: 'MNA Dynamic Torque',
     industry: 'Automotive: CVT specialist',
     need: 'A way to show customers what happens inside a CVT gearbox, and what goes wrong.',
-    work: ['3D CVT simulator', 'Diagnostic tool'],
+    work: ['SXAN, a 3D CVT simulator', 'Diagnostic tool'],
     services: ['web-development'],
     sites: [{ label: 'mnadynamictorque.my', url: 'https://www.mnadynamictorque.my/sim.html' }],
     logo: pic('logos/mna-dynamic-torque.png'),
     tone: '#0c2633',
     samples: [],
     draft: false,
+    designDraft: true,
     check:
-      'The link opens the simulator on MNA’s own site (mnadynamictorque.my/sim.html), as your showroom does. Tell us if we built the rest of their site too, so it can join what we delivered.',
+      'SXAN shows as a design draft, as you asked on 24 December 2026: here and on the website page, apart from the live sites. The link opens it on MNA’s own site (mnadynamictorque.my/sim.html), as your showroom does. Tell us whether MNA Dynamic Torque is a client: if SXAN was a draft made without a job, MNA comes out of the client lists and SXAN stays as a design draft only.',
     story: [
       'MNA Dynamic Torque repairs and rebuilds CVT gearboxes. The belt and pulleys inside a CVT are hard to picture. MNA wanted to show customers what goes on inside, and what goes wrong.',
-      'We built SXAN, a 3D simulator of a steel-belt CVT that runs in the browser. A customer can shift gears, press the throttle and watch the pulleys turn, with live readings beside the model. They can add a known fault, then take the gearbox apart, cut it open or see it as a wireframe.',
-      'MNA can now show a customer the inside of a gearbox on a screen, before any repair starts.',
+      'We designed and built SXAN, a 3D simulator of a steel-belt CVT that runs in the browser. A customer can shift gears, press the throttle and watch the pulleys turn, with live readings beside the model. They can add a known fault, then take the gearbox apart, cut it open or see it as a wireframe.',
+      'SXAN is a design draft for now: it runs on MNA’s site, but it is not a finished tool yet.',
     ],
-    updated: showroom,
+    updated: '2026-12-24',
   },
   {
     slug: 'bina-plus',
@@ -472,15 +551,17 @@ export const clients: ClientWork[] = [
     logo: pic('logos/ceritera.png'),
     tone: '#172033',
     samples: [],
-    draft: true,
+    draft: false,
+    designDraft: true,
+    unlisted: true,
     check:
-      'Ceritera stays a draft until you confirm it is a real client and not a concept. ceritera.io did not answer on 4 December 2026, and the build is live only on a preview address (bukku-beige.vercel.app), so nothing links to it. It has no logo yet: its name is set in type in the client lists until you send one.',
+      'Ceritera shows as a design draft, as you asked on 24 December 2026: here and on the website page, but not in the client lists or the number of clients, as it is not confirmed as a client. The build is only on a preview address (bukku-beige.vercel.app), so nothing links to it. Tell us if Ceritera is a client, and send its logo: its name is set in type until then.',
     story: [
-      'Ceritera sells Malay books online. It wanted a store that feels like a place to explore.',
-      'We built it as a 3D world in the browser, grown from an open book. Readers walk from one district to the next, pick a book off the shelf and open it. The checkout takes FPX, cards and DuitNow.',
-      'Ceritera has a bookshop people can wander through on a screen, with the checkout built in.',
+      'Ceritera is an online store for Malay books, designed to feel like a place to explore.',
+      'We built it as a 3D world in the browser, grown from an open book. Readers walk from one district to the next, pick a book off the shelf and open it, and the checkout is designed for FPX, cards and DuitNow.',
+      'It is a design draft, on a preview address for now.',
     ],
-    updated: showroom,
+    updated: '2026-12-24',
   },
   {
     slug: 'kalima',
@@ -549,6 +630,10 @@ export const clients: ClientWork[] = [
 
 export const visibleClients = clients.filter((c) => !c.draft || showDrafts);
 export const liveClients = clients.filter((c) => !c.draft);
+/** The clients named in the client lists and counts (the logo bands and the number of clients): work not confirmed as a client's
+ * (`unlisted`) shows only with the website work. */
+export const listedClients = visibleClients.filter((c) => !c.unlisted);
+export const liveListedClients = liveClients.filter((c) => !c.unlisted);
 
 /** The fewest clients the home page shows in its client loop (components/ClientLoop.astro). With fewer cleared to
  * appear, the home page keeps its industries list. */

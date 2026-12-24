@@ -83,7 +83,7 @@ A search for *lean x digital* already puts us first. The other searches we're wa
 
 In that study, pages reached the top ten sooner for rare searches than for popular ones. Few new pages get there at all. Of a million that Ahrefs' crawler found in September 2023, only 1.74% reached Google's top ten within a year. In a second sample, of 2 million non-empty English pages created that October, about 6% did. Ahrefs says that might be the fairer number, and it is still only about one page in sixteen.
 
-By 17 December we sat in the low twenties for *SEO packages Malaysia*, which may only be Google testing a new page, and in the eighties for the automotive ones. So far, then, the crowded search is doing better for us than the narrower ones.
+By 17 December we sat in the low twenties for *SEO packages Malaysia*, which may only be Google testing a new page, and in the eighties for the automotive ones. So far, *SEO packages Malaysia*, though more crowded, is doing better for us than the automotive searches.
 
 ## How long to give your own SEO
 
@@ -95,6 +95,6 @@ In Search Console, watch each page's impressions (how often Google showed it) an
 
 Judge positions at about six months. Rework any page that still isn't in the top ten by then, since Ahrefs says its chances are low after that unless something changes. Look at it again after a few weeks, as Google's guide suggests: some changes show within hours and others take several months.
 
-The right length for a contract depends on your business and its searches. We sell SEO, so bear that in mind when anyone, us included, asks you for a long term. Whatever the term, [ask for a break clause](/insights/best-digital-marketing-agency-malaysia/): if impressions for the agreed searches haven't grown by an agreed date, you can leave.
+The right length for a contract depends on your business and its searches. Anyone who sells SEO, us included, gains from a long one, so ask why the term on offer is as long as it is. Whatever the term, [ask for a break clause](/insights/best-digital-marketing-agency-malaysia/): if impressions for the agreed searches haven't grown by an agreed date, you can leave.
 
 Walk away from anyone who promises page one, above all in ninety days for a phrase like *digital marketing agency Malaysia*. Ask any firm you're thinking of hiring to name each search they'll work on, with its position in your Search Console today, so that later you can both see what moved.

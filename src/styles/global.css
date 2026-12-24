@@ -566,6 +566,22 @@ svg {
   color: var(--text-3);
 }
 
+/* Work that is a design draft, not a finished site (data/clients.ts): a small label with a dashed edge */
+.draft-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.25rem 0.625rem;
+  border: 1px dashed rgb(1 1 1 / 0.4);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .section-dark .eyebrow {
   color: var(--on-dark-3);
 }

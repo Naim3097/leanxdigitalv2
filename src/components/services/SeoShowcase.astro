@@ -13,7 +13,7 @@ import SeoSerp from './SeoSerp.astro';
 import SeoAudit, { type Check } from './SeoAudit.astro';
 import SeoDash from './SeoDash.astro';
 import SeoLook from './SeoLook.astro';
-import { visibleClients } from '../../data/clients';
+import { listedClients } from '../../data/clients';
 import { workImage, hasWorkImage } from '../../lib/client-images';
 import { showDrafts } from '../../lib/drafts';
 import { countWord, listOf } from '../../lib/text';
@@ -69,7 +69,7 @@ const plan: [string, string, IconName][] = [
 // Clients whose work included SEO, as white marks (those cleared to appear; data/clients.ts). Marks are sized by
 // area, as in the home page's client band, so a long wordmark and a compact one look equally heavy. Each links
 // to its chapter on the work page when it has one.
-const clientMarks = visibleClients
+const clientMarks = listedClients
   .filter((c) => c.services.includes(s.slug))
   .map((c) => {
     const markPath = c.logo.replace(/^logos\//, 'marks/');

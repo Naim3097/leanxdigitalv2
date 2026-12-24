@@ -173,7 +173,7 @@ export const products: Product[] = [
         title: 'Why sellers want their own website',
         body: [
           'A marketplace store sits inside someone else’s platform. Shoppers reach you through the marketplace search, with competing sellers listed next to you, under rules and fees the platform sets.',
-          'A website gives you an address that belongs to you. You can print it on packaging, use it in ads and send it in WhatsApp chats. On your website, nobody else’s products sit next to yours. If you also sell on a marketplace, you keep that store too.',
+          'With a domain you buy yourself, a website gives you an address that belongs to you. You can print it on packaging, use it in ads and send it in WhatsApp chats. On your website, nobody else’s products sit next to yours. If you also sell on a marketplace, you keep that store too.',
         ],
       },
     ],
@@ -212,7 +212,7 @@ export const products: Product[] = [
         'Message the Nexova team on WhatsApp, from the Help link on the Nexova page or from our Contact page.',
       ],
     ],
-    updated: '2026-12-05',
+    updated: '2026-12-24',
   },
 ];
 

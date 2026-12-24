@@ -16,7 +16,7 @@ import type { IconName } from '../components/Icon.astro';
 import { site, fullAddress } from '../data/site';
 import { products, priceLine, priceShort, rm } from '../data/products';
 import { services, findService, serviceName, servicePath } from '../data/services';
-import { visibleClients, clientWallMin } from '../data/clients';
+import { listedClients, clientWallMin } from '../data/clients';
 import { visuals, makeVisual, type VisualKey } from '../data/visuals';
 import { updatedFor } from '../data/pages';
 import { webPage, productList, serviceList, faqPage } from '../lib/schema';
@@ -185,8 +185,8 @@ const makes = ['creative-agency', 'web-development']
 
 // Clients replace the industries list once enough of them are cleared to appear (data/clients.ts; ten were on
 // 4 December 2026). Previews also show the clients not yet cleared, named in the note at the top of the band.
-const showClients = visibleClients.length >= clientWallMin;
-const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.client);
+const showClients = listedClients.length >= clientWallMin;
+const draftClientNames = listedClients.filter((c) => c.draft).map((c) => c.client);
 
 // Hero video: a seamless 6.8 s loop made from the 4K source, at 1080p and 720p in AV1, VP9 and H.264.
 // scripts/hero.ts picks the size and codec for the screen; the poster (the loop's first frame) shows first.
@@ -550,12 +550,12 @@ const how: { title: string; text: string }[] = [
 
     {
       showClients ? (
-        <ClientLoop clients={visibleClients}>
+        <ClientLoop clients={listedClients}>
           {showDrafts && draftClientNames.length > 0 && (
             <DraftNote label="Draft: a client not yet cleared">
               <p>
-                These clients come from your portfolio, your showroom and your own word, all on 4 December 2026, and are
-                on the live site, except {listOf(draftClientNames)}: previews only until you set{' '}
+                These clients come from your portfolio, your showroom and your own word, on 4 and 24 December 2026, and
+                are on the live site, except {listOf(draftClientNames)}: previews only until you set{' '}
                 <code>draft: false</code> in src/data/clients.ts. The Temenggor and Katimas, still being onboarded
                 on the portfolio, are left out until there is work to show.
               </p>

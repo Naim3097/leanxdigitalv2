@@ -7,7 +7,7 @@ import ServiceDirectory from '../../components/services/ServiceDirectory.astro';
 import NexovaAside from '../../components/NexovaAside.astro';
 import HeadBackdrop from '../../components/HeadBackdrop.astro';
 import { pageTitle, site } from '../../data/site';
-import { visibleClients } from '../../data/clients';
+import { listedClients } from '../../data/clients';
 import { products } from '../../data/products';
 import { updatedFor } from '../../data/pages';
 import { webPage, breadcrumbs, serviceList } from '../../lib/schema';
@@ -19,7 +19,7 @@ const title = pageTitle('Digital marketing services in Malaysia');
 const description =
   'Google Ads, Meta ads, SEO, social media, websites, landing pages, CRM and automation for Malaysian businesses, from one team in Kuala Lumpur.';
 // Three clients by name, for people comparing agencies: the first three cleared to appear
-const named = listOf(visibleClients.filter((c) => !c.draft).slice(0, 3).map((c) => c.client));
+const named = listOf(listedClients.filter((c) => !c.draft).slice(0, 3).map((c) => c.client));
 const crumbs: [string, string][] = [
   ['Home', '/'],
   ['Services', path],

@@ -7,7 +7,7 @@ import { liveClients } from './clients';
 // files (src/content/insights/); the sitemap adds them.
 // The sitemap's <lastmod> comes from here, so only bump a date when the page really changed.
 export const staticPages = [
-  { path: '/', updated: '2026-12-18' },
+  { path: '/', updated: '2026-12-24' },
   { path: '/products/', updated: '2026-12-05' },
   { path: '/services/', updated: '2026-12-18' },
   { path: '/about/', updated: '2026-12-18' },

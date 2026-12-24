@@ -3,7 +3,7 @@ title: 'Hire a marketing executive, a freelancer or an agency? What each costs a
 seoTitle: 'Marketing executive, freelancer or agency? What each costs'
 description: 'Should you hire a digital marketing executive or an agency? In Malaysia the executive costs about RM 4,310 a month. Most agencies charge from RM 1,200 for one area.'
 lede: 'Someone on your payroll is there when new stock arrives and hears what customers ask about it, and your posts need that every week. Your ads need it for the offer and the first line, and a specialist should run the rest once their fee would pay for itself.'
-answer: 'A digital marketing executive in Malaysia, advertised at a median RM 3,750 a month (Jobstreet, December 2026), costs about RM 4,310 with EPF, SOCSO and EIS. Agencies mostly charge RM 1,200 to RM 5,500 a month for one area, more for big accounts, and freelancers RM 800 to RM 3,000, plus ad spend. Hire someone to answer enquiries first if they wait hours. Outsource ads once the extra customers would cover the fee.'
+answer: 'A digital marketing executive in Malaysia, advertised at a median RM 3,750 a month (Jobstreet, December 2026), costs about RM 4,310 with EPF, SOCSO and EIS. Agencies mostly charge RM 1,200 to RM 5,500 a month for one area, more for big accounts, and freelancers RM 800 to RM 3,000, plus ad spend. Hire someone to answer enquiries first if they wait hours. Outsource ads once a specialist would bring in more than their fee.'
 topic: choosing
 services:
   - paid-advertising
@@ -12,10 +12,10 @@ services:
 photo: job-plan
 subject: 'in-house marketing or an agency'
 published: '2026-12-23'
-updated: '2026-12-23'
+updated: '2026-12-24'
 faqs:
   - - 'Is an agency cheaper than hiring a marketing executive?'
-    - 'Yes, at the entry tiers. Kawan Elite runs one platform’s ads from RM 1,200 a month, and Hashmeta’s Starter plans for ads or social cost RM 2,800, against about RM 4,310 for an executive. Hashmeta’s next tier, RM 5,500, costs more than the executive, and for social it buys 20 posts a month on four platforms, with Reels. Ad spend is extra either way. When the extra customers a specialist should bring would cover their fee, buy your ads from specialists who have run many accounts, and keep everyday posts with the person who knows your business.'
+    - 'Yes, at the entry tiers. Kawan Elite runs one platform’s ads from RM 1,200 a month, and Hashmeta’s Starter plans for ads or social cost RM 2,800, against about RM 4,310 for an executive. Hashmeta’s next tier, RM 5,500, costs more than the executive, and for social it buys 20 posts a month on four platforms, with Reels. Ad spend is extra either way. When a specialist would win you enough extra customers to cover their fee, buy your ads from one who has run many accounts, and keep everyday posts with the person who knows your business.'
   - - 'How much is a digital marketing executive’s salary in Malaysia?'
     - 'Jobstreet’s job ads in December 2026 put the median at RM 3,750 a month. With the employer’s EPF, SOCSO and EIS, the business pays about RM 4,310 a month, or RM 51,750 a year before any bonus.'
   - - 'Should my first hire be a marketer?'
@@ -88,7 +88,7 @@ Kawan Elite runs one platform's ads from RM 1,200 a month plus a set-up fee, und
 
 No budget figure tells you when to start paying a monthly fee. Ads can earn their keep from RM 500 a month, and on a budget that small a fee would swallow most of the money. So until [a specialist's fee would pay for itself](/insights/digital-marketing-cost-malaysia/), keep posting yourself and run your own ads, and when you need a designer, pay a freelancer by the job.
 
-Once it would, pay an agency or an experienced freelancer to run the ads. We think most of what an ads specialist knows comes from accounts that went wrong, such as a search term that ate the budget or an offer that stopped selling. An executive who runs only your account, in whatever time the posts leave, sees few of those, and each one is paid for with your money. A specialist with many accounts should have seen them already, on other people's budgets.
+Once the fee would pay for itself, hire an agency or an experienced freelancer to run the ads. We think most of what an ads specialist knows comes from accounts that went wrong, such as a search term that ate the budget or an offer that stopped selling. An executive who runs only your account, in whatever time the posts leave, sees few of those, and each one is paid for with your money. A specialist with many accounts should have seen them already, on other people's budgets.
 
 Keep the everyday posts with the person in the shop: you, or whoever answers your customers. That person should also choose the offer in each ad and check its first line before it runs. We sell [ads management](/services/paid-advertising/) and social media management, and we'd still leave the posts with you, because we can't film your new stock the morning it arrives. Once you're paying more than RM 4,310 a month outside for posts and videos that would fill a working week, hire an executive to make them in-house instead.
 

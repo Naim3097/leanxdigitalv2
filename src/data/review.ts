@@ -69,7 +69,7 @@ export const draftSections: { path: string; name: string; needs: string }[] = [
     path: '/work/',
     name: 'Work: drafts, checks, stories and the case studies',
     needs:
-      'Whether Lean.x, a sister company, appears as a client; whether Ceritera is a client; the number of JV Auto Lube’s partner workshops; the live domains of the sites still on preview addresses (One X, Jom Kaki Motor, Saiboss); each client’s provisional story; and case studies with real figures, their dates and written permission.',
+      'Whether Lean.x, a sister company, appears as a client; whether Ceritera and MNA Dynamic Torque, shown as design drafts, are clients; the number of JV Auto Lube’s partner workshops; the live domains of the sites still on preview addresses (One X, Jom Kaki Motor, Saiboss); each client’s provisional story; and case studies with real figures, their dates and written permission.',
   },
   {
     path: '/services/paid-advertising/',

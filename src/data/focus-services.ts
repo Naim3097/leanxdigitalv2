@@ -159,14 +159,15 @@ export const focusServices: FocusService[] = [
     ],
     proof: {
       title: 'Google Ads we run for clients',
-      text: 'Both also have their website and their SEO with us, so the ad, the page and the search result say the same thing.',
+      text: 'All three also have their website and their SEO with us, so the ad, the page and the search result say the same thing.',
       picks: [
         { slug: 'aceteam', did: 'Google Ads for a supplier of IT networking and security, with its website and SEO.' },
         { slug: 'one-x-transmission', did: 'Google Ads for a gearbox specialist, with its website, SEO and Google Business Profile.' },
+        { slug: 'rouang', did: 'Google Ads for a design-led construction company, with its website, SEO and Meta ads.' },
       ],
     },
     related: ['landing-pages', 'seo', 'facebook-ads'],
-    updated,
+    updated: '2026-12-24',
   },
 
   {
@@ -297,7 +298,7 @@ export const focusServices: FocusService[] = [
       ],
       [
         'How do I choose a Facebook ads agency in Malaysia?',
-        'Ask whose name the ad account is in, and expect the answer to be yours. Ask what they count as a result: messages and sales, or likes and reach. And look up the ads they run for other clients in Meta’s free Ad Library. Be careful with anyone who promises a number of sales, because nobody controls who buys.',
+        'Ask whose name the ad account is in, and expect the answer to be yours. Ask what they count as a result: messages and sales, or likes and reach. And ask them to walk you through one enquiry from another client’s ad to the paid invoice. Be careful with anyone who promises a number of sales, because nobody controls who buys.',
       ],
     ],
     proof: {
@@ -310,7 +311,7 @@ export const focusServices: FocusService[] = [
       ],
     },
     related: ['creative-agency', 'landing-pages', 'google-ads'],
-    updated,
+    updated: '2026-12-24',
   },
 
   {
@@ -531,7 +532,7 @@ export const focusServices: FocusService[] = [
       ],
     },
     related: ['facebook-ads', 'creative-agency', 'landing-pages'],
-    updated,
+    updated: '2026-12-23',
   },
 
   /* ---------- Websites, CRM and apps ---------- */
@@ -635,14 +636,15 @@ export const focusServices: FocusService[] = [
     ],
     proof: {
       title: 'Pages built for ads',
-      text: 'Both run beside Meta ads made by the same team.',
+      text: 'All three run beside Meta ads made by the same team.',
       picks: [
         { slug: 'one-x-transmission', did: 'A landing page for a campaign, and the website behind it.' },
         { slug: 'jv-auto-lube', did: 'Landing pages to go with its Meta ads in Bahasa Malaysia.', post: 2 },
+        { slug: 'lubov-laser', did: 'A landing page for laser hair removal, with the Meta ads that lead to it.' },
       ],
     },
     related: ['google-ads', 'facebook-ads', 'web-development'],
-    updated,
+    updated: '2026-12-24',
   },
 
   {
@@ -851,7 +853,7 @@ export const focusServices: FocusService[] = [
       ],
     },
     related: ['automation', 'lead-generation', 'web-development'],
-    updated,
+    updated: '2026-12-23',
   },
 
   {
@@ -895,6 +897,7 @@ export const focusServices: FocusService[] = [
         body: [
           'Find the job someone does the same way more than twenty times a week. That’s it. Don’t start with the cleverest idea in the meeting.',
           'Do the sum before you pay anyone. If each enquiry takes six minutes to copy from WhatsApp into a sheet, and forty come in a week, that’s four hours a week, or two working days a month, spent moving words from one screen to another.',
+          'So far, we’ve built first replies and weekly reports for our own products. We can set them up for your business too.',
         ],
       },
       {
@@ -950,7 +953,7 @@ export const focusServices: FocusService[] = [
       ],
     },
     related: ['crm', 'ai-solutions', 'lead-generation'],
-    updated,
+    updated: '2026-12-24',
   },
 
   {
@@ -1000,7 +1003,7 @@ export const focusServices: FocusService[] = [
         body: [
           'Plenty of companies have bought an AI tool this year and can’t tell you what changed. The question went in backwards: they asked what AI can do, when they should have asked what takes their staff all Tuesday.',
           'So we start with one job and one number. How long does it take now? How often is it wrong? If AI can’t beat both, we’ll suggest a form or a plain <a href="/services/automation/">automation</a>. It’s cheaper, and it never makes anything up.',
-          'So far, the AI we’ve built runs in our own products, Nexova above all. Building it for your business would start the same way, with one job and one number.',
+          'The AI we’ve built so far runs in our own products, Nexova above all, and we can build it into your business too.',
         ],
       },
       {
@@ -1061,6 +1064,6 @@ export const focusServices: FocusService[] = [
       ],
     ],
     related: ['automation', 'crm', 'web-development'],
-    updated,
+    updated: '2026-12-24',
   },
 ];

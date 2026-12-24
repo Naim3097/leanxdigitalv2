@@ -4,7 +4,7 @@ import { products } from '../data/products';
 import { services, partsOf, people, serviceName, servicePath } from '../data/services';
 import { liveArticles, articlePath } from '../lib/insights';
 import { liveCaseStudies } from '../data/work';
-import { liveClients } from '../data/clients';
+import { liveListedClients } from '../data/clients';
 import { countWord, lcFirst, listOf } from '../lib/text';
 import { hasPublicFile } from '../lib/files';
 
@@ -49,17 +49,17 @@ export const GET: APIRoute = async () => {
       // The parts of the service that have pages of their own
       ...partsOf(s.slug).map((p) => `  - [${serviceName(p)}](${absoluteUrl(servicePath(p))}): ${p.definition}`),
     ]),
-    ...(liveCaseStudies.length + liveClients.length > 0
+    ...(liveCaseStudies.length + liveListedClients.length > 0
       ? [
           '',
           '## Client work',
           '',
           // Lower-case the industry to read as part of the line, but keep a leading acronym such as "IT"
-          ...liveClients.map(
+          ...liveListedClients.map(
             (c) =>
               `- [${c.client}](${absoluteUrl(`/work/#${c.slug}`)}) (${
                 /^[A-Z]{2}/.test(c.industry) ? c.industry : lcFirst(c.industry)
-              }): ${c.work.join(', ')}`,
+              }): ${c.work.join(', ')}${c.designDraft ? ' (a design draft)' : ''}`,
           ),
           ...liveCaseStudies.map((c) => `- [${c.client}](${absoluteUrl(`/work/${c.slug}/`)}): ${c.summary}`),
         ]

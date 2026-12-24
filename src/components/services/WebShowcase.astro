@@ -37,14 +37,35 @@ const crm = include('CRM systems');
 const booking = include('Booking and lead capture');
 const apps = include('Apps');
 
-// Sites we built that are live today, with screenshots of each at desktop and phone size (most show the home page;
-// MNA Dynamic Torque's shows the simulator its link opens)
+// Sites we built that are live today, with screenshots of each at desktop and phone size, of the page its link opens
+// (most show the home page; Lubov's shows its laser hair removal page). Design drafts are listed apart, below.
 const sites = visibleClients.flatMap((c) => {
   const live = c.sites?.[0];
   const desktop = `sites/${c.slug}-desktop.jpg`;
   const phone = `sites/${c.slug}-phone.jpg`;
-  return c.services.includes(s.slug) && live && hasWorkImage(desktop) && hasWorkImage(phone)
+  return !c.designDraft && c.services.includes(s.slug) && live && hasWorkImage(desktop) && hasWorkImage(phone)
     ? [{ slug: c.slug, client: c.client, industry: c.industry, need: c.need, live, desktop: workImage(desktop), phone: workImage(phone) }]
+    : [];
+});
+
+// Design drafts (data/clients.ts): sites our team designed and built that are not finished, each labelled as one.
+// They have no link here: a draft's address, where it has one, is on its chapter of the work page.
+const drafts = visibleClients.flatMap((c) => {
+  const desktop = `sites/${c.slug}-desktop.jpg`;
+  const phone = `sites/${c.slug}-phone.jpg`;
+  return c.designDraft && c.services.includes(s.slug) && hasWorkImage(desktop) && hasWorkImage(phone)
+    ? [
+        {
+          slug: c.slug,
+          client: c.client,
+          industry: c.industry,
+          need: c.need,
+          made: c.work[0],
+          bar: c.sites?.[0]?.label ?? c.client,
+          desktop: workImage(desktop),
+          phone: workImage(phone),
+        },
+      ]
     : [];
 });
 
@@ -210,13 +231,73 @@ const events: [string, string][] = [
     </ul>
 
     {
+      drafts.length > 0 && (
+        <div class="web-drafts-wrap">
+          <div class="web-drafts-head">
+            <h3 id="web-drafts-title">Design drafts</h3>
+            <p>Designed and built by our team, and still drafts, not finished sites.</p>
+          </div>
+          <ul class="web-sites web-drafts" role="list" aria-labelledby="web-drafts-title">
+            {drafts.map((c) => (
+              <li class="web-site web-draft" data-rise>
+                <figure>
+                  <div class="web-devices">
+                    <BrowserFrame url={c.bar} class="web-browser">
+                      <Picture
+                        src={c.desktop}
+                        alt={`The ${c.client} design draft in a desktop browser`}
+                        formats={['avif', 'webp']}
+                        widths={[360, 480, 640, 800, 1080, 1440]}
+                        sizes={shotSizes(false)}
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                        pictureAttributes={{ class: 'web-pic' }}
+                      />
+                    </BrowserFrame>
+                    <div class="web-phone">
+                      <PhoneFrame statusBar>
+                        <Picture
+                          src={c.phone}
+                          alt={`The ${c.client} design draft on a phone`}
+                          formats={['avif', 'webp']}
+                          widths={[120, 180, 240, 360, 480]}
+                          sizes={phoneSizes(false)}
+                          loading="lazy"
+                          decoding="async"
+                          draggable="false"
+                          pictureAttributes={{ class: 'web-pic' }}
+                        />
+                      </PhoneFrame>
+                    </div>
+                  </div>
+                  <figcaption class="web-site-copy">
+                    <p class="eyebrow">{c.industry}</p>
+                    <h4>{c.client}</h4>
+                    <p class="web-site-need">{c.need}</p>
+                    <p class="web-draft-made">
+                      <span class="draft-tag">Design draft</span>
+                      {c.made}
+                    </p>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
       showDrafts && sites.length > 0 && (
         <div class="web-note">
           <DraftNote label="Draft: client sites">
             <p>
               These are the clients in src/data/clients.ts with this service and a live site, shown with screenshots
-              from src/assets/work/sites/ (taken on 3 and 4 December 2026), and live since you cleared them on 4 December 2026.
-              A new client appears once you set draft: false for it; read its note on the{' '}
+              from src/assets/work/sites/ (taken from 3 to 5 December 2026, and on 24 December 2026 for ROUANG, Lubov
+              and 31 Cafe &amp; Collectibles), live since you cleared them on 4 and 24 December 2026. Under them,
+              Ceritera and MNA Dynamic Torque's SXAN show as design drafts, as you asked on 24 December 2026. A new
+              client appears once you set draft: false for it; read its note on the{' '}
               <a href="/work/">work page</a> first. Check now and then that each screenshot still shows the site as it
               is today.
             </p>
@@ -673,7 +754,7 @@ const events: [string, string][] = [
     gap: 0.5rem;
   }
 
-  .web-site-copy h3 {
+  .web-site-copy :is(h3, h4) {
     font-size: var(--fs-lead);
     letter-spacing: -0.015em;
   }
@@ -724,6 +805,42 @@ const events: [string, string][] = [
     box-shadow: 0 0 0 0.25rem rgb(31 174 91 / 0.16);
   }
 
+  /* Design drafts: apart from the live sites, under a heading of their own, labelled as drafts and with no link */
+  .web-drafts-wrap {
+    margin-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .web-drafts-head {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 34rem;
+  }
+
+  .web-drafts-head h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+  }
+
+  .web-drafts-head p {
+    color: var(--text-2);
+  }
+
+  .web-sites.web-drafts {
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .web-draft-made {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
   .web-note {
     margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
   }
@@ -748,12 +865,17 @@ const events: [string, string][] = [
     }
 
     /* One site left over: in the middle, at the middle column's step. Two left over: centred as a pair. */
-    .web-site:not(.is-featured):last-child:nth-child(3n + 2) {
+    .web-site:not(.is-featured, .web-draft):last-child:nth-child(3n + 2) {
       grid-column: 3 / span 2;
       margin-top: 3.5rem;
     }
 
     .web-site:not(.is-featured):nth-child(3n + 2):nth-last-child(2) {
+      grid-column: 2 / span 2;
+    }
+
+    /* Two design drafts: centred as a pair */
+    .web-draft:first-child:nth-last-child(2) {
       grid-column: 2 / span 2;
     }
 

@@ -376,7 +376,7 @@ export const services: Service[] = [
         'A link to your website. Access to Google Search Console or GA4 helps if you have it.',
       ],
     ],
-    updated: '2026-12-18',
+    updated: '2026-12-24',
   },
 
   {
@@ -447,7 +447,7 @@ export const services: Service[] = [
         'Yes. For most online sellers we suggest Nexova, our own self-growing store website. For anything Nexova doesn’t cover, we build to order.',
       ],
     ],
-    updated: '2026-12-18',
+    updated: '2026-12-24',
   },
 ];
 

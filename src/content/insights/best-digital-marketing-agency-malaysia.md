@@ -13,7 +13,7 @@ services:
 photo: path-click
 subject: 'choosing a marketing agency'
 published: '2026-12-23'
-updated: '2026-12-23'
+updated: '2026-12-24'
 faqs:
   - - 'Which is the best digital marketing agency in Malaysia?'
     - 'One that has brought paying customers to businesses like yours, and can show you how. Ask it to walk you through one enquiry from the ad to the paid invoice, inside accounts the client owns.'
@@ -26,7 +26,7 @@ faqs:
   - - 'How many quotations should I get?'
     - 'Two or three, for exactly the same job. Write the job down in a few lines and send everyone that text. Otherwise you’re comparing different work, and the cheapest quote may cover the least.'
   - - 'How long should a digital marketing contract be?'
-    - 'For ads, a minimum of two or three months is reasonable, because the setup comes first and you need enough enquiries to judge, and after that a month’s notice from either side. For SEO, it depends on how quickly results can come in your industry, and how crowded your searches are. Ask for the right to leave at an agreed date if impressions, the number of times your site appeared in Google’s results, haven’t grown for the searches named in the contract. A year’s contract is worth signing only for a large discount, or with an agency whose work you already know.'
+    - 'For ads, a minimum of two or three months is reasonable, because the setup comes first and you need enough enquiries to judge. After that, either side should be able to leave on a month’s notice. For SEO, it depends on how quickly results can come in your industry, and how crowded your searches are. Ask for the right to leave at an agreed date if impressions, the number of times your site appeared in Google’s results, haven’t grown for the searches named in the contract. A year’s contract is worth signing only for a large discount, or with an agency whose work you already know.'
 sources:
   - title: 'Google Search Central: do you need an SEO?'
     url: 'https://developers.google.com/search/docs/fundamentals/do-i-need-seo'
@@ -117,11 +117,11 @@ Then look at the work they're doing now. Meta's Ad Library is public and shows t
 
 Look us up on SSM e-Info too. Our registration number is at the bottom of this page. The two people who run ads and SEO are on [the about page](/about/#team), and they're the ones you'd meet. If the one running your account is away, the other covers it.
 
-You won't find our marketing prices on this site yet, or a case study with figures in it, though 16 clients are named on [our work page](/work/). Ask us for our prices, and ask us to walk you through one enquiry: we can do it for any client whose ads we run.
+You won't find our marketing prices on this site yet, or a case study with figures in it, though 19 clients are named on [our work page](/work/). Ask us for our prices, and ask us to walk you through one enquiry: we can do it for any client whose ads we run.
 
 ## Good signs that sound like bad ones
 
-A good agency looks past the ads. It asks [how fast you answered last week's enquiries](/insights/website-traffic-no-sales/), and may say the problem is your price or product. On a small budget, it may tell you to skip its monthly fee. That's worth hearing: even RM 500 a month of ads can bring customers, but [a fee takes a bigger bite out of a small budget](/insights/digital-marketing-cost-malaysia/), so work out whether the extra customers would cover it first.
+A good agency looks past the ads. It asks [how fast you answered last week's enquiries](/insights/website-traffic-no-sales/), and may say the problem is your price or product. On a small budget, it may tell you to skip its monthly fee. That's worth hearing. Even RM 500 a month of ads can bring customers, but [a fee takes a bigger share of a budget that size](/insights/digital-marketing-cost-malaysia/), so before you pay one, work out how many extra sales the agency would need to bring in to cover it.
 
 When you ask what an enquiry will cost, "we don't know yet" is a good answer. Until someone has seen your account and run ads for you, any figure is a guess, or another client's number.
 
