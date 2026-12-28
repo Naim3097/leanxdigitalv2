@@ -5,8 +5,8 @@
 // posts. Its cover photos are stock (Unsplash) and were left out, as was everything else on that site.
 // Two clients on it, The Temenggor and Katimas, were marked "Onboarding Process" with no work yet, so they are not
 // here; add them when there is work to show.
-// From the showroom came six more clients (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor, Saiboss
-// Enterprise and Ceritera), BYKI's live site and the One X site, each with the showroom's own captures of the live
+// From the showroom came five more clients (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss
+// Enterprise), a design draft made for a potential client (Ceritera), BYKI's live site and the One X site, each with the showroom's own captures of the live
 // site (src/assets/work/sites/) and the logo from the client's site. Jom Kaki Motor's and First Class Credit's
 // captures were retaken from their live sites on 4 December 2026, of their hero sections, at the owner's request (the
 // desktop at 1440 x 900, the phone at 390 x 844, both at twice the pixels). One X's were taken on 5 December 2026
@@ -17,12 +17,12 @@
 // The images are in src/assets/work/<client>/ (posts), src/assets/work/sites/ and src/assets/work/logos/. A logo is
 // kept as a square tile, the logo on one of the client's colours, which scripts/client-marks.mjs turns into the white
 // mark the client lists use. Two tiles are not the whole logo: Saiboss's keeps its name and leaves out the trucks
-// drawn above it, which blur into a smudge at a mark's size, and Ceritera, which has sent no logo, has its name set
-// in the site's typeface until one arrives.
+// drawn above it, which blur into a smudge at a mark's size, and Ceritera's, as no logo was sent, has its name set in
+// the site's typeface.
 //
 // A client shows on the live site once it is `draft: false`. The owner cleared every portfolio client but Lean.x on
-// 4 December 2026, and asked the same day for the showroom's clients to be added: they are live, but for Ceritera,
-// which waits until the owner confirms it is a client. A new client starts as `draft: true` (previews only,
+// 4 December 2026, and asked the same day for the showroom's clients to be added: they are live. Ceritera turned
+// out to be a potential client (the owner, 24 December 2026), so it shows only as a design draft with the website work. A new client starts as `draft: true` (previews only,
 // lib/drafts.ts) until the owner confirms the client is happy to appear on leanxdigital.io. More clients will follow
 // from the owner.
 //
@@ -36,8 +36,9 @@
 // from their live sites that day (desktop 1440 x 900, phone 390 x 844 at twice the pixels), and each logo was captured
 // from the site's own header and set on a tile in the site's colour. They have no posts here yet. The same day the
 // owner asked for Ceritera and SXAN (the simulator in MNA Dynamic Torque's entry), both from the showroom, to show
-// with the website work as design drafts: `designDraft` labels them so wherever they show. Ceritera is not
-// confirmed as a client, so it is also `unlisted`: it stays out of the client lists and counts.
+// with the website work as design drafts: `designDraft` labels them so wherever they show. The owner then confirmed
+// MNA Dynamic Torque as a client and said Ceritera was only a potential client, so Ceritera is also `unlisted`: it
+// stays off the work page and out of the client lists and counts, and shows only among the website page's design drafts.
 import { showDrafts } from '../lib/drafts';
 
 export interface ClientWork {
@@ -71,8 +72,9 @@ export interface ClientWork {
   /** Work shown as a design draft: designed and built by our team, but not a finished site. It is labelled "Design
    * draft" wherever it shows, and the website page lists it apart from the live sites. */
   designDraft?: boolean;
-  /** Kept out of the client lists and counts (the logo bands and the number of clients), for work not confirmed as a
-   * client's. It still shows with the website work. */
+  /** Kept off the work page and out of the client lists and counts (the logo bands and the number of clients), for
+   * work that was not a client's, such as a design draft made for a potential client. It shows only with the website
+   * work. */
   unlisted?: boolean;
   /** For the owner: what to check or supply for this client. Shown in previews only. */
   check?: string;
@@ -380,7 +382,7 @@ export const clients: ClientWork[] = [
     samples: [],
     draft: false,
     check:
-      'Added on your word of 24 December 2026, as Lubov Laser Hair Treatment: the name shown is the one on their own site and logo, Lubov Laser & Aesthetic, so tell us if you want the other. lubovlaser.online opens their laser hair removal page, and the screenshots are of it as it was that day, the logo from its header. The brief line is our reading of the page: correct it if their brief was different. Send a few of the Meta ads we made to show here.',
+      'Added on your word of 24 December 2026. You wrote Lubov Laser Hair Treatment, and the same day chose the name on their own site and logo, Lubov Laser & Aesthetic. lubovlaser.online opens their laser hair removal page, and the screenshots are of it as it was that day, the logo from its header. The brief line is our reading of the page: correct it if their brief was different. Send a few of the Meta ads we made to show here.',
     story: [
       'Lubov is a doctor-led laser and aesthetic centre for women in Mont Kiara, Kuala Lumpur. For laser hair removal, it wanted women to bring their questions to WhatsApp before booking.',
       'We built a landing page for laser hair removal and run the Meta ads that lead to it. The page answers what people ask first, about the doctor, the lasers and the offer, and its buttons open a chat on WhatsApp.',
@@ -442,7 +444,7 @@ export const clients: ClientWork[] = [
     draft: false,
     designDraft: true,
     check:
-      'SXAN shows as a design draft, as you asked on 24 December 2026: here and on the website page, apart from the live sites. The link opens it on MNA’s own site (mnadynamictorque.my/sim.html), as your showroom does. Tell us whether MNA Dynamic Torque is a client: if SXAN was a draft made without a job, MNA comes out of the client lists and SXAN stays as a design draft only.',
+      'SXAN shows as a design draft, as you asked on 24 December 2026: here and on the website page, apart from the live sites. The link opens it on MNA’s own site (mnadynamictorque.my/sim.html), as your showroom does. You confirmed on 24 December 2026 that MNA Dynamic Torque is a client. Tell us when SXAN is finished, so it can lose its Design draft label.',
     story: [
       'MNA Dynamic Torque repairs and rebuilds CVT gearboxes. The belt and pulleys inside a CVT are hard to picture. MNA wanted to show customers what goes on inside, and what goes wrong.',
       'We designed and built SXAN, a 3D simulator of a steel-belt CVT that runs in the browser. A customer can shift gears, press the throttle and watch the pulleys turn, with live readings beside the model. They can add a known fault, then take the gearbox apart, cut it open or see it as a wireframe.',
@@ -555,7 +557,7 @@ export const clients: ClientWork[] = [
     designDraft: true,
     unlisted: true,
     check:
-      'Ceritera shows as a design draft, as you asked on 24 December 2026: here and on the website page, but not in the client lists or the number of clients, as it is not confirmed as a client. The build is only on a preview address (bukku-beige.vercel.app), so nothing links to it. Tell us if Ceritera is a client, and send its logo: its name is set in type until then.',
+      'Ceritera was a potential client, not a client (your word of 24 December 2026), so its design draft shows only on the website page, under Design drafts: not on the work page, in the client lists or in the number of clients. The build is only on a preview address (bukku-beige.vercel.app), so nothing links to it.',
     story: [
       'Ceritera is an online store for Malay books, designed to feel like a place to explore.',
       'We built it as a 3D world in the browser, grown from an open book. Readers walk from one district to the next, pick a book off the shelf and open it, and the checkout is designed for FPX, cards and DuitNow.',
@@ -630,8 +632,8 @@ export const clients: ClientWork[] = [
 
 export const visibleClients = clients.filter((c) => !c.draft || showDrafts);
 export const liveClients = clients.filter((c) => !c.draft);
-/** The clients named in the client lists and counts (the logo bands and the number of clients): work not confirmed as a client's
- * (`unlisted`) shows only with the website work. */
+/** The clients: the work page's chapters, the client lists and the counts (the logo bands and the number of clients).
+ * Work that was not a client's (`unlisted`) shows only with the website work. */
 export const listedClients = visibleClients.filter((c) => !c.unlisted);
 export const liveListedClients = liveClients.filter((c) => !c.unlisted);
 

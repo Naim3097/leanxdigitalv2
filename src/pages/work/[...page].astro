@@ -37,7 +37,7 @@ const crumbs: [string, string][] = [
   ['Work', path],
 ];
 const live = liveClients.length + liveCaseStudies.length > 0;
-const updated = [...visibleClients, ...visibleCaseStudies].map((c) => c.updated).sort().at(-1) ?? '';
+const updated = [...listedClients, ...visibleCaseStudies].map((c) => c.updated).sort().at(-1) ?? '';
 const serviceName: Record<string, string> = Object.fromEntries(services.map((s) => [s.slug, s.name]));
 // Each piece of delivered work opens the service page that does it, where there is one (data/focus-services.ts)
 const workPage: Record<string, string> = {
@@ -71,7 +71,8 @@ const draftClientNames = visibleClients.filter((c) => c.draft).map((c) => c.clie
 
 // Each client with something to show gets a chapter: what they needed, what we delivered, then the work itself on
 // a panel in the client's own tone (data/clients.ts): their live site in a browser and on a phone, and their posts,
-// each opening full size. Clients with nothing to show yet are listed once, after the chapters.
+// each opening full size. Clients with nothing to show yet are listed once, after the chapters. Work that was not a
+// client's (`unlisted`, such as Ceritera's design draft) is not client work, so it shows only on the website page.
 const site = (c: ClientWork) => {
   const desktop = `sites/${c.slug}-desktop.jpg`;
   const phone = `sites/${c.slug}-phone.jpg`;
@@ -80,7 +81,7 @@ const site = (c: ClientWork) => {
 const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 const chapters = await Promise.all(
-  visibleClients
+  listedClients
     .filter((c) => c.samples.length > 0 || (c.videos?.length ?? 0) > 0 || site(c))
     .map(async (c) => ({
       c,
@@ -97,7 +98,7 @@ const chapters = await Promise.all(
       videos: (c.videos ?? []).map((v) => ({ ...v, img: workImage(v.file) })),
     })),
 );
-const others = visibleClients.filter((c) => !chapters.some((ch) => ch.c.slug === c.slug));
+const others = listedClients.filter((c) => !chapters.some((ch) => ch.c.slug === c.slug));
 const total = String(chapters.length).padStart(2, '0');
 
 // The filter offers the services that some chapter's work falls under, in the services' own order
@@ -122,7 +123,7 @@ const wall =
         }),
       )
     : [];
-// Counted from the clients in the client lists: a design draft not confirmed as a client's is not one (data/clients.ts)
+// Counted from the clients in the client lists: a potential client's design draft (unlisted) is not counted (data/clients.ts)
 const clientCount = `${listedClients.length} client${listedClients.length === 1 ? '' : 's'} across Malaysia`;
 
 // Posts are drawn at their own shape; the size hints follow the grid, measured from 390 to 1440 px wide. A chapter
@@ -202,9 +203,9 @@ const schema = [
             retaken from their hero sections on 4 December 2026 for Jom Kaki Motor and First Class Credit, at your
             request, taken on 5 December 2026 for One X Transmission from the address you gave, taken on 24 December
             2026 for ROUANG, Lubov and 31 Cafe &amp; Collectibles, and the showroom's own captures for the rest. Only
-            client work was taken: stock photos and everything else were left out. Ceritera and MNA Dynamic Torque's
-            SXAN show as design drafts, as you asked on 24 December 2026, and Ceritera stays out of the client lists
-            until you confirm it is a client. Every client here is on the live site, as you cleared the portfolio's
+            client work was taken: stock photos and everything else were left out. MNA Dynamic Torque's SXAN
+            shows as a design draft, as you asked on 24 December 2026. Ceritera, a potential client's design draft, shows
+            only on the website page. Every client here is on the live site, as you cleared the portfolio's
             clients and asked for the showroom's on 4 December 2026, except {listOf(draftClientNames)}: previews only.
             Before a client goes live:
           </p>

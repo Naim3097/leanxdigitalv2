@@ -1,7 +1,7 @@
 import { products } from './products';
 import { allServices, people, profileReady, servicePath } from './services';
 import { liveCaseStudies } from './work';
-import { liveClients } from './clients';
+import { liveListedClients } from './clients';
 
 // Every indexable page and the date its content last changed. The Insights articles keep their own dates, in their
 // files (src/content/insights/); the sitemap adds them.
@@ -21,8 +21,8 @@ export const allPages = [
   ...products.map((p) => ({ path: `/products/${p.slug}/`, updated: p.updated })),
   ...allServices.map((s) => ({ path: servicePath(s), updated: s.updated })),
   // Case studies and profile pages join only once they are live, never as drafts.
-  ...(liveCaseStudies.length + liveClients.length > 0
-    ? [{ path: '/work/', updated: [...liveCaseStudies, ...liveClients].map((c) => c.updated).sort().at(-1) ?? aboutUpdated }]
+  ...(liveCaseStudies.length + liveListedClients.length > 0
+    ? [{ path: '/work/', updated: [...liveCaseStudies, ...liveListedClients].map((c) => c.updated).sort().at(-1) ?? aboutUpdated }]
     : []),
   ...liveCaseStudies.map((c) => ({ path: `/work/${c.slug}/`, updated: c.updated })),
   ...people.filter(profileReady).map((m) => ({ path: `/about/${m.slug}/`, updated: m.updated })),

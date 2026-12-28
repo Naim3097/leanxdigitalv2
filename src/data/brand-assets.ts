@@ -135,7 +135,7 @@ export const checkedOn = '2026-12-04';
 
 export const direction: Direction = {
   summary:
-    "One identity from the two things the owner supplied: the logo (ink, a yellow x) and the hero's 3D studio (daylight sky, concrete, amber light). The yellow x, the helmet and the planet already appear in both Lean X's and Nexova's visuals, so light tells them apart: Lean X Digital is the studio by day with its amber lamps; Nexova is navy night with its own icon, used only where Nexova is the subject. Real photos, captures and work carry trust; the 3D world carries mood; drawings explain only what nothing real can show. Recommended palette: A. The palette is the owner's decision. On 3 December 2026 the owner set the home page’s direction: photos fill its cards and sections, Nexova is a galaxy (a large round planet on deep space), and clients replace the industries. Until the real photos, captures and work exist, free stock photos stand in, each listed with its source in src/data/visuals.ts. The same day the owner took the underlines off the site's links, replaced the visible phone number with WhatsApp buttons (the number stays on Contact and Privacy) and turned the clients into a slow loop of white logos like the Nexova strip. A third round the same day brought every page into the home's language: page heads sit on the page colour, some with a wide photo; the service pages open on their photo card and show the work itself (real client work in previews, stock photos and drawn mock screens otherwise); the footer is one dark block that opens with the invitation over Kuala Lumpur at night; the closing band, the pastel panels and the interface sketches outside Two ways are gone. On 4 December 2026 the owner kept the eight sketches round home's Two ways title and the photos in its two cards, then replaced them with the owner's own images the same evening, and supplied Nexova's logo, which now names Nexova wherever it is shown as a brand. About's head now waits for the team's own photo rather than show stock people under Meet the team. The same day the owner cleared ten of the eleven clients to appear, so their work shows on the live site too. Seven more joined that day: six from the owner's showroom and Zakat Selangor. Lean.x's and Ceritera's work shows in previews only.",
+    "One identity from the two things the owner supplied: the logo (ink, a yellow x) and the hero's 3D studio (daylight sky, concrete, amber light). The yellow x, the helmet and the planet already appear in both Lean X's and Nexova's visuals, so light tells them apart: Lean X Digital is the studio by day with its amber lamps; Nexova is navy night with its own icon, used only where Nexova is the subject. Real photos, captures and work carry trust; the 3D world carries mood; drawings explain only what nothing real can show. Recommended palette: A. The palette is the owner's decision. On 3 December 2026 the owner set the home page’s direction: photos fill its cards and sections, Nexova is a galaxy (a large round planet on deep space), and clients replace the industries. Until the real photos, captures and work exist, free stock photos stand in, each listed with its source in src/data/visuals.ts. The same day the owner took the underlines off the site's links, replaced the visible phone number with WhatsApp buttons (the number stays on Contact and Privacy) and turned the clients into a slow loop of white logos like the Nexova strip. A third round the same day brought every page into the home's language: page heads sit on the page colour, some with a wide photo; the service pages open on their photo card and show the work itself (real client work in previews, stock photos and drawn mock screens otherwise); the footer is one dark block that opens with the invitation over Kuala Lumpur at night; the closing band, the pastel panels and the interface sketches outside Two ways are gone. On 4 December 2026 the owner kept the eight sketches round home's Two ways title and the photos in its two cards, then replaced them with the owner's own images the same evening, and supplied Nexova's logo, which now names Nexova wherever it is shown as a brand. About's head now waits for the team's own photo rather than show stock people under Meet the team. The same day the owner cleared ten of the eleven clients to appear, so their work shows on the live site too. Seven more joined that day: six from the owner's showroom and Zakat Selangor. Lean.x's work shows in previews only; Ceritera, a potential client, shows only as a design draft on the website page, since 24 December 2026.",
   tension:
     "The first screen and the rest can still look like two brands: the hero is calm daylight, while the heading wave and the statements' glows run cyan to pink, the peach-lilac mesh still sits behind Nexova's stage, and home's Two ways sketches and the service pages' drawn screens borrow the same spectrum; none of it is in the logo or the scene. The yellow x, shared with Nexova's wordmark (#ffc536), is missing from the interface and reads at 1.42:1 on the light top bar, and the hero's helmets are the ones Nexova's mascot wears, so the two brands can blur. 168 colours are written outside the token block (117 of them in the service pages' drawn screens and frames), and the spectrum is copied 18 times as rgb() values. Since 3 December stock photos (38 today) and one stock clip have held most photo spots across the site: they give the look the owner asked for, but without one grade they read as stock. Since 4 December the owner's own images have filled home's Two ways and path cards.",
   recommendation:
@@ -452,7 +452,7 @@ export const direction: Direction = {
     'A service keeps one picture everywhere: its photo is its card on home and /services/, the head of its page and its compact card wherever services are listed, so a card opens into its page; vignettes only in share pictures, if made.',
     "Nexova is night: its navy, cool light, logo and icon wherever it is the subject, its own product page and the shared Nexova card included; the card turns light (paper) only as a page's last block before the footer (/services/, Contact), so the footer stays the one dark block. Lean X never uses navy.",
     'Never the same capture or work piece twice on one page.',
-    "Stock photos and the stock clip only as stand-ins: listed with their source (src/data/visuals.ts; the clip in CreativeReel.astro), decorative and never presented as proof, and replaced as the real ones arrive (see the open decision); never stock people where the words say team (About's head waits for PH-01; home's Two ways team card has shown the owner's own image since 4 December 2026). Client work shows on the live site only for clients cleared in src/data/clients.ts (sixteen since 4 December 2026); Lean.x's and Ceritera's show in previews only.",
+    "Stock photos and the stock clip only as stand-ins: listed with their source (src/data/visuals.ts; the clip in CreativeReel.astro), decorative and never presented as proof, and replaced as the real ones arrive (see the open decision); never stock people where the words say team (About's head waits for PH-01; home's Two ways team card has shown the owner's own image since 4 December 2026). Client work shows on the live site only for clients cleared in src/data/clients.ts (sixteen since 4 December 2026 and three since 24 December 2026); Lean.x's shows in previews only, and Ceritera's design draft, a potential client's, only on the website page.",
   ],
   motionRules: [
     'Pages are complete without motion; all animation sits inside prefers-reduced-motion: no-preference.',
@@ -1498,7 +1498,7 @@ export const assets: BrandAsset[] = [
     type: 'Logo',
     family: 'WK',
     brief:
-      "The logo tile of each client, in src/assets/work/logos/: eleven as supplied in your portfolio (Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube, One X Transmission, FTECH Lightings, Kalima, Buana Kita and Lean.x). Five were made from the logos on the clients' own sites, which your showroom links to (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise, without the trucks above its name). Zakat Selangor's was made from the logo on its official site. ROUANG's, Lubov's and 31 Cafe & Collectibles' were captured from the headers of their own sites on 24 December 2026, each set on a tile in the site's colour. Ceritera's is its name set in type until it sends a logo; as a design draft not confirmed as a client, it is in no client list. The source of each client's white mark (WK-11), shown in its place for a client without one, and the logo on the Creative agency page's brand board.",
+      "The logo tile of each client, in src/assets/work/logos/: eleven as supplied in your portfolio (Tropicor Foods, AceTeam Networks, Enfrasys, Payright, BYKI, JV Auto Lube, One X Transmission, FTECH Lightings, Kalima, Buana Kita and Lean.x). Five were made from the logos on the clients' own sites, which your showroom links to (MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise, without the trucks above its name). Zakat Selangor's was made from the logo on its official site. ROUANG's, Lubov's and 31 Cafe & Collectibles' were captured from the headers of their own sites on 24 December 2026, each set on a tile in the site's colour. Ceritera's is its name set in type; Ceritera was a potential client, not a client (your word of 24 December 2026), so it is in no client list. The source of each client's white mark (WK-11), shown in its place for a client without one, and the logo on the Creative agency page's brand board.",
     mustShow: "The client's own logo and colours, unaltered.",
     mustAvoid: 'Logos of clients who have not agreed; redrawn or recoloured logos.',
     format: 'PNG, 480 px square, in src/assets/work/logos/ (the site makes AVIF and WebP)',
@@ -1508,7 +1508,7 @@ export const assets: BrandAsset[] = [
     status: 'have',
     priority: 'high',
     dependsOn:
-      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026), your showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026) and your own word on 4 and 24 December 2026. Each client’s agreement to appear on leanxdigital.io: sixteen cleared on 4 December 2026 and three added on 24 December 2026; whether Lean.x appears is open, and whether Ceritera, shown as a design draft, is a client.',
+      'Your portfolio (nexova-portfolio.vercel.app, read on 2 December 2026), your showroom (leanx-digital-showroom.vercel.app, read on 4 December 2026) and your own word on 4 and 24 December 2026. Each client’s agreement to appear on leanxdigital.io: sixteen cleared on 4 December 2026 and three added on 24 December 2026; whether Lean.x appears is open. Ceritera was a potential client, not a client (your word of 24 December 2026).',
     placements: ['HOME-12', 'CRE-02', 'WORK-02'],
   },
   {
@@ -1567,7 +1567,7 @@ export const assets: BrandAsset[] = [
     source: 'code',
     status: 'stand-in',
     priority: 'medium',
-    dependsOn: "Each client's agreement (sixteen cleared on 4 December 2026 and three added on 24 December 2026; whether Lean.x appears and whether Ceritera is a client are open); their official one-colour logos",
+    dependsOn: "Each client's agreement (sixteen cleared on 4 December 2026 and three added on 24 December 2026; whether Lean.x appears is open); their official one-colour logos",
     placements: ['HOME-12', 'SEO-08', 'WORK-02'],
   },
   {
@@ -1588,7 +1588,7 @@ export const assets: BrandAsset[] = [
     status: 'have',
     priority: 'high',
     dependsOn:
-      "Each client's agreement to appear on leanxdigital.io, like the posts (sixteen cleared on 4 December 2026, three added on 24 December 2026, Ceritera shown as a design draft); the live domains of the sites still on preview addresses; a new capture whenever a site changes",
+      "Each client's agreement to appear on leanxdigital.io, like the posts (sixteen cleared on 4 December 2026, three added on 24 December 2026; Ceritera, a potential client's design draft, shows on the website page only); the live domains of the sites still on preview addresses; a new capture whenever a site changes",
     placements: ['CRE-02', 'WEB-02', 'WORK-04'],
   },
   {
@@ -2012,7 +2012,7 @@ export const placements: Placement[] = [
     section: 'Our clients',
     selector: '.over .clients .loop-set:first-child .loop-item, .over .dark-grid .words',
     weight: 'support',
-    now: "Twenty clients' logos as white marks drifting in one unbroken loop on a dark band, like the Nexova strip; pointing at one, focusing it or tapping it shows the name and industry and holds the loop; Escape lets it go. The owner cleared sixteen of them on 4 December 2026 and added three on 24 December 2026, so the live site shows the loop too, with nineteen; Lean.x's mark shows in previews only, and Ceritera, a design draft not confirmed as a client, is not in it.",
+    now: "Twenty clients' logos as white marks drifting in one unbroken loop on a dark band, like the Nexova strip; pointing at one, focusing it or tapping it shows the name and industry and holds the loop; Escape lets it go. The owner cleared sixteen of them on 4 December 2026 and added three on 24 December 2026, so the live site shows the loop too, with nineteen; Lean.x's mark shows in previews only, and Ceritera, a potential client's design draft, is not in it.",
     assets: ['WK-11', 'WK-08'],
     guidance:
       'Marks only for clients who agreed; white and area-matched; one slow loop, held on point or tap and standing still for the keyboard. The industries come back as type (no tiles or icons) only if fewer than four clients are cleared.',
@@ -2430,7 +2430,7 @@ export const placements: Placement[] = [
     section: 'Sites we built, live today',
     selector: '.web-sites .web-devices',
     weight: 'feature',
-    now: "Live sites the team built, as screenshots in a drawn browser with the phone view over its corner (the phone keeps a status bar strip above the page), beside each site's name, need and link. On the live site since 4 December 2026: tropicorfoods.com large, then seven more in rows of three that step down the page, the short last row centred (aceit.asia, bykiofficial.com, One X Transmission's site on its preview address, ftechlighting.com, MNA Dynamic Torque's simulator, binaplusdesign.my and firstclasscredit.com.my). This website's own home page takes the same pair only while no client's site is cleared.",
+    now: "Live sites the team built, as screenshots in a drawn browser with the phone view over its corner (the phone keeps a status bar strip above the page), beside each site's name, need and link. On the live site since 4 December 2026: tropicorfoods.com large, then nine more in rows of three that step down the page (aceit.asia, bykiofficial.com, One X Transmission's site on its preview address, rouang.com, lubovlaser.online and 31c.online since 24 December 2026, ftechlighting.com, binaplusdesign.my and firstclasscredit.com.my). Under them since 24 December 2026, Design drafts: MNA Dynamic Torque's SXAN and Ceritera's store, labelled and without links, Ceritera's there only, as a potential client's. This website's own home page takes the same pair only while no client's site is cleared.",
     assets: ['WK-12'],
     guidance:
       'The site as it is live today, the part we built, captured again whenever it changes; the screenshots stay whole and ungraded inside the drawn frames.',
@@ -2693,7 +2693,7 @@ export const placements: Placement[] = [
     section: 'Client index: white marks',
     selector: '.clients-index .loop-item',
     weight: 'support',
-    now: "“Who we have worked with”: the twenty clients' white marks on a dark band, standing still, each with its name and industry; eighteen link down to their chapter. On the live site: nineteen marks, seventeen of them linked, as Lean.x's shows in previews only; Ceritera, a design draft not confirmed as a client, is not among them.",
+    now: "“Who we have worked with”: the twenty clients' white marks on a dark band, standing still, each with its name and industry; eighteen link down to their chapter. On the live site: nineteen marks, seventeen of them linked, as Lean.x's shows in previews only; Ceritera, a potential client's design draft, is not among them.",
     assets: ['WK-11', 'WK-08'],
     guidance:
       "Marks only for clients who agreed, the same white marks as home's loop: an index, not a badge wall. A client's own one-colour logo replaces its made mark.",
@@ -2706,7 +2706,7 @@ export const placements: Placement[] = [
     section: 'Live-site screenshots',
     selector: '.chapter .device-pair',
     weight: 'feature',
-    now: "Thirteen clients' sites (Tropicor Foods, AceTeam Networks, BYKI, One X Transmission, ROUANG, Lubov Laser & Aesthetic, 31 Cafe & Collectibles, FTECH Lightings, MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise) and Ceritera's, with MNA Dynamic Torque's SXAN and Ceritera labelled as design drafts, as screenshots in a drawn dark browser with the phone view over its corner, its status bar strip above the page, at the top of their chapter's panel.",
+    now: "Thirteen clients' sites (Tropicor Foods, AceTeam Networks, BYKI, One X Transmission, ROUANG, Lubov Laser & Aesthetic, 31 Cafe & Collectibles, FTECH Lightings, MNA Dynamic Torque, BINA+, First Class Credit, Jom Kaki Motor and Saiboss Enterprise), with MNA Dynamic Torque's SXAN labelled as a design draft, as screenshots in a drawn dark browser with the phone view over its corner, its status bar strip above the page, at the top of their chapter's panel. Ceritera's design draft, a potential client's, shows on the website page instead.",
     assets: ['WK-12'],
     guidance:
       'The site as it is live today, the part we built; a fresh capture whenever the site changes. The frames are drawn in code; the screenshot inside stays whole and ungraded.',
@@ -2719,7 +2719,7 @@ export const placements: Placement[] = [
     section: "Client posts, in each client's chapter",
     selector: '.chapter .posts .post',
     weight: 'feature',
-    now: "44 real posts and ads from eight clients, on a panel in each client's own tone beside the brief and what we delivered: the first post large, the rest in a grid; each opens full size in a viewer. Zakat Selangor's chapter shows two of its TikTok videos as covers that open them on TikTok. FTECH Lightings and the showroom clients show their sites only. Kalima and Buana Kita are listed under Also with. All on the live site since 4 December 2026 but Lean.x's two posts and Ceritera's site, which show in previews only.",
+    now: "44 real posts and ads from eight clients, on a panel in each client's own tone beside the brief and what we delivered: the first post large, the rest in a grid; each opens full size in a viewer. Zakat Selangor's chapter shows two of its TikTok videos as covers that open them on TikTok. FTECH Lightings and the showroom clients show their sites only. Kalima and Buana Kita are listed under Also with. All on the live site since 4 December 2026 but Lean.x's two posts, which show in previews only; Ceritera's site shows on the website page instead, as a potential client's design draft.",
     assets: ['WK-09', 'WK-10'],
     guidance:
       "The work as it ran, at its own shape and uncropped; no device frames, tilts or regrading. The panel's tone comes from the client's own colours (tone in src/data/clients.ts).",
@@ -3753,7 +3753,7 @@ export const flows: PageFlow[] = [
         placements: ['WORK-01'],
       },
     ],
-    note: "Real work only: posts from your portfolio, Zakat Selangor's TikTok videos as covers, and screenshots of the clients' sites (six from your showroom), live for every client but Lean.x (previews only), with Ceritera and SXAN labelled as design drafts; the case studies stay drafts until you document them.",
+    note: "Real work only: posts from your portfolio, Zakat Selangor's TikTok videos as covers, and screenshots of the clients' sites (five from your showroom), live for every client but Lean.x (previews only), with SXAN labelled as a design draft and Ceritera's, a potential client's, on the website page only; the case studies stay drafts until you document them.",
   },
   {
     page: '/work/online-seller-own-store/',
@@ -4005,9 +4005,9 @@ export const openDecisions: Decision[] = [
   },
   {
     question: 'Which real work may we show?',
-    why: "Client work needs written permission. Twenty-one clients and drafts are on /work/: from your portfolio, your showroom and your own word (Zakat Selangor; ROUANG, Lubov and 31 Cafe & Collectibles on 24 December 2026), with 44 posts, two TikTok videos and screenshots of fourteen sites. Thirteen of them are also picked on the nine service pages. The owner cleared sixteen of them on 4 December 2026 and added three on 24 December 2026, so all but Lean.x's show on the live site, Ceritera and SXAN as design drafts, and the case studies stay drafts.",
+    why: "Client work needs written permission. Twenty clients are on /work/: from your portfolio, your showroom and your own word (Zakat Selangor; ROUANG, Lubov and 31 Cafe & Collectibles on 24 December 2026), with 44 posts, two TikTok videos and screenshots of thirteen sites. Thirteen of them are also picked on the nine service pages. The owner cleared sixteen of them on 4 December 2026 and added three on 24 December 2026, so all but Lean.x's show on the live site, SXAN as a design draft; Ceritera, a potential client's design draft, shows on the website page only, and the case studies stay drafts.",
     options:
-      "Decided on 4 December 2026: confirm each client, then set it live (draft: false in src/data/clients.ts); every client but Lean.x is live, ROUANG, Lubov and 31 Cafe & Collectibles since you added them on 24 December 2026, and Ceritera and SXAN as design drafts. Still open: whether Lean.x appears and whether Ceritera and MNA Dynamic Torque are clients (see below), JV Auto Lube's number of partner workshops, the live domains of One X Transmission's, Jom Kaki Motor's and Saiboss Enterprise's sites, and the case studies and anonymised reports, which need real figures with their dates and written permission.",
+      "Decided on 4 December 2026: confirm each client, then set it live (draft: false in src/data/clients.ts); every client but Lean.x is live, ROUANG, Lubov and 31 Cafe & Collectibles since you added them on 24 December 2026, and SXAN as a design draft. MNA Dynamic Torque is a client and Ceritera was a potential client (your word of 24 December 2026), so Ceritera's design draft shows on the website page only. Still open: whether Lean.x appears (see below), JV Auto Lube's number of partner workshops, the live domains of One X Transmission's, Jom Kaki Motor's and Saiboss Enterprise's sites, and the case studies and anonymised reports, which need real figures with their dates and written permission.",
     blocks: [
       'WK-01',
       'WK-02',
@@ -4120,18 +4120,6 @@ export const openDecisions: Decision[] = [
     why: 'It is a sister company. Most of its posts on the portfolio promote Nexova, one with an old free offer, so only its two festive posts are shown. Its mark and posts show in previews only; nineteen other clients are live, sixteen since 4 December 2026 and three since 24 December 2026.',
     options: 'Keep it with the two festive posts; keep the logo without posts; or leave it out.',
     blocks: ['WK-08', 'WK-09', 'WK-11'],
-  },
-  {
-    question: 'Is Ceritera a client?',
-    why: "Since 24 December 2026 it shows as a design draft, as you asked: on /work/ and the Web development page, but in no client list or count. ceritera.io did not answer on 4 December 2026, and the build is only on a preview address.",
-    options: 'Confirm it as a client, with its logo and live domain if it has them, so it joins the client lists; or keep it as a design draft only.',
-    blocks: ['WK-08', 'WK-11', 'WK-12'],
-  },
-  {
-    question: 'Is MNA Dynamic Torque a client?',
-    why: 'Its entry is SXAN, the 3D CVT simulator, which you called a design draft on 24 December 2026. It is labelled so, and MNA stays in the client lists, as cleared on 4 December 2026.',
-    options: 'Keep MNA as a client; or, if SXAN was a draft made without a job, take MNA out of the client lists and keep SXAN as a design draft.',
-    blocks: ['WK-08', 'WK-11', 'WK-12'],
   },
 ];
 
